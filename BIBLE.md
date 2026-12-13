@@ -107,7 +107,7 @@ This is the governing architecture rule for the entire STRAYD / DVS RADIO projec
 - A social-only YouTube release between 1:10 and 8:00 can still be a real song, not a demo by default. It still requires artist selection or addition to the master JSON before it is considered for playback.
 - Video is optional. Missing video must not remove a song from the catalogue or block its visual display; use its artwork where video is unavailable. A recording may be selected for radio only when its actual playback source is verified.
 - The catalogue must support multiple platform references and multiple recordings or versions without creating duplicate song lists.
-- Follow the the Catalogue Reconciliation and Migration Map in agent-anna/home/bible/catalogue for stable-ID reconciliation, source-field preservation, conflict handling and no-loss acceptance gates. Do not merge source JSON until those gates pass.
+- Follow the Catalogue Reconciliation and Migration Map in agent-anna/home/bible/catalogue for stable-ID reconciliation, source-field preservation, conflict handling and no-loss acceptance gates. Do not merge source JSON until those gates pass.
 
 ### Required workflow and migration order
 
@@ -312,11 +312,9 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 
 ## 2A. Verified international radio reach
 
-Use the current artist-confirmed radio activity accurately when it adds genuine value to a campaign. The approved figures are **11 countries, six continents and 12 radio spins**.
+Use the exact current **Verified world radio reach** wording from `agent-anna/home/bible/references/ARTIST-AND-RADIO-PROFILE.md` when it adds genuine value to a campaign. This profile is the single authority for the current claim.
 
-The 11 countries are Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨.
-
-Keep the measures distinct: **12 radio spins is not 12 radio stations.** Do not invent station names, audience figures, broadcast schedules or a one-to-one station-to-country mapping. Do not force the figures into every social post; use them selectively where they strengthen the story, and use the full verified statement in the press release when appropriate.
+Do not maintain or infer a separate country, station, spin or audience count in this Bible. Do not derive broadcast reach from radio-player country presets, station lists, schedules or a presumed station-to-country mapping. If the profile does not verify a detail, omit it.
 
 ## 3. The campaign's psychological sequence
 
@@ -328,16 +326,20 @@ The set must work together as a sequence, not five versions of one advertisement
 4. **Participation:** invite a real opinion, interpretation or conversation.
 5. **Discovery:** give a clear path to hear the Single of the Day and explore STRAYD.
 6. **Return:** build recognition of the continuing daily single and the wider STRAYD scene.
-7. **Support:** only when appropriate, make an optional, transparent support or bundle invitation. Never force a payment ask into every post.
+7. **Support:** only when appropriate, make an optional, transparent MP3 + cover art bundle invitation. Include the purchase destination only when the operator explicitly selects a support CTA. Never force a payment ask into every post.
 
 Not every platform needs every step. Each platform owns a different job in the sequence.
+
+### The complete song title is the primary hook
+
+Use the exact complete catalogue title as the campaign's first and most reliable curiosity hook. Let the title do the attention work; use the presenter and each platform's psychology to frame it in a fresh way. Preserve the complete title exactly. Never split it into separate concepts or invent a meaning, story, lyric or recording detail from the title alone.
 
 ## 4. Five required platform laws - distinct audience psychology
 
 - TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
-- Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the artwork and STRAYD visual world carry atmosphere; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
-- X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
-- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
+- Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the official artwork and exact complete song title establish the visual identity; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
+- X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Use the exact complete song title as the premise or tension point when it adds force. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
+- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use the exact complete song title as a conversation starter, then connect it to a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
 - YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
 - Instagram Reels: **VISUAL STORY / INSTANT HOOK / REWATCH / SHARE.** Build a vertical, visual-first edit with a distinct opening frame, a song-specific approved excerpt, readable on-screen text and a clear route to the full song. The caption adds context; it does not repeat the on-screen hook.
 - YouTube Shorts: **FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE.** Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video.
@@ -480,7 +482,7 @@ STRAYD visual identity is black and hot pink (#FF1E9C), with the STRAYD wordmark
 
 ## 11. Rights, publishing and final approval
 
-- Never say the catalogue is free to use or royalty-free.
+- Never say the catalogue is free to use or royalty-free. A paid MP3 + cover art bundle is a purchase product, not a grant of redistribution or sharing rights. Do not describe a purchase as permission for noncommercial redistribution.
 - Never grant listener, commercial, advertising, redistribution or AI-training rights.
 - Follow the exact approved rights wording in the canonical Verified Links and Rights reference in agent-anna/home.
 - Every card remains editable. Social Maker creates drafts only. Never publish automatically.
@@ -505,7 +507,7 @@ The release must make an editor, presenter or music journalist understand, quick
 - What makes Martin Strayd and the wider catalogue a credible music story.
 - Why the international radio activity and daily discovery format make this story timely.
 
-The song and its official CD-cover artwork lead. The international radio story gives it scale. The song-specific editorial angle gives it substance.
+The complete song title and its official CD-cover artwork lead. Verified artist and radio context establishes scale. The song-specific editorial angle gives it substance. Platform-native social psychology then amplifies the story across the DVS network without repeating the same copy.
 
 ## Sources of truth
 
@@ -516,7 +518,7 @@ The song and its official CD-cover artwork lead. The international radio story g
 
 Use the artist-confirmed **150+ songs** figure in the recurring headline. Do not recalculate the public figure from operational JSON records.
 
-Approved international radio fact: **11 countries across six continents, with 12 radio spins.** The artist-confirmed countries are Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨. Keep the count precise: 12 radio spins is not 12 stations. Do not invent station names, a station-to-country mapping, audience figures, schedules, syndication, premieres or exclusives.
+Verified world radio reach is read verbatim from `agent-anna/home/bible/references/ARTIST-AND-RADIO-PROFILE.md`. Do not maintain a duplicate statement or infer country, station, spin, audience, schedule, syndication, premiere or exclusivity claims.
 
 The written presenter name is **Veg Anna**. **Vegch Anna** is pronunciation guidance for speech only.
 
@@ -558,7 +560,7 @@ Do not add an ownership paragraph, legal footer or rights statement.
 
 Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
 
-Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved international radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Use the 11-country, six-continent and 12-spin figures accurately. The full country list may be included when useful, but must not overwhelm the song story. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
+Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved international radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Use the exact current radio-reach wording from the canonical artist profile. Do not add country lists, station counts or spin figures unless that profile explicitly verifies them. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
 
 The song-specific story should normally contain approximately 70-100 words in two substantial paragraphs. It is the editorial centre of the release, not a token insert. Use verified details where available. If only the title and catalogue facts are known, make the interpretation engaging but clearly interpretive; never invent a backstory, lyrics or recording details.
 
@@ -588,15 +590,15 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Approved standfirst**
 
-"Ok. Family . . SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
+"The SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO."
 
 **Song subhead template**
 
 "Martin Strayd's [exact complete song title] takes the spotlight as today's SINGLE OF THE DAY."
 
-**Approved radio fact**
+**Verified radio reach source**
 
-"Martin Strayd's music has recorded real world radio spins across 11 countries on six continents: Montenegro, Nigeria, Philippines, Australia, Chile, Canada, Indonesia, France, Thailand, USA and Ecuador. Ask your DJ to play Martin Strayd,  and make sure you let Veg Anna know"
+Read the exact current **Verified world radio reach** section from `agent-anna/home/bible/references/ARTIST-AND-RADIO-PROFILE.md`. This is the only approved source; do not copy a separate country or station list into this Bible.
 
 **Presenter sign-off**
 
@@ -614,7 +616,7 @@ Use recurring copy sparingly. It establishes identity; it must not substitute fo
 - Do not put dates in social posts, YouTube titles or YouTube descriptions.
 - Do not call an older catalogue song new, latest, premiered, debuted or released today.
 - Use only canonical destinations from the Links and Rights reference. Verify that every displayed link points to the intended destination.
-- Do not invent awards, charts, endorsements, contacts, events, station names, additional countries or audience figures. Use the artist-confirmed 11-country list and 12-spin figure exactly; never convert spins into a station count.
+- Do not invent awards, charts, endorsements, contacts, events, station names, additional countries or audience figures. Use only the exact current reach wording in the canonical artist profile. Never infer countries, station counts, spins or a station-to-country mapping.
 - Never add rights, masters, publishing, ownership, licensing or permissions language to the release.
 - Use standard ASCII hyphens only. No em-dashes or en-dashes.
 - Do not speak the date, URLs or metadata in voiceover.
@@ -646,7 +648,7 @@ Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved lin
 - Written brand spelling remains STRAYD; spoken pronunciation may use "Strayed".
 
 ## Broadcast workflow
-- Social Maker creates the platform-native written campaign first. Each post has a distinct psychological purpose and editorial angle under the the Social campaign rules in Part I of this file.
+- Social Maker creates the platform-native written campaign first. Each post has a distinct psychological purpose and editorial angle under the Social campaign rules in Part I of this file.
 - Radio uses the approved campaign as source material for a later dialogue-led broadcast sequence. It connects the distinct ideas with natural presenter questions, transitions, reveals and listener invitations; it does not simply read the social captions one after another.
 - Preserve the truth and distinct purpose of each post when adapting it for speech. Never invent live callers, listener messages, audience reactions or events.
 - Remove URLs, hashtags and visual-only production directions from spoken text. Keep visual instructions separate from narration.
@@ -654,4 +656,4 @@ Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved lin
 - Keep voice-preview, TTS and MP3-generation implementations separate from editorial rule changes. Do not change working audio systems unless the task explicitly requires it.
 
 ## Rights
-Use the current the canonical Verified Links and Catalogue Rights reference in `agent-anna/home`. This page does not grant listener, sharing, commercial, advertising or redistribution permissions.
+Use the current canonical Verified Links and Catalogue Rights reference in `agent-anna/home`. A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions.
