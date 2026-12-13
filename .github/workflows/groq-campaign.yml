@@ -467,7 +467,7 @@ jobs:
           voice_standard_text = canonical_laws["voice_standard"]
           voice_standard_context = "\n\n".join(
               read_markdown_section(canonical_laws["voice_path"], heading)
-              for heading in ("Presenter identity", "Spoken audio", "Broadcast workflow")
+              for heading in ("Presenter identity", "Voice audition and optional MP3 export", "Spoken audio", "Broadcast workflow")
           )
           def extract_social_section(heading_name):
               rows = social_bible_text.splitlines()
