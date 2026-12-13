@@ -376,9 +376,9 @@ test("isolated preview includes the dedicated Social Maker stylesheet", () => {
 test("preview deployment is manual-only and ships no duplicate Bible or voice catalogue", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
-  assert.match(previewWorkflow, /cp main-site\/index\.html main-site\/BIBLE\.md _site\//);
+  assert.match(previewWorkflow, /cp main-site\/index\.html _site\//);
   assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js app-source\/social-maker\.css _site\/preview\//);
-  assert.doesNotMatch(previewWorkflow, /app-source\/BIBLE\.md|voice-data/);
+  assert.doesNotMatch(previewWorkflow, /BIBLE\.md|voice-data/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
 });
 
@@ -463,7 +463,7 @@ test("Shorts title limit is read from the authoritative Bible", () => {
 });
 
 
-test("Groq enforces platform character, hashtag and title limits from BIBLE.md", () => {
+test("Groq enforces platform character, hashtag and title limits from the Home Social Media Bible", () => {
   assert.match(groqWorkflow, /platform_limit_specs = \{\}/);
   assert.match(groqWorkflow, /limit_match = re\.match/);
   assert.match(groqWorkflow, /Missing authoritative character and hashtag limits in the Home Social Media Bible/);
