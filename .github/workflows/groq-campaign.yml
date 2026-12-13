@@ -508,7 +508,7 @@ jobs:
           section_names = manifest.get("campaignSections", {}).get(manifest.get("platformPsychologyFile"), [])
           if not isinstance(section_names, list) or not section_names:
               raise RuntimeError("Home manifest has no campaignSections map for the Social Media Bible.")
-          section_names = [name for name in section_names if name not in ("1. Purpose: one song, a coordinated media campaign", "10. Visual identity")]
+          section_names = [name for name in section_names if name not in ("1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity")]
           social_sections = [extract_social_section(name) for name in section_names]
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           purpose_heading = "1. Purpose: one song, a coordinated media campaign"
