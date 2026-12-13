@@ -367,7 +367,7 @@ Each generated Reel and Short must be a usable, editable production brief, not j
 
 - **Instagram Reels:** identify the vertical 9:16 format; provide the opening frame and first-second hook, a shot-by-shot visual sequence, the exact on-screen text, an optional spoken voiceover script, the artist-approved song-excerpt instruction, an end card and a separate `PUBLISHABLE CAPTION:` section with hashtags.
 - **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, an optional spoken voiceover script, the artist-approved song-excerpt instruction, an end card, a separate `SHORTS TITLE:` (maximum 100 characters) and a separate `PUBLISHABLE DESCRIPTION:` section with hashtags.
-- Both briefs must include an explicit `VOICEOVER SCRIPT:` section. If no narration is appropriate, write `VOICEOVER SCRIPT: NONE`. READ, NEURAL PREVIEW and MP3 export use only this section; never speak shot directions, on-screen text, captions or edit instructions.
+- Both briefs must include an explicit `VOICEOVER SCRIPT:` section when narration is supplied. If no narration is appropriate, write `VOICEOVER SCRIPT: NONE`. READ, NEURAL PREVIEW and MP3 export use only this section; never speak shot directions, on-screen text, captions or edit instructions.
 - Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts. If the artist has not supplied an excerpt range or source media, mark that choice for approval rather than guessing.
 - The edit brief must identify the source song by its stable catalogue ID and title. The final video is a promotional adaptation of that song, not a new recording or catalogue entry.
 
