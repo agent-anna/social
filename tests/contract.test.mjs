@@ -291,6 +291,11 @@ test("the service worker refreshes the app shell from network before using offli
 });
 
 
+test("isolated preview includes the dedicated Social Maker stylesheet", () => {
+  assert.ok(previewWorkflow.includes("app-source/social-maker.css _site/preview/"));
+  assert.ok(html.includes('href="./social-maker.css"'));
+});
+
 test("preview deployment is manual-only and ships no duplicate Bible or voice catalogue", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
