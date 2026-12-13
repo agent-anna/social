@@ -18,13 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout existing public site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           path: main-site
 
       - name: Checkout isolated Social Maker branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: migration/real-social-maker
           path: app-source
@@ -42,10 +42,10 @@ jobs:
           EOF
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload preview site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -58,4 +58,4 @@ jobs:
     steps:
       - name: Publish isolated preview
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
