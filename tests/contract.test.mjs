@@ -326,10 +326,10 @@ test("video READ, Neural preview and MP3 use only the explicit voiceover section
     "END CARD: DVS RADIO."
   ].join(String.fromCharCode(10));
   assert.equal(context.spokenAssetText("reels", brief), "The title makes you curious. This is ADHD by Strayed.");
-  assert.equal(context.spokenAssetText("shorts", "VOICEOVER SCRIPT: NONE\\nSHOT LIST: no narration"), "");
+  assert.equal(context.spokenAssetText("shorts", ["VOICEOVER SCRIPT: NONE", "SHOT LIST: no narration"].join(String.fromCharCode(10))), "");
   assert.equal(context.spokenAssetText("tiktok", "A platform post #STRAYD"), "A platform post");
   assert.match(html, /spokenAssetText\(id,\$\("asset_"\+id\)\.value\)/);
   assert.match(html, /text:spoken\}/);
   assert.match(groqWorkflow, /VOICEOVER SCRIPT: section/);
-  assert.match(bible, /VOICEOVER SCRIPT:\\` section/);
+  assert.match(bible, /VOICEOVER SCRIPT:` section/);
 });
