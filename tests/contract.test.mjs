@@ -21,8 +21,12 @@ test("the production Social Maker script parses", () => {
 });
 
 test("the app reads the new Social Bible and canonical home data", () => {
-  assert.ok(html.includes('SOCIAL_RAW+"BIBLE.md"'));
-  assert.ok(html.includes('const socialBible=sources["BIBLE.md"]?.text||""'));
+  assert.match(html, /loadText\("BIBLE\\.md",SOCIAL_RAW,"social\\/BIBLE\\.md"\)/);
+  assert.match(html, /sources\["BIBLE\\.md"\]\?\.text/);
+  assert.match(html, /function pressStandardText\(\).*PART II/);
+  assert.match(html, /function socialBibleText\(\).*PART I/);
+  assert.match(html, /HOME_BRANCH="cleanup\\/consolidate-social-bible"/);
+  assert.match(html, /bible\\/song-bible\\/records\\//);
   assert.ok(html.includes("strayd/core-catalog.json"));
   assert.ok(html.includes("strayd/campaign-manifest.json"));
   assert.ok(html.includes("strayd/radio-schedule.json"));
@@ -45,6 +49,9 @@ test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", ()
   assert.ok(groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
   assert.ok(groqWorkflow.includes("Authoritative Social Bible loaded from BIBLE.md"));
   assert.ok(groqWorkflow.includes("home-data/strayd/core-catalog.json"));
+  assert.ok(groqWorkflow.includes("home-data/bible/song-bible/records"));
+  assert.ok(groqWorkflow.includes("song_bible_context"));
+  assert.ok(groqWorkflow.includes("ref: cleanup/consolidate-social-bible"));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.ok(!groqWorkflow.includes("schedule_path.write_text"));
   assert.ok(!groqWorkflow.includes("git add strayd/"));
@@ -166,12 +173,33 @@ test("only selected social platforms are sent to Groq and validated", () => {
 });
 
 
-test("the Social Bible defers radio reach and permissions to canonical references", () => {
-  assert.match(bible, /Verified world radio reach.*ARTIST-AND-RADIO-PROFILE\.md/);
-  assert.doesNotMatch(bible, /11 countries, six continents and 12 radio spins|11-country, six-continent and 12-spin/);
+test("the Social Media Bible carries the approved international reach and campaign headline", () => {
+  assert.match(bible, /11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS/);
+  assert.match(bible, /11 countries across six continents, with 12 radio spins/i);
+  for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
+    assert.ok(bible.includes(country), "missing artist-confirmed radio country: " + country);
+  }
+  assert.match(bible, /12 radio spins is not 12 radio stations/i);
+  assert.match(bible, /ONE ARTIST\. 150\+ SONGS\. A NEW MUSIC DISCOVERY EVERY DAY\./);
+  assert.doesNotMatch(bible, /A NEW STRAYD DISCOVERY EVERY DAY/);
   assert.doesNotMatch(bible, /free to share once bought|noncommercial redistribution is permitted/i);
   assert.match(bible, /A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions/);
   assert.match(bible, /optional, transparent MP3 \+ cover art bundle invitation/);
+});
+
+test("Social Maker and Groq read the selected song's Song Bible knowledge record", () => {
+  assert.match(html, /bible\/song-bible\/records\//);
+  assert.match(html, /Song Bible: no research record yet/);
+  assert.match(groqWorkflow, /home-data\/bible\/song-bible\/records/);
+  assert.match(groqWorkflow, /verificationStatus\) != "verified"/);
+  assert.match(groqWorkflow, /discovery_suggestions/);
+  assert.match(groqWorkflow, /Use only its verified_facts as factual claims/);
+});
+
+test("an explicit Social song selection cannot be overridden by the Radio daily schedule", () => {
+  assert.match(groqWorkflow, /if raw_idx in \("", "auto"\) and planned_daily_id and not isinstance\(campaign\.get\("song"\), dict\)/);
+  assert.match(groqWorkflow, /The dated Radio plan supplies a default only when Social did not explicitly select a song/);
+  assert.match(groqWorkflow, /if idx is None and not isinstance\(campaign\.get\("song"\), dict\)/);
 });
 
 test("Social song picker reads the single Home master catalogue and displays separate Radio controls", () => {
