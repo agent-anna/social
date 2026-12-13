@@ -20,7 +20,7 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib, textwrap
-          source = pathlib.Path(".github/workflows/dahl-dispatch.yml").read_text(encoding="utf-8")
+          source = pathlib.Path(".github/workflows/groq-campaign.yml").read_text(encoding="utf-8")
           marker = "          python3 - << 'PY'"
           start = source.find(marker)
           if start < 0:
@@ -30,6 +30,6 @@ jobs:
           if end < 0:
               raise SystemExit("Groq workflow Python heredoc is not closed.")
           code = textwrap.dedent(source[start:end])
-          compile(code, "dahl-dispatch.yml::<embedded-python>", "exec")
+          compile(code, "groq-campaign.yml::<embedded-python>", "exec")
           print("Groq workflow Python syntax is valid.")
           PY
