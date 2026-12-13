@@ -612,7 +612,7 @@ jobs:
           # Complete campaign laws and specialist standards are read from the manifest.
           sys_msg = (
               "You are Agent Anna, the senior editor and campaign producer for Martin Strayd / STRAYD. "
-              "The daily Single of the Day is presented by The Daily Very Show with Veg Anna on DVS Radio. "
+              "The daily Single of the Day is presented by The Daily Very Show with Veg Anna on DVS RADIO. "
               "Follow the complete ten-part Social Bible workflow, all 19 Master Bible laws, the seven platform psychology rules, "
               "the Voice and Broadcast Standard, The Press Release Standard is handled by a separate Bible-assembled stage. "
               "The catalogue is the song-data authority; the approved Radio allowlist supplies the official song-video reference; "
@@ -628,7 +628,9 @@ jobs:
               "The press release must fit one-half to three-quarters of the supplied A4 layout, which includes a large headline, standfirst, 60mm cover artwork, artist/title panel, sign-off and canonical destinations. "
               "Write tightly edited editorial copy: one clear angle, only the strongest relevant facts, no repeated biography, no filler and no restating the headline. "
               "Do not draft the press release in this social-copy request; return an empty press field. The dedicated press generator assembles the publication separately from the Press Release Standard and verified artist profile. "
-              "Use normal ASCII hyphens only. Return only the complete required JSON object.\n\n"
+              "Use normal ASCII hyphens only. Do not add dates to social posts, YouTube titles or YouTube descriptions. "
+              "Honor each selected platform's supplied character and hashtag limits; never silently truncate editorial copy. "
+              "Keep URLs and hashtags out of the spoken DJ intro. Return only the complete required JSON object.\n\n"
               "CANONICAL CAMPAIGN SOURCES:\n" + social_laws_corpus
           )
 
