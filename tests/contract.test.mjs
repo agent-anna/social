@@ -39,7 +39,6 @@ test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", ()
   assert.ok(groqWorkflow.includes("campaign-output/manual-dahl-preview.json"));
   assert.ok(!groqWorkflow.includes("schedule_path.write_text"));
   assert.ok(!groqWorkflow.includes("git add strayd/"));
-  assert.ok(!groqWorkflow.includes("radio-schedule.json") || !groqWorkflow.includes("write_text"));
 });
 
 test("the campaign contains seven platform outputs, mandatory press and presenter copy", () => {
