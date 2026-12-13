@@ -13,9 +13,11 @@
 
 - Preserve the free Edge TTS workflow using the open-source `edge-tts` Python package on GitHub Actions. Do not replace it with a paid subscription provider.
 - Use the complete international voice catalogue in this repository's `voice-data/edge-tts-voices.json`; do not create a second catalogue or hardcode a smaller voice list.
-- All speech synthesis and voice previews run server-side through the GitHub Actions workflow. The visitor's browser must not connect directly to a speech provider or synthesize speech.
-- No Cloudflare. No Cloudflare Workers.
-- One shared TTS implementation for previews and MP3 exports; do not maintain separate browser and server speech engines.
+- Voice audition and MP3 export are separate actions. TEST VOICE must let the operator listen to any voice in the complete catalogue directly in the hosted Social app, without dispatching an MP3 job, creating a downloadable MP3 file, or requiring local software or a local server.
+- Live audition may stream audio directly to the browser for immediate playback; it must not save, export, or archive an MP3. The app code and voice catalogue remain hosted in this GitHub repository. The live preview requires a supported secure browser connection (Microsoft Edge for the current Neural preview implementation).
+- MP3 creation is optional and user-initiated only. Single and batch MP3 exports run through the free GitHub Actions workflow using open-source edge-tts, with generated files delivered as temporary artifacts.
+- No Cloudflare. No Cloudflare Workers. No paid TTS subscription.
+- Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives seven platform-native promotional outputs, a mandatory professional SINGLE OF THE DAY press release, and a distinct natural spoken presenter adaptation.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
 - The master catalogue in agent-anna/home remains the only source of song identity and facts.
