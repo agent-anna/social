@@ -31,8 +31,8 @@ test("the production Social Maker script parses", () => {
 });
 
 test("the app reads both Social-owned Bibles and the one Social catalogue", () => {
-  assert.match(html, /function socialBibleText\(\)\{return sources\["BIBLE.md"\]\?\.text\|\|""\}/);
-  assert.match(html, /function pressStandardText\(\)\{return sources\["BIBLE.md"\]\?\.text\|\|""\}/);
+  assert.ok(html.includes('function socialBibleText(){return sources["BIBLE.md"]?.text||""}'));
+  assert.ok(html.includes('function pressStandardText(){return sources["BIBLE.md"]?.text||""}'));
   assert.ok(html.includes('SOCIAL_BRANCH="migration/real-social-maker"'));
   assert.ok(html.includes("data/song-knowledge/"));
   assert.ok(html.includes("data/catalog.json"));
@@ -94,7 +94,7 @@ test("all catalogue records are selectable from a visual CD artwork grid", () =>
   assert.ok(html.includes('class="record-grid"'));
   assert.ok(html.includes('function renderSongList(filter="")'));
   assert.ok(html.includes('button.className="record-card"'));
-  assert.ok(html.includes('img.alt="Cover artwork for "+s.title'));
+  assert.ok(html.includes('image.alt="Cover artwork for "+song.title'));
   assert.ok(html.includes('title.className="record-title"'));
   assert.ok(html.includes('grid.append(button)'));
   assert.ok(html.includes('matches.length+" of "+catalogue.songs.length+" records shown'));
@@ -193,7 +193,7 @@ test("the Social Media Bible and press section carry the approved campaign facts
   assert.match(socialBible, /12 radio spins is not 12 radio stations/i);
   assert.match(pressStandard, /ONE ARTIST\. 150\+ SONGS\. A NEW MUSIC DISCOVERY EVERY DAY\./);
   assert.doesNotMatch(pressStandard, /A NEW STRAYD DISCOVERY EVERY DAY/);
-  assert.match(pressStandard, /11 countries across six continents, with 12 radio spins/i);
+  assert.match(pressStandard, /11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS/i);
   assert.doesNotMatch(socialBible, /free to share once bought|noncommercial redistribution is permitted/i);
   assert.match(socialBible, /Never grant listener, commercial, advertising, redistribution or AI-training rights/);
 });
@@ -220,7 +220,7 @@ test("Social artwork picker reads one Social-owned master catalogue without Radi
   assert.match(html, /MASTER SONG JSON/);
   assert.match(html, /catalogueFilter/);
   assert.doesNotMatch(html, /radioFilter|RADIO OFF|radio-controls\.json|radio-schedule\.json/);
-  assert.match(html, /data-song-id/);
+  assert.match(html, /button\.dataset\.songId/);
   assert.match(html, /song\.art/);
 });
 
@@ -381,10 +381,10 @@ test("preview deployment is manual-only and ships no duplicate Bible or voice ca
 
 
 test("the Bible matches selected-platform output and short DJ-intro scope", () => {
-  assert.match(socialBible, /only the operator-selected platform-native outputs \(up to seven\)/);
+  assert.match(socialBible, /only the selected platform-native promotional outputs \(up to seven\)/);
   assert.match(socialBible, /one distinct short natural DJ spoken intro/);
   assert.match(socialBible, /The full connected Radio Stage B dialogue is produced later by the Radio workflow/);
-  assert.match(socialBible, /## 4\. Seven required platform laws - distinct audience psychology/);
+  assert.match(socialBible, /## 4\. Seven supported platform laws - distinct audience psychology/);
   for (const platform of ["TikTok", "Instagram", "X", "Facebook", "YouTube Video", "Instagram Reels", "YouTube Shorts"]) assert.ok(socialBible.includes(platform));
   assert.match(socialBible, /Stage A must also produce/);
 });
@@ -424,7 +424,7 @@ test("video READ, Neural preview and MP3 use only the explicit voiceover section
   assert.match(groqWorkflow, /hashtag_count/);
   assert.match(groqWorkflow, /character_limit_scope/);
   assert.match(groqWorkflow, /title_character_limit/);
-  assert.match(socialBible, /VOICEOVER SCRIPT:` when narration is supplied/);
+  assert.match(socialBible, /VOICEOVER SCRIPT:` section/);
   assert.match(socialBible, /PUBLISHABLE CAPTION:/);
   assert.match(socialBible, /SHORTS TITLE:/);
   assert.match(socialBible, /PUBLISHABLE DESCRIPTION:/);
