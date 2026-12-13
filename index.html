@@ -460,7 +460,6 @@ function savePdf(title,text,kind){
 }
 function printOneAsset(title,text){savePdf(title,text,"DJ-INTRODUCTION")}
 
-function selectedPlatformIds(){return platforms.filter(p=>outputEnabled(p.id)).map(p=>p.id)}
 function updateProgress(label,percent,phase){if($('progressLabel'))$('progressLabel').textContent=label;if($('progressFill'))$('progressFill').style.width=Math.max(0,Math.min(100,percent))+'%';['Brief','Social','Press','Validate','Ready'].forEach((name,i)=>{const el=$('phase'+name);if(el)el.classList.toggle('active',['brief','social','press','validate','ready'].indexOf(phase)>=i)});}
 let campaignProgressTimer=null,campaignStartedAt=0;
 function startProgress(){campaignStartedAt=Date.now();clearInterval(campaignProgressTimer);campaignProgressTimer=setInterval(()=>{const elapsed=Math.floor((Date.now()-campaignStartedAt)/1000),clock=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');$('progressTime').textContent=clock;$('runTimer').textContent='RUNNING / '+clock},1000);updateProgress('INITIALISING CAMPAIGN',5,'brief')}
