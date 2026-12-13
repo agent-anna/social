@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const stylesheet = await readFile(new URL("../social-maker.css", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const contractWorkflow = await readFile(new URL("../.github/workflows/social-contract.yml", import.meta.url), "utf8");
 const previewWorkflow = await readFile(new URL("../.github/workflows/social-maker-preview.yml", import.meta.url), "utf8");
@@ -106,9 +107,9 @@ test("README accurately separates live browser audition from optional MP3 export
 });
 
 test("press artwork uses the workflow's 60mm A4 layout standard", () => {
-  assert.match(html, /\.pr-hero\{display:grid;grid-template-columns:60mm minmax\(0,1fr\);/);
-  assert.match(html, /\.pr-art\{display:block;width:60mm;height:60mm;/);
-  assert.match(html, /\.pr-art-missing\{display:flex;width:60mm;height:60mm;/);
+  assert.match(stylesheet, /\.pr-hero\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*60mm minmax\(0,1fr\);/);
+  assert.match(stylesheet, /\.pr-art\s*\{\s*display:\s*block;\s*width:\s*60mm;\s*height:\s*60mm;/);
+  assert.match(stylesheet, /\.pr-art-missing\s*\{\s*display:\s*flex;\s*width:\s*60mm;\s*height:\s*60mm;/);
   assert.match(groqWorkflow, /60mm cover artwork/);
 });
 
