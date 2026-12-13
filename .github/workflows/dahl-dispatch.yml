@@ -277,7 +277,7 @@ jobs:
               except Exception:
                   songs = []
 
-          schedule_path = pathlib.Path("home-data/strayd/radio-schedule.json")
+          schedule_path = pathlib.Path("home-data/home-data/strayd/radio-schedule.json")
           schedule_data = json.loads(schedule_path.read_text(encoding="utf-8-sig")) if schedule_path.exists() else {}
           date_key = local_today.isoformat()
           day_plan = (schedule_data.get("days") or {}).get(date_key) or {}
@@ -286,8 +286,8 @@ jobs:
               # The manager's dated launch plan is authoritative over campaign input.
               campaign.pop("song", None)
           if idx is None and not isinstance(campaign.get("song"), dict):
-              allow_path = pathlib.Path("home-data/strayd/radio-allowlist.json")
-              controls_path = pathlib.Path("home-data/strayd/radio-controls.json")
+              allow_path = pathlib.Path("home-data/home-data/strayd/radio-allowlist.json")
+              controls_path = pathlib.Path("home-data/home-data/strayd/radio-controls.json")
               allow_data = json.loads(allow_path.read_text(encoding="utf-8-sig")) if allow_path.exists() else {}
               controls_data = json.loads(controls_path.read_text(encoding="utf-8-sig")) if controls_path.exists() else {}
               approved_ids = set()
@@ -1564,36 +1564,13 @@ jobs:
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
           print("Wrote text-only campaign:", out_path, "status:", api_status)
-          if is_scheduled_run:
-              schedule_data.setdefault("schemaVersion", 2)
-              schedule_data.setdefault("days", {})
-              activation = datetime.datetime.combine(local_today, datetime.time(12, 0), tzinfo=ZoneInfo("Asia/Bangkok"))
-              next_change = activation + datetime.timedelta(days=1)
-              schedule_data["updatedAt"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-              schedule_data["timeZone"] = "Asia/Bangkok"
-              schedule_data["dailyBoundaryLocalTime"] = "12:00"
-              schedule_data["current"] = {
-                  "singleOfTheDaySongId": payload["catalog_id"],
-                  "activatedAt": activation.isoformat(),
-                  "nextActivationAt": next_change.isoformat(),
-                  "campaignDate": today,
-                  "campaignDateISO": date_key,
-                  "campaignSource": "manager-schedule" if planned_daily_id else "daily-auto"
-              }
-              schedule_path.write_text(json.dumps(schedule_data, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
-              print("Prepared official Radio schedule for", date_key, "to activate at 12:00 Asia/Bangkok with", payload["catalog_id"])
-          else:
-              print("Manual preview only. Official Radio schedule and daily campaign record were not changed.")
+          print("Manual Social campaign only. Radio schedule, controls, allowlist and catalogue remain read-only.")
           PY
       - name: Commit generated dispatch JSON
         run: |
           git config user.name "agent-anna"
           git config user.email "agent-anna@users.noreply.github.com"
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            git add campaign-output/
-          else
-            git add campaign-output/
-          fi
+          git add campaign-output/
           if ! git diff --staged --quiet; then
             git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
             git pull --rebase origin "$GITHUB_REF_NAME" --autostash
