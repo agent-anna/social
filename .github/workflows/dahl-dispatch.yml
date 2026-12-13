@@ -1608,7 +1608,7 @@ jobs:
                   "Keep every other platform unchanged. The other current drafts are reference material that must not be copied. "
                   "Give each repaired platform its own hook, information order, rhythm, vocabulary and one audience action. "
                   "Follow that platform's exact objective, complete Bible law, character limit, title limit and hashtag limit. "
-                  "For Reels and Shorts, preserve the complete production brief and voiceover script; edit only the labeled publishable caption or description to satisfy its platform limits. "
+                  "For Reels and Shorts, preserve the complete production brief and voiceover script. Edit only the labeled publishable caption or description for character and hashtag limits, and edit SHORTS TITLE only if its title limit is exceeded. "
                   "Use only verified facts supplied. Return JSON containing exactly the requested asset fields."
               )
               repair_body = json.dumps({
