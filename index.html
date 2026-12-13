@@ -133,6 +133,7 @@ const clientFiles=[manifest.artistProfileFile,manifest.linksAndRightsFile].filte
 if(clientFiles.length!==2)throw Error("The canonical artist profile and links-and-rights references are required.");
 const paths=[CATALOG_PATH,...clientFiles,manifest.verifiedSongVideoSource].filter(Boolean);
 const loaded=await Promise.all(paths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
+loaded.unshift({path:"BIBLE.md",source:bibleItem.source});
 catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
 const videoPath=manifest.verifiedSongVideoSource;const videoRegister=videoPath&&sources[videoPath]?JSON.parse(sources[videoPath].text):{entries:[]};verifiedVideos={};(videoRegister.entries||[]).filter(v=>v.approved===true&&v.enabled===true&&v.hold!==true&&v.contentVerified===true&&v.youtubeVideoId).forEach(v=>{const existing=verifiedVideos[v.songId];if(!existing||(v.trackType==="official-release"&&existing.trackType!=="official-release"))verifiedVideos[v.songId]=v;});
 const scheduleSource=await loadText(DAILY_SCHEDULE_PATH).catch(()=>null);
