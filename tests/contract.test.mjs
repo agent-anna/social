@@ -196,3 +196,33 @@ test("Groq extracts task-relevant sections from the authoritative Bible within t
   assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
   assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
 });
+
+
+test("the selected Bible prompt context is below the live Groq byte budget", () => {
+  const extract = (start, end) => {
+    const lines = bible.split("\\n");
+    const first = lines.findIndex(line => line.trim() === start);
+    const last = lines.findIndex((line, index) => index > first && line.trim() === end);
+    assert.ok(first >= 0 && last > first, "required Bible range exists: " + start);
+    return lines.slice(first, last).join("\\n").trim();
+  };
+  const ranges = [
+    ["## LAW #1 - WE ARE A MEDIA COMPANY FIRST", "## PRESS RELEASE & RIGHTS STANDARD"],
+    ["### The daily launch umbrella", "## 2. Authority and source of truth"],
+    ["## 3. The campaign's psychological sequence", "## 4. Five required platform laws - distinct audience psychology"],
+    ["### The complete song title is the primary hook", "## 4. Five required platform laws - distinct audience psychology"],
+    ["## 4B. Reels and Shorts - promotional video, not playback selection", "## 4A. Hashtag requirement - mandatory for publishable social copy"],
+    ["## 4A. Hashtag requirement - mandatory for publishable social copy", "## 5. Originality law - mandatory, measurable"],
+    ["## 5. Originality law - mandatory, measurable", "## 6. Ethical promotional click psychology"],
+    ["## 6. Ethical promotional click psychology", "## 7. Song facts, artist facts and discovery"],
+    ["## 7. Song facts, artist facts and discovery", "## 8. Spoken-readiness and later radio dialogue"],
+    ["## 11. Rights, publishing and final approval", "# PART II — PRESS RELEASE STANDARD"],
+    ["## Presenter identity", "## Broadcast workflow"]
+  ];
+  const context = ranges.map(([start, end]) => extract(start, end)).join("\\n\\n");
+  assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected Bible context must fit its dedicated budget");
+  assert.equal((context.match(/^## LAW #\\d+/gm) || []).length, 19, "all 19 Master Bible laws are included");
+  assert.match(context, /The complete song title is the primary hook/);
+  assert.match(context, /Required video-production brief structure/);
+  assert.match(context, /Originality law - mandatory, measurable/);
+});
