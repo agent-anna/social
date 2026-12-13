@@ -200,11 +200,11 @@ test("Groq extracts task-relevant sections from the authoritative Bible within t
 
 test("the selected Bible prompt context is below the live Groq byte budget", () => {
   const extract = (start, end) => {
-    const lines = bible.split("\\n");
+    const lines = bible.split(String.fromCharCode(10));
     const first = lines.findIndex(line => line.trim() === start);
     const last = lines.findIndex((line, index) => index > first && line.trim() === end);
     assert.ok(first >= 0 && last > first, "required Bible range exists: " + start);
-    return lines.slice(first, last).join("\\n").trim();
+    return lines.slice(first, last).join(String.fromCharCode(10)).trim();
   };
   const ranges = [
     ["## LAW #1 - WE ARE A MEDIA COMPANY FIRST", "## PRESS RELEASE & RIGHTS STANDARD"],
@@ -219,9 +219,9 @@ test("the selected Bible prompt context is below the live Groq byte budget", () 
     ["## 11. Rights, publishing and final approval", "# PART II — PRESS RELEASE STANDARD"],
     ["## Presenter identity", "## Broadcast workflow"]
   ];
-  const context = ranges.map(([start, end]) => extract(start, end)).join("\\n\\n");
+  const context = ranges.map(([start, end]) => extract(start, end)).join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected Bible context must fit its dedicated budget");
-  assert.equal((context.match(/^## LAW #\\d+/gm) || []).length, 19, "all 19 Master Bible laws are included");
+  assert.equal((context.match(/^## LAW #[0-9]+/gm) || []).length, 19, "all 19 Master Bible laws are included");
   assert.match(context, /The complete song title is the primary hook/);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
