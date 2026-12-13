@@ -261,3 +261,10 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
   assert.match(groqWorkflow, /support_destination/);
 });
+
+
+test("the Groq workflow rejects unsupported run modes instead of silently falling through", () => {
+  assert.match(groqWorkflow, /run_mode not in \{"text_only", "press_fit_revision"\}/);
+  assert.match(groqWorkflow, /Unsupported Groq workflow mode/);
+  assert.doesNotMatch(groqWorkflow, /render_mp3_only/);
+});
