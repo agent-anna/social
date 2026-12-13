@@ -10,9 +10,10 @@ const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.
 const bible = await readFile(new URL("../BIBLE.md", import.meta.url), "utf8");
 
 test("the production Social Maker script parses", () => {
-  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
-  assert.ok(scripts.length, "inline application script exists");
-  for (const script of scripts) assert.doesNotThrow(() => new vm.Script(script[1]));
+  const start = html.indexOf("<script>");
+  const end = html.lastIndexOf("</script>");
+  assert.ok(start >= 0 && end > start, "inline application script exists");
+  assert.doesNotThrow(() => new vm.Script(html.slice(start + 8, end)));
 });
 
 test("the app reads the new Social Bible and canonical home data", () => {
