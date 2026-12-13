@@ -9,7 +9,7 @@ Dedicated Social Campaign Studio repository. The production app, campaign engine
 - Canonical song facts: agent-anna/home/strayd/core-catalog.json remains the only master catalogue. The workflow checks out home read-only under home-data/; it does not copy catalogue data into this repository.
 - Other canonical references: artist profile, links/rights, Radio schedule, controls, allowlist and verified-video data remain in home and are read-only inputs.
 - Results: manual Groq output and usage records are stored under campaign-output/ in this repository. The Social workflow has no schedule trigger and no Radio write path.
-- Voice: the existing 315-entry international catalogue and free edge-tts GitHub Actions workflow are retained. Voice preview, single MP3 and batch MP3 generation all run server-side through Actions; no browser-to-speech-provider connection or paid subscription is used.
+- Voice: the complete international voice catalogue and free open-source edge-tts GitHub Actions workflow are retained. TEST VOICE uses the current browser-side Microsoft Edge Neural WebSocket preview and plays the returned audio in the hosted app; it does not dispatch an Actions job or create/download an MP3. This live preview currently requires Microsoft Edge and an internet connection. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using edge-tts. No local software, local server or paid TTS subscription is required.
 - Approval: drafts remain editable and are never auto-published. Reels and Shorts are promotional assets only, not Radio playback selections.
 
 ## Required GitHub configuration
