@@ -146,17 +146,17 @@ async function loadSongBibleKnowledge(song){
  if(!id||!panel)return;
  panel.textContent="Songs Bible: checking the selected song's knowledge record…";
  try{
-  const path="data/song-knowledge/"+encodeURIComponent(id)+".json";
+  const path=manifest.songsBible.recordsPath+encodeURIComponent(id)+".json";
   let record=songBibleCache[id];
   if(!record){
-   const response=await fetch(SOCIAL_RAW+path,{cache:"no-store"});
+   const response=await fetch(HOME_RAW+path,{cache:"no-store"});
    if(response.status===404)throw Object.assign(new Error("No Song Bible record exists yet."),{notFound:true});
    if(!response.ok)throw new Error("HTTP "+response.status);
    record=await response.json();
-   if(!record||record.songId!==id)throw new Error("The Social Songs Bible record ID does not match the selected Social catalogue song.");
+   if(!record||record.songId!==id)throw new Error("The Home Songs Bible record ID does not match the selected Home master-catalogue song.");
    const forbidden=["id","catalogCode","title","artist","art","artwork","releaseDate","portal","youtube","liveAlbum","audio"];
    const duplicate=forbidden.find(key=>Object.prototype.hasOwnProperty.call(record,key));
-   if(duplicate)throw new Error("The Social Songs Bible record duplicates Social master-catalogue field "+duplicate+".");
+   if(duplicate)throw new Error("The Home Songs Bible record duplicates Home master-catalogue field "+duplicate+".");
    songBibleCache[id]=record;
   }
   if(request!==songBibleRequest)return;
