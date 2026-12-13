@@ -422,7 +422,7 @@ test("Shorts title limit is read from the authoritative Bible", () => {
   const start = html.indexOf("function platformRule(p){");
   const end = html.indexOf("function outputUrl", start);
   assert.ok(start >= 0 && end > start, "platform rule parser exists");
-  const context = vm.createContext({sources: {"BIBLE.md": {text: bible}}});
+  const context = vm.createContext({sources: {"BIBLE.md": {text: bible}}, socialBibleText: () => bible});
   vm.runInContext(html.slice(start, end), context);
   const rule = vm.runInContext('platformRule({id:"shorts",ruleName:"YouTube Shorts"})', context);
   assert.equal(rule.titleLimit, 100);
