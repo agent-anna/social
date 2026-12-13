@@ -1,9 +1,10 @@
 # NON-NEGOTIABLE IMPLEMENTATION RULES
 
-- No browser speech or browser-dependent voice generation.
-- No Cloudflare services or Workers.
-- No Edge TTS or fallback speech engines.
-- Use one premium server-side TTS provider, selected only after listening tests confirm the best natural voice quality.
+- Preserve the existing free Edge Neural TTS workflow using the open-source `edge-tts` Python package on GitHub Actions. Do not replace it with a paid subscription provider.
+- Use the existing international voice catalogue from `social/voice-data/edge-tts-voices.json` in the source repository; do not create a second catalogue or hardcode a smaller voice list.
+- All speech synthesis and voice previews must run server-side through the GitHub Actions workflow. The visitor's browser must not connect directly to a speech provider or synthesize speech.
+- No Cloudflare. No Cloudflare Workers.
+- One shared TTS implementation for previews and MP3 exports; do not maintain separate browser and server speech engines.
 - Every selected song must receive seven platform-native promotional outputs, a mandatory professional SINGLE OF THE DAY press release, and a distinct natural spoken presenter adaptation.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
 - The master catalogue in agent-anna/home remains the only source of song identity and facts.
