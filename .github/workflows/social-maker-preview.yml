@@ -32,7 +32,7 @@ jobs:
       - name: Assemble site without replacing the existing home page
         run: |
           mkdir -p _site/preview
-          cp main-site/index.html main-site/BIBLE.md _site/
+          cp main-site/index.html _site/
           cp app-source/index.html app-source/sw.js app-source/social-maker.css _site/preview/
           touch _site/.nojekyll
           touch _site/preview/.nojekyll
