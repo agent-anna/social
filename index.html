@@ -313,7 +313,8 @@ function platformRule(p){
  const titleLine=lines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
  const titleMatch=titleLine?.match(/maximum\s+([0-9,]+)\s+characters?/i);
  const titleLimit=p.id==="shorts"&&shortsTitleMatch?Number(shortsTitleMatch[1].replace(/,/g,"")):p.id==="youtube"&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null;
- return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null,titleLimit};
+ const titleHashtagsAllowed=p.id==="shorts"?!/no hashtags/i.test(shortsTitleLine||""):p.id==="youtube"?!/no hashtags/i.test(titleLine||""):null;
+ return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null,titleLimit,titleHashtagsAllowed};
 }
 function outputUrl(id){return({tiktok:"https://www.tiktok.com/upload",instagram:"https://www.instagram.com/",x:"https://x.com/compose/post",facebook:"https://www.facebook.com/",reels:"https://www.instagram.com/",shorts:"https://studio.youtube.com/",youtube:"https://studio.youtube.com/"})[id]||radioUrl}
 function renderAssets(values){
@@ -605,8 +606,9 @@ function campaignRequest(){
   const shortsTitleLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube shorts title: maximum "));
   const shortsTitleMatch=shortsTitleLine?.match(/maximum\s+([\d,]+)\s+characters?/i);
   const titleCharacterLimit=titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):id==="shorts"&&shortsTitleMatch?Number(shortsTitleMatch[1].replace(/,/g,"")):null;
+  const titleHashtagsAllowed=id==="youtube"?!/no hashtags/i.test(titleLine||""):id==="shorts"?!/no hashtags/i.test(shortsTitleLine||""):null;
   const characterLimitScope=id==="reels"?"PUBLISHABLE CAPTION section only":id==="shorts"?"PUBLISHABLE DESCRIPTION section only":"complete platform copy";
-  return {id,name,objective:law.objective,...limits,character_limit_scope:characterLimitScope,title_required:titleRequired||(id==="shorts"&&!!shortsTitleMatch),title_character_limit:titleCharacterLimit};
+  return {id,name,objective:law.objective,...limits,character_limit_scope:characterLimitScope,title_required:titleRequired||(id==="shorts"&&!!shortsTitleMatch),title_character_limit:titleCharacterLimit,title_hashtags_allowed:titleHashtagsAllowed};
  });
  const selectedSpecs=specs.filter(platform=>outputEnabled(platform.id));
  if(!selectedSpecs.length)throw Error("Select at least one social platform before starting production.");
