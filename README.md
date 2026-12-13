@@ -1,31 +1,23 @@
 # ANNA Social Campaign Studio
 
-Dedicated repository for the migration of the existing production Social Maker from `agent-anna/home/social/`. The full application has been brought into this repository on a draft migration branch for review.
+Dedicated Social Campaign Studio repository. The production app, campaign engine, one authoritative Bible and free server-side Edge TTS workflow live here.
 
-## Migration status - not yet complete
+## Operating architecture
 
-- The production Social Maker UI, its service worker, free Edge TTS GitHub Actions workflow and 315-entry voice catalogue are present on the migration branch.
-- The app still reads the master catalogue, campaign manifest, schedule, approved-video allowlist and the existing source Bible/profile documents from `agent-anna/home`. Those remain canonical and have not been duplicated.
-- Groq campaign generation still dispatches to the existing workflow in `agent-anna/home`. That backend has not yet been migrated.
-- `BIBLE.md` is the consolidated Social Bible migration target. The existing app has not yet been switched from the source manifest's multiple Bible/profile documents to this single file. Do not call that consolidation complete until the app and Groq workflow both consume the same authoritative Bible.
-- The direct Neural voice-preview path in the existing app is retained for compatibility and currently requires Microsoft Edge. MP3 generation runs through the free GitHub Actions workflow in this repository.
-- No changes have been made to the master catalogue, Radio runtime, schedule, controls or allowlist.
+- Social rules: BIBLE.md is the single authoritative Social campaign, press-release and voice/broadcast rulebook. Both the app and Groq workflow read this file. Old Social and press Bible copies in home are no longer loaded by the app or Groq writer.
+- Groq: .github/workflows/dahl-dispatch.yml runs in this repository. It reads BIBLE.md, generates seven platform-native promotional outputs, the mandatory SINGLE OF THE DAY press release and a separate DJ spoken adaptation, then validates originality and required fields.
+- Canonical song facts: agent-anna/home/strayd/core-catalog.json remains the only master catalogue. The workflow checks out home read-only under home-data/; it does not copy catalogue data into this repository.
+- Other canonical references: artist profile, links/rights, Radio schedule, controls, allowlist and verified-video data remain in home and are read-only inputs.
+- Results: manual Groq output and usage records are stored under campaign-output/ in this repository. The Social workflow has no schedule trigger and no Radio write path.
+- Voice: the existing 315-entry international catalogue and free edge-tts GitHub Actions workflow are retained. Voice preview, single MP3 and batch MP3 generation all run server-side through Actions; no browser-to-speech-provider connection or paid subscription is used.
+- Approval: drafts remain editable and are never auto-published. Reels and Shorts are promotional assets only, not Radio playback selections.
 
-## Required campaign outputs
+## Required GitHub configuration
 
-For each selected song, the existing app provides seven platform-specific outputs, a mandatory professional SINGLE OF THE DAY press release, and a separate DJ Anna spoken adaptation. Reels and Shorts are promotional assets, not Radio playback selections.
+- Add the existing Groq API key to this repository's Actions secrets under the exact name GROQ_KEY. GitHub does not expose or copy repository secrets when a workflow is migrated.
+- The operator's session PAT must have Actions read/write and Contents read/write access to this repository to dispatch workflows, read run status and retrieve campaign results/artifacts.
+- Do not store the PAT in the app, local storage, campaign data or repository files.
 
-## Voice system
+## Migration status
 
-- Existing open-source `edge-tts` Python package on GitHub Actions.
-- Existing 315-entry international voice catalogue in `voice-data/edge-tts-voices.json`.
-- MP3 jobs run through `.github/workflows/strayd-edge-tts.yml`.
-- No paid voice subscription, Azure Speech resource, Cloudflare Worker or reduced hardcoded voice fallback.
-
-## Migration laws
-
-- One master song catalogue; no duplicate song records.
-- One authoritative Bible once all readers are migrated.
-- Preserve existing per-song drafts and human approval. Nothing is auto-published.
-- No invented song facts, links, lyrics, statistics or rights claims.
-- Do not declare the migration complete until the Groq workflow, Bible source dependencies, voice previews and MP3 generation have been tested end to end.
+The Groq workflow and app dispatch are on the draft migration branch. This is not yet merged or production-deployed. End-to-end Groq and MP3 jobs still require a successful Actions run with the repository secret and operator token configured. No Radio runtime, catalogue, schedule, controls or allowlist files are modified.
