@@ -261,15 +261,17 @@ function platformRule(p){
 }
 function outputUrl(id){return({tiktok:"https://www.tiktok.com/upload",instagram:"https://www.instagram.com/",x:"https://x.com/compose/post",facebook:"https://www.facebook.com/",reels:"https://www.instagram.com/",shorts:"https://studio.youtube.com/",youtube:"https://studio.youtube.com/"})[id]||radioUrl}
 function renderAssets(values){
- const saved=values||{};
- const legacyYoutube=String(saved.youtube||"");
+ const defaults=selected?buildDrafts(selected):{};
+ const saved=values||defaults;
+ const legacyYoutube=String(saved.youtube||"").trim()?String(saved.youtube):String(defaults.youtube||"");
  const legacyParts=legacyYoutube.split(/\n\s*\n/);
  const legacyHasSplit=legacyParts.length>1;
- const hasYoutubeTitle=Object.prototype.hasOwnProperty.call(saved,"youtubeTitle");
- const youtubeTitle=hasYoutubeTitle?String(saved.youtubeTitle||""):(legacyHasSplit?legacyParts.shift():"");
+ const hasYoutubeTitle=Object.prototype.hasOwnProperty.call(saved,"youtubeTitle")&&String(saved.youtubeTitle||"").trim();
+ const youtubeTitle=hasYoutubeTitle?String(saved.youtubeTitle):(legacyHasSplit?legacyParts.shift():String(defaults.youtubeTitle||""));
  const youtubeDescription=hasYoutubeTitle?legacyYoutube:(legacyHasSplit?legacyParts.join("\n\n"):legacyYoutube);
  $("assets").innerHTML=platforms.map(p=>{
-  const value=p.id==="youtube"?youtubeDescription:(saved&&saved[p.id]!==undefined?saved[p.id]:"");
+  const savedValue=saved&&saved[p.id]!==undefined?String(saved[p.id]):"";
+  const value=p.id==="youtube"?youtubeDescription:(savedValue.trim()?savedValue:String(defaults[p.id]||""));
   const rule=platformRule(p);
   const titleField=p.id==="youtube"
    ? "<div class='youtube-title-field'><label for='asset_youtubeTitle'>YOUTUBE VIDEO TITLE - "+(rule.titleLimit||100)+"-CHARACTER LIMIT</label><input type='text' id='asset_youtubeTitle' data-asset='youtubeTitle' maxlength='"+(rule.titleLimit||100)+"' value='"+safe(youtubeTitle)+"' aria-describedby='count_youtubeTitle'><div class='row'><span class='count' id='count_youtubeTitle'>"+youtubeTitle.length+" characters · max "+(rule.titleLimit||100)+"</span><button type='button' class='secondary' data-copy='youtubeTitle'>COPY TITLE</button></div></div>"
