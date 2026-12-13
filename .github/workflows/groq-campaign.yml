@@ -87,12 +87,14 @@ jobs:
           tts_voice = (os.environ.get("TTS_VOICE") or "en-US-LunaNeural").strip() or "en-US-LunaNeural"
           local_today = datetime.datetime.now(ZoneInfo("Asia/Bangkok")).date()
           today = local_today.strftime("%B %d, %Y")
-          social_config_path = pathlib.Path("data/social-config.json")
-          if not social_config_path.is_file():
-              raise RuntimeError("The Social-owned workflow configuration is missing.")
-          manifest = json.loads(social_config_path.read_text(encoding="utf-8"))
-          if not isinstance(manifest, dict) or manifest.get("platformPsychologyFile") != "BIBLE.md":
-              raise RuntimeError("Social config must point campaign rules to this repository's BIBLE.md.")
+          home_manifest_path = pathlib.Path("home-data/strayd/campaign-manifest.json")
+          if not home_manifest_path.is_file():
+              raise RuntimeError("The canonical Home campaign manifest is missing.")
+          manifest = json.loads(home_manifest_path.read_text(encoding="utf-8"))
+          if not isinstance(manifest, dict) or not manifest.get("masterCatalogueFile") or not manifest.get("songsBible"):
+              raise RuntimeError("The Home campaign manifest does not define the master catalogue and Songs Bible.")
+          if not manifest.get("platformPsychologyFile") or not manifest.get("campaignSections"):
+              raise RuntimeError("The Home campaign manifest does not define the Social Media Bible and its campaign sections.")
 
           def dash_clean(s):
               txt = str(s or "")
