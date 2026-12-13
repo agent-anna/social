@@ -355,8 +355,9 @@ Create both Instagram Reels and YouTube Shorts as promotional content for the so
 
 Each generated Reel and Short must be a usable, editable production brief, not just a caption:
 
-- **Instagram Reels:** identify the vertical 9:16 format; provide the opening frame and first-second hook, a shot-by-shot visual sequence, the exact on-screen text, optional voiceover, the artist-approved song-excerpt instruction, an end card and a separate publishable caption with hashtags.
-- **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, optional voiceover, the artist-approved song-excerpt instruction, an end card, a separate title (maximum 100 characters) and a separate description with hashtags.
+- **Instagram Reels:** identify the vertical 9:16 format; provide the opening frame and first-second hook, a shot-by-shot visual sequence, the exact on-screen text, an optional spoken voiceover script, the artist-approved song-excerpt instruction, an end card and a separate publishable caption with hashtags.
+- **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, an optional spoken voiceover script, the artist-approved song-excerpt instruction, an end card, a separate title (maximum 100 characters) and a separate description with hashtags.
+- Both briefs must include an explicit `VOICEOVER SCRIPT:` section. If no narration is appropriate, write `VOICEOVER SCRIPT: NONE`. READ, NEURAL PREVIEW and MP3 export use only this section; never speak shot directions, on-screen text, captions or edit instructions.
 - Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts. If the artist has not supplied an excerpt range or source media, mark that choice for approval rather than guessing.
 - The edit brief must identify the source song by its stable catalogue ID and title. The final video is a promotional adaptation of that song, not a new recording or catalogue entry.
 
