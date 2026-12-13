@@ -37,6 +37,13 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse production-branch execution
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF_NAME" != "migration/real-social-maker" ]; then
+            echo "::error::Groq campaign generation is restricted to migration/real-social-maker. Production branches are protected."
+            exit 1
+          fi
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
