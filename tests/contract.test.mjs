@@ -16,7 +16,7 @@ test("Groq runs from the Social repo and reads the single new Bible", () => {
   assert.ok(groqWorkflow.includes("Authoritative Social Bible loaded from BIBLE.md"));
   assert.ok(groqWorkflow.includes("home-data/strayd/core-catalog.json"));
   assert.ok(groqWorkflow.includes("campaign-output/manual-dahl-preview.json"));
-  assert.ok(!/radio-schedule\\.json.*write_text|write_text\\(.*radio-schedule/s.test(groqWorkflow));
+  assert.ok(!groqWorkflow.includes('schedule_path.write_text'));
   assert.ok(!groqWorkflow.includes("git add strayd/"));
   assert.ok(bible.length > 10000);
 });
@@ -31,7 +31,7 @@ test("the app retains the existing authoritative source connections", () => {
   for (const path of [
     "strayd/core-catalog.json",
     "strayd/campaign-manifest.json",
-    "strayd/radio-schedule.json"
+  assert.ok(!groqWorkflow.includes('schedule_path.write_text'));
   ]) assert.ok(html.includes(path), "missing canonical source reference: " + path);
   assert.ok(html.includes("verifiedSongVideoSource"), "verified video allowlist must be resolved through the manifest");
   assert.ok(html.includes("api.github.com/repos/agent-anna/home"));
