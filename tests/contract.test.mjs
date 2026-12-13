@@ -291,3 +291,13 @@ test("preview deployment is manual-only and ships no duplicate Bible or voice ca
   assert.doesNotMatch(previewWorkflow, /app-source\/BIBLE\.md|voice-data/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
 });
+
+
+test("the Bible matches selected-platform output and short DJ-intro scope", () => {
+  assert.match(bible, /only the selected platform-native promotional outputs \(up to seven\)/);
+  assert.match(bible, /a distinct short natural DJ spoken intro/);
+  assert.match(bible, /Full connected Radio Stage B dialogue is produced later by the Radio workflow/);
+  assert.match(bible, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(bible, /When selected, TikTok, Instagram feed, X, Facebook, Reels, YouTube Shorts and YouTube Video each contribute a distinct angle/);
+  assert.match(bible, /Stage A also produces a short DJ intro/);
+});
