@@ -1,9 +1,7 @@
 name: Social Maker isolated preview
 
+# Deliberately manual: a branch push must never publish a preview.
 on:
-  push:
-    branches:
-      - migration/real-social-maker
   workflow_dispatch:
 
 permissions:
