@@ -84,6 +84,7 @@ test("all voices can be auditioned live without an MP3 export; MP3 is optional",
   assert.ok(html.includes("function streamEdgePreview"));
   assert.ok(preview.includes("streamEdgePreview("));
   assert.ok(!preview.includes("runTts("), "live audition must not dispatch an MP3 job");
+  assert.ok(!preview.includes("downloadBlob("), "live audition must not export an MP3");
   assert.ok(html.includes('TTS_REPO_API="https://api.github.com/repos/agent-anna/social"'));
   assert.ok(html.includes('runTts({task:"generate_mp3",text,voice:lock.voice,filename})'), "MP3 export remains optional");
   assert.ok(ttsWorkflow.includes("pip install --upgrade 'edge-tts"));
