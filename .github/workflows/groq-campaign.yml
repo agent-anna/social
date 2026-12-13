@@ -322,7 +322,18 @@ jobs:
                   print("Daily Radio campaign automatically selected approved catalogue item", idx + 1, "of", len(songs))
           if idx is None:
               idx = 0
-          track = campaign.get("song") if isinstance(campaign.get("song"), dict) else (songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {}))
+          submitted_song = campaign.get("song") if isinstance(campaign.get("song"), dict) else None
+          if submitted_song:
+              submitted_id = str(submitted_song.get("id") or submitted_song.get("catalogCode") or "").strip()
+              track = next((item for item in songs if str(item.get("id") or item.get("catalogCode") or "").strip() == submitted_id), None)
+              if not submitted_id or not track:
+                  raise RuntimeError("The explicitly selected Social song is not present in the canonical master catalogue.")
+              submitted_title = dash_clean(submitted_song.get("title") or "")
+              canonical_title = dash_clean(track.get("title") or track.get("name") or "")
+              if submitted_title and submitted_title != canonical_title:
+                  raise RuntimeError("The submitted Social song title does not match the canonical master record for " + submitted_id)
+          else:
+              track = songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {})
           song_id = str(track.get("id") or track.get("catalogCode") or "").strip()
           if not song_id:
               raise RuntimeError("Selected catalogue song has no stable ID; Song Bible lookup cannot be safely joined.")
@@ -678,7 +689,7 @@ jobs:
           seed_src = f"{today}|{idx}|{title}|{topic}|{angle}|{caller_seed}|{os.environ.get('GITHUB_RUN_ID','')}"
           variant = int(hashlib.sha256(seed_src.encode("utf-8")).hexdigest(), 16) % 4
 
-          # Complete campaign laws and specialist standards are read from the manifest.
+          # The Social Media Bible is read from this repository; Home's manifest supplies canonical read-only data paths.
           sys_msg = (
               "You are Agent Anna, the senior editor and campaign producer for Martin Strayd / STRAYD. "
               "The daily Single of the Day is presented by The Daily Very Show with Veg Anna on DVS RADIO. "
