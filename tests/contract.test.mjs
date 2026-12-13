@@ -174,6 +174,12 @@ test("the Social Bible defers radio reach and permissions to canonical reference
   assert.match(bible, /optional, transparent MP3 \+ cover art bundle invitation/);
 });
 
+test("rendered selected platform cards fall back to offline starter copy when saved copy is blank", () => {
+  assert.match(html, /const defaults=selected\?buildDrafts\(selected\):\{\}/);
+  assert.match(html, /savedValue\.trim\(\)\?savedValue:String\(defaults\[p\.id\]\|\|""\)/);
+  assert.match(html, /String\(defaults\.youtubeTitle\|\|""\)/);
+});
+
 test("the complete catalogue title is explicitly established as the campaign hook", () => {
   assert.match(bible, /The complete song title is the primary hook/);
   assert.match(bible, /Use the exact complete catalogue title as the campaign's first and most reliable curiosity hook/);
