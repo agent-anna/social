@@ -78,8 +78,8 @@ async function loadSources(){try{
  if(!Array.isArray(required)||!required.length)throw Error("The Home campaign manifest has no requiredFiles list.");
  if(!manifest.platformPsychologyFile||!required.includes(manifest.platformPsychologyFile))throw Error("The Home manifest does not declare the Social Media Bible.");
  if(!manifest.songsBible?.recordsPath||!manifest.songsBible?.schemaFile||!manifest.songsBible?.indexFile)throw Error("The Home manifest does not define the Songs Bible index, record path and schema.");
- PRESS_PATH=required.find(path=>/(^|\\/)PRESS-RELEASE-STANDARD\\.md$/i.test(path))||"";
- VOICE_PATH=required.find(path=>/(^|\\/)VOICE-AND-BROADCAST-STANDARD\\.md$/i.test(path))||"";
+ PRESS_PATH=required.find(path=>/(^|\/)PRESS-RELEASE-STANDARD\.md$/i.test(path))||"";
+ VOICE_PATH=required.find(path=>/(^|\/)VOICE-AND-BROADCAST-STANDARD\.md$/i.test(path))||"";
  PROFILE_PATH=manifest.artistProfileFile||"";LINKS_PATH=manifest.linksAndRightsFile||"";SONG_BIBLE_SCHEMA_PATH=manifest.songsBible.schemaFile;
  if(!PRESS_PATH||!VOICE_PATH||!PROFILE_PATH||!LINKS_PATH)throw Error("The Home manifest is missing a required Press, Voice, Profile or Rights source.");
  for(const sourcePath of [manifest.platformPsychologyFile,PRESS_PATH,VOICE_PATH,PROFILE_PATH,LINKS_PATH,SONG_BIBLE_SCHEMA_PATH])if(!required.includes(sourcePath))throw Error("The Home manifest requiredFiles list is missing "+sourcePath+".");
@@ -178,7 +178,7 @@ function titlePrompt(title){
 function catalogueArtist(){const value=String(catalogue?.artist||"").trim();if(!value)throw Error("The master catalogue has no artist name. The campaign was stopped rather than inventing one.");return value;}
 function approvedCampaignHeadline(){const standard=pressStandardText();const value=readPressAnchor(standard,"Campaign headline");if(!value)throw Error("The Press Release Standard has no approved campaign headline.");return value;}
 function approvedDiscoveryHeading(){const standard=pressStandardText();const value=readPressAnchor(standard,"Discovery heading");if(!value)throw Error("The Press Release Standard has no approved discovery heading.");return value;}
-function approvedOwnershipFooter(){const rights=sources[LINKS_PATH]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The Social-owned ownership footer is missing from Links and Rights.");return value;}
+function approvedOwnershipFooter(){const rights=sources[LINKS_PATH]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The canonical Home ownership footer is missing from Links and Rights.");return value;}
 function isArtistSubhead(line){const value=String(line||"").trim();const artist=catalogueArtist();return (value.startsWith(artist+"'s ")||value.startsWith(artist+"’s "))&&/spotlight|discovery/i.test(value);}
 function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Social master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Social master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(song.catalogCode!==id)throw Error("Catalogue code must equal stable ID for "+id);if(!String(song.title||"").trim())throw Error("Social master catalogue record "+id+" has no title.");if(!["licensed","youtube_only","official-release"].includes(song.sourceType))throw Error("Unknown sourceType for "+id);}return data;}
 function readProfileSection(text,heading){
@@ -544,7 +544,7 @@ function voiceSearchRender(){
 }
 async function loadGlobalVoices(){
  $("voiceStatus").textContent="Loading international voices…";
- try{const r=await fetch(RAW+"voice-data/edge-tts-voices.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const list=await r.json();if(!Array.isArray(list)||!list.length)throw Error("Voice catalogue returned no voices.");edgeVoiceList=list.filter(v=>v&&v.ShortName);voiceSearchRender();
+ try{const r=await fetch(SOCIAL_RAW+"voice-data/edge-tts-voices.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const list=await r.json();if(!Array.isArray(list)||!list.length)throw Error("Voice catalogue returned no voices.");edgeVoiceList=list.filter(v=>v&&v.ShortName);voiceSearchRender();
  const preferred=edgeVoiceList.find(v=>v.ShortName==="en-AU-NatashaNeural")||edgeVoiceList.find(v=>v.ShortName==="en-AU-WilliamNeural")||edgeVoiceList.find(v=>v.Locale==="en-AU"&&v.Gender==="Female")||edgeVoiceList[0];const savedVoice=localStorage.getItem("strayd_stage1_voice");if(savedVoice&&edgeVoiceList.some(v=>v.ShortName===savedVoice))$("voiceSelect").value=savedVoice;else if(preferred)$("voiceSelect").value=preferred.ShortName;const savedDelivery=localStorage.getItem("strayd_stage1_delivery");if(savedDelivery&&["natural","warm","bright","calm"].includes(savedDelivery))$("delivery").value=savedDelivery;
  $("voiceStatus").textContent=edgeVoiceList.length+" Neural voices loaded · "+new Set(edgeVoiceList.map(v=>v.Locale)).size+" language/locale groups. Search by name, language, accent or gender.";$("voiceCount").textContent=edgeVoiceList.length+" VOICES / ONLINE";
  }catch(e){edgeVoiceList=[];$("voiceSelect").replaceChildren(new Option("Voice catalogue unavailable",""));$("voiceStatus").textContent="The full international voice catalogue could not be loaded ("+e.message+"). No reduced or invented voice list has been substituted. Reload when connected.";$("voiceCount").textContent="VOICE CATALOGUE UNAVAILABLE";}
