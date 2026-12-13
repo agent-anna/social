@@ -21,12 +21,12 @@ test("the production Social Maker script parses", () => {
 });
 
 test("the app reads the new Social Bible and canonical home data", () => {
-  assert.match(html, /loadText\("BIBLE\\.md",SOCIAL_RAW,"social\\/BIBLE\\.md"\)/);
-  assert.match(html, /sources\["BIBLE\\.md"\]\?\.text/);
+  assert.ok(html.includes('loadText("BIBLE.md",SOCIAL_RAW,"social/BIBLE.md")'));
+  assert.match(html, /sources\["BIBLE\.md"\]\?\.text/);
   assert.match(html, /function pressStandardText\(\).*PART II/);
   assert.match(html, /function socialBibleText\(\).*PART I/);
-  assert.match(html, /HOME_BRANCH="cleanup\\/consolidate-social-bible"/);
-  assert.match(html, /bible\\/song-bible\\/records\\//);
+  assert.ok(html.includes('HOME_BRANCH="cleanup/consolidate-social-bible"'));
+  assert.ok(html.includes("bible/song-bible/records/"));
   assert.ok(html.includes("strayd/core-catalog.json"));
   assert.ok(html.includes("strayd/campaign-manifest.json"));
   assert.ok(html.includes("strayd/radio-schedule.json"));
@@ -191,7 +191,7 @@ test("Social Maker and Groq read the selected song's Song Bible knowledge record
   assert.match(html, /bible\/song-bible\/records\//);
   assert.match(html, /Song Bible: no research record yet/);
   assert.match(groqWorkflow, /home-data\/bible\/song-bible\/records/);
-  assert.match(groqWorkflow, /verificationStatus\) != "verified"/);
+  assert.match(groqWorkflow, /item\.get\("verificationStatus"\) != "verified"/);
   assert.match(groqWorkflow, /discovery_suggestions/);
   assert.match(groqWorkflow, /Use only its verified_facts as factual claims/);
 });
