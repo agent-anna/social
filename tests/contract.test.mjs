@@ -128,3 +128,12 @@ test("voice labels correctly extract country and clean fallback display names", 
   assert.equal(context.voiceChoiceName({ ShortName: "en-AU-NatashaNeural" }), "Natasha");
   assert.equal(context.voiceChoiceName({ ShortName: "", FriendlyName: "Microsoft Aria Online (Natural) - English (United States)" }), "Aria");
 });
+
+
+test("the operator-facing help correctly separates live voice audition from MP3 export", () => {
+  assert.ok(html.includes("TEST VOICE and READ audition the selected Neural voice directly in Microsoft Edge"));
+  assert.ok(html.includes("without creating an MP3 or dispatching a GitHub Actions job"));
+  assert.ok(html.includes("Optional MP3 export uses the session token to dispatch the free GitHub Actions workflow"));
+  assert.ok(!html.includes("Server-side voice previews"));
+  assert.match(html, /id="ghPat" type="password"/);
+});
