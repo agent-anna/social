@@ -18,7 +18,7 @@
 - MP3 creation is optional and user-initiated only. Single and batch MP3 exports run through the free GitHub Actions workflow using open-source edge-tts, with generated files delivered as temporary artifacts.
 - No Cloudflare. No Cloudflare Workers. No paid TTS subscription.
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
-- Every selected song receives seven platform-native promotional outputs, a mandatory professional SINGLE OF THE DAY press release, and a distinct natural spoken presenter adaptation.
+- Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
 - The master catalogue in agent-anna/home remains the only source of song identity and facts.
 
@@ -64,7 +64,7 @@ Use ethical, world-class promotional psychology. Never invent facts, exaggerate 
 
 Build every campaign as a permanent, structured discovery asset around the exact song title, artist, story angle, relevant keywords, verified context and canonical catalogue references. Make the work understandable to human audiences, search engines and AI discovery systems. Use the exact phrase **SINGLE OF THE DAY** consistently where it serves the campaign's search identity.
 
-Each platform is a different piece of the same puzzle, not a duplicate megaphone. Assign each channel its own audience psychology, format, language, pace, discovery behaviour and action. TikTok, Instagram feed, X, Facebook, Reels, YouTube Shorts and YouTube Video must each contribute a distinct angle. Press and radio dialogue add further editorial and spoken dimensions. The combined network should reinforce one coherent signal without copy-pasting the same message.
+Each platform is a different piece of the same puzzle, not a duplicate megaphone. Assign each channel its own audience psychology, format, language, pace, discovery behaviour and action. When selected, TikTok, Instagram feed, X, Facebook, Reels, YouTube Shorts and YouTube Video each contribute a distinct angle. Press and radio dialogue add further editorial and spoken dimensions. The combined network should reinforce one coherent signal without copy-pasting the same message.
 
 Platform psychology is not confined to written posts: use its underlying audience insight to inform presenter dialogue, broadcast links and other adaptations, while rewriting naturally for speech and never reading captions verbatim. Future multilingual campaigns should preserve each platform's psychology and cultural use case in each language, rather than translating one generic caption word-for-word.
 
@@ -282,6 +282,8 @@ The campaign has two stages:
 1. **Stage A - Social editorial:** create original platform-native posts, each with a distinct psychological purpose, audience relationship, narrative angle and action.
 2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read campaign assets one after another.
 
+Stage A also produces a short DJ intro (`djIntro`) for campaign audio. This is not the full connected Radio dialogue; Stage B remains a separate later Radio workflow.
+
 Do not implement Stage B by changing the working Social Maker TTS or MP3 system. Radio adaptation belongs to the Radio workflow and its own approval/test cycle.
 
 ### The 10-part operating sequence
@@ -334,7 +336,7 @@ Not every platform needs every step. Each platform owns a different job in the s
 
 Use the exact complete catalogue title as the campaign's first and most reliable curiosity hook. Let the title do the attention work; use the presenter and each platform's psychology to frame it in a fresh way. Preserve the complete title exactly. Never split it into separate concepts or invent a meaning, story, lyric or recording detail from the title alone.
 
-## 4. Five required platform laws - distinct audience psychology
+## 4. Seven supported platform laws - distinct audience psychology
 
 - TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
 - Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the official artwork and exact complete song title establish the visual identity; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
@@ -345,7 +347,7 @@ Use the exact complete catalogue title as the campaign's first and most reliable
 - YouTube Shorts: **FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE.** Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video.
 
 
-## 4B. Reels and Shorts - promotional video, not playback selection
+## 4A. Reels and Shorts - promotional video, not playback selection
 
 Create both Instagram Reels and YouTube Shorts as promotional content for the song selected for that day's campaign. They are separate visual deliverables alongside the five core written platform outputs. Give each its own opening visual beat, hook, edit structure, on-screen text and call to action; tailor each to its platform rather than blindly duplicating one export.
 
@@ -365,7 +367,7 @@ Each generated Reel and Short must be a usable, editable production brief, not j
 - Keep source song ID and the exact source asset/version attached to each promotional export so it can be traced back to the selected song.
 - No automatic publication. Keep both deliverables editable and subject to artist approval.
 
-## 4A. Hashtag requirement - mandatory for publishable social copy
+## 4B. Hashtag requirement - mandatory for publishable social copy
 
 Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release.
 
