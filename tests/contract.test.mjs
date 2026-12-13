@@ -391,6 +391,8 @@ test("Groq enforces platform character, hashtag and title limits from BIBLE.md",
 
 
 test("GitHub Actions use Node 24-compatible action releases", () => {
+  assert.match(contractWorkflow, /groq-campaign\\.yml/);
+  assert.doesNotMatch(contractWorkflow, /dahl-dispatch/);
   assert.match(contractWorkflow, /actions\/checkout@v7/);
   assert.match(contractWorkflow, /actions\/setup-node@v7/);
   assert.match(groqWorkflow, /actions\/checkout@v7/);
