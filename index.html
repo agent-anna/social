@@ -50,10 +50,9 @@
 (function(){
 "use strict";
 const SOCIAL_BRANCH="migration/real-social-maker",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
-const HOME_BRANCH="cleanup/consolidate-social-bible",HOME_RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/";
-const MANIFEST_PATH="strayd/campaign-manifest.json";let CATALOG_PATH="";
-let PROFILE_PATH="",LINKS_PATH="",PRESS_PATH="",VOICE_PATH="",SONG_BIBLE_SCHEMA_PATH="",manifest=null,songBibleSchema=null;
-const CACHE_PREFIX="strayd_stage1_source_v6_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
+const CATALOG_PATH="data/catalog.json",PROFILE_PATH="data/artist-profile.md",LINKS_PATH="data/links-and-rights.md",SONG_BIBLE_SCHEMA_PATH="data/song-record.schema.json";
+let songBibleSchema=null;
+const CACHE_PREFIX="strayd_stage1_source_v7_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
 {id:"tiktok",name:"TikTok",ruleName:"TikTok"},
 {id:"instagram",name:"Instagram feed",ruleName:"Instagram"},
