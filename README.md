@@ -1,32 +1,30 @@
 # ANNA Social Campaign Studio
 
-Dedicated repository for the Social campaign production platform.
+The dedicated Social application repository. The existing production Social Maker is being transferred here from `agent-anna/home/social/`, preserving its working campaign interface and workflows.
 
-## Authority and data
+## Migration boundary
 
-- [BIBLE.md](BIBLE.md) is the one authoritative Social operating Bible.
-- The master song catalogue remains in `agent-anna/home/strayd/core-catalog.json`; do not create a duplicate song list.
-- The international voice catalogue is reused from `agent-anna/home/social/voice-data/edge-tts-voices.json`; do not create a second voice catalogue.
-- DVS RADIO remains separate. Radio runtime and operational files are protected.
+- The master song catalogue remains authoritative in `agent-anna/home/strayd/core-catalog.json`. It is not copied or duplicated.
+- The existing campaign manifest, Bible source documents, artist/radio profile, verified links, radio schedule and approved video allowlist remain in `agent-anna/home` during this controlled migration. The app reads those canonical sources.
+- The existing Groq campaign writer remains in `agent-anna/home` during this phase. The app dispatches it there; it is not silently replaced.
+- The free Edge TTS workflow and international voice catalogue are moved into this repository. No paid voice subscription is introduced.
+- DVS RADIO remains separate. Radio runtime and operational files are not modified.
 
-## Required output for every selected song
+## Campaign outputs
 
-1. Seven platform-native campaign outputs: TikTok, Instagram, X, Facebook, YouTube Video, Reels and Shorts.
-2. One mandatory professional SINGLE OF THE DAY press release.
-3. A separate natural spoken presenter adaptation for DJ Anna.
-4. MP3 generation and voice previews using the existing free server-side Edge Neural TTS workflow.
+For each selected song, the existing app produces seven platform-specific outputs, a mandatory professional SINGLE OF THE DAY press release, and a separate DJ Anna spoken adaptation. Reels and Shorts are promotional assets, not Radio playback selections.
 
-## Non-negotiable engineering rules
+## Voice system
 
-- Preserve the existing open-source `edge-tts` Python package workflow on GitHub Actions. No paid voice subscription.
-- Run all synthesis server-side. No browser speech or direct browser-to-provider WebSocket.
-- No Cloudflare or Cloudflare Workers.
-- One shared server-side TTS implementation for previews and MP3 exports.
-- Reuse the existing international voice catalogue; never hardcode a smaller fallback list.
-- One song identity source; no duplicate catalogue.
-- One Bible; no parallel standards or duplicate rule files.
-- No guessed facts, links, lyrics, statistics or voice/provider claims.
-- Reels and Shorts are promotional outputs, never Radio playback selections.
-- Drafts remain editable and require human approval. No automatic publishing.
-- Do not call a feature complete until code exists and tests pass.
-- Preserve `agent-anna/home` and all Radio operational files during migration.
+- Existing open-source `edge-tts` Python package on GitHub Actions.
+- Existing full international voice catalogue is stored in `voice-data/edge-tts-voices.json`.
+- MP3 jobs run through this repository's `.github/workflows/strayd-edge-tts.yml`.
+- No Azure Speech subscription, ElevenLabs subscription, Cloudflare Worker or reduced hardcoded voice fallback.
+- Existing direct Neural voice preview is retained from the working application pending the final end-to-end migration audit.
+
+## Safety rules
+
+- One master song catalogue; no duplicate song records.
+- Preserve existing per-song drafts and human approval. Nothing is auto-published.
+- No invented song facts, links, lyrics, statistics or rights claims.
+- Do not declare the migration complete until all source dependencies, GitHub Actions and production flows pass verification.
