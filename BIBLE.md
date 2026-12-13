@@ -193,21 +193,21 @@ Order is always Attention -> Trust -> Engagement -> Streaming -> Direct Support/
 Keep every release active, searchable, and ready to dispatch around the clock.
 
 ## LAW #19 - THE STRAYD SCENE IS THE DESTINATION
-The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub listed in the canonical STRAYD Links and Rights reference in this Social repository without inventing features or claiming availability that has not been confirmed.
+The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub listed in this repository's `data/links-and-rights.md` without inventing features or claiming availability that has not been confirmed.
 
 ## PRESS RELEASE & RIGHTS STANDARD
 - Write a substantial, publication-ready Single of the Day release using the dedicated Part II - Press Release Standard.
 - Use only confirmed song, artist and radio facts supplied to the campaign. Never invent reach, achievements, release details or credits.
-- Use verified destinations and the current licensing language in the canonical STRAYD Links and Rights reference in this Social repository. Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
+- Use verified destinations and the current licensing language in this repository's `data/links-and-rights.md`. Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
 - The song is the entry point; the STRAYD scene is the destination.
 
 ## Detailed rules and references
 - Part 0A - ANNA Operating Protocol
 - Part III - Presenter and Spoken Audio Standard
 - Part II - Press Release Standard
-- the canonical Verified Links and Catalogue Rights reference in this Social repository
+- `data/links-and-rights.md` - approved destinations and permissions
 - Part I - Social Campaign Rules
-- the canonical master catalogue JSON in this Social repository
+- `data/catalog.json` - the master catalogue
 
 
 ## SONG BIBLE LAW - ONE MASTER CATALOGUE, GROWING KNOWLEDGE
@@ -255,7 +255,7 @@ Maintain a thin, reliable Agent Anna command centre. Keep the interface simple a
 
 # Canonical location: `agent-anna/social/BIBLE.md`
 
-This file is the Social Media Bible. The app and Groq workflow read it for campaign, press and presenter rules. They also read the selected song's separate Songs Bible record from Home.
+This file is the Social Media Bible. The app and Groq read it for campaign, press and presenter rules. They also read the selected song's additive knowledge record from this repository's `data/song-knowledge/` directory.
 
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
@@ -314,9 +314,10 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 - Part 0 of this file controls shared DVS identity, mission and the 19 operating laws.
 - Part II of this file controls press copy.
 - Part III of this file controls presenter and spoken-audio rules.
-- The verified artist profile and Links and Rights reference in `this Social repository` control approved artist facts and destinations.
-- The master catalogue JSON in `this Social repository` controls song metadata and artwork references.
-- The campaign manifest in `data/social-config.json` tells applications which sources to load.
+- `data/artist-profile.md` controls approved artist facts and radio-reach wording.
+- `data/links-and-rights.md` controls approved destinations and permissions.
+- `data/catalog.json` controls song metadata and artwork references.
+- `data/social-config.json` maps local workflow source paths; it does not override the two Bibles.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
 ## 2A. Verified international radio reach
@@ -456,7 +457,7 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 - Never invent lyrics, sound, instruments, arrangement, recording details, collaborators, story origins, rights, statistics, radio stations, countries, events or listener reactions. A title or video URL does not prove what is heard in the recording.
 - Preserve the exact catalogue title and the artist identity **Martin Strayd**. Use both naturally in search-led placements; do not keyword-stuff.
 - Connect song, artist, Single of the Day and official destination with clear natural sentences. The song is the entry point; the STRAYD scene is the destination.
-- Use destinations only from the canonical Links and Rights reference in `this Social repository`. Give each post one primary listening or participation route. Never invent song-specific URLs or claim an unverified "link in bio".
+- Use destinations only from this repository's `data/links-and-rights.md`. Give each post one primary listening or participation route. Never invent song-specific URLs or claim an unverified "link in bio".
 - Use a small number of relevant hashtags within platform limits. Support or bundle links are optional, selected intentionally, never forced into every post.
 
 ## 8. Spoken-readiness and later radio dialogue
@@ -648,7 +649,7 @@ The Bible is the authority. Screen preview, HTML export, PDF export, generated c
 
 # ANNA Voice and Broadcast Standard
 
-Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved links and rights remain in the canonical reference in `this Social repository`.
+Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved links and rights are stored in this repository's `data/links-and-rights.md`.
 
 ## Presenter identity
 - The programme is **The Daily Very Show with Veg Anna**.
@@ -672,4 +673,4 @@ Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved lin
 - Keep voice-preview, TTS and MP3-generation implementations separate from editorial rule changes. Do not change working audio systems unless the task explicitly requires it.
 
 ## Rights
-Use the current canonical Verified Links and Catalogue Rights reference in `this Social repository`. A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions.
+Use this repository's `data/links-and-rights.md`. A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions.
