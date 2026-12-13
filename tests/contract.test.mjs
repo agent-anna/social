@@ -11,16 +11,14 @@ const previewWorkflow = await readFile(new URL("../.github/workflows/social-make
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/groq-campaign.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
-const socialBible = await readFile(new URL("../BIBLE.md", import.meta.url), "utf8");
-const pressStart = socialBible.indexOf("# PART II — PRESS RELEASE STANDARD");
-const voiceStart = socialBible.indexOf("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD");
-const pressStandard = socialBible.slice(pressStart, voiceStart);
-const voiceStandard = socialBible.slice(voiceStart);
-const songsBible = await readFile(new URL("../SONGS-BIBLE.md", import.meta.url), "utf8");
-const linksRights = await readFile(new URL("../data/links-and-rights.md", import.meta.url), "utf8");
-const songBibleSchema = await readFile(new URL("../data/song-record.schema.json", import.meta.url), "utf8");
-const campaignManifest = JSON.parse(await readFile(new URL("../data/social-config.json", import.meta.url), "utf8"));
-const catalogue = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8"));
+const socialBible = await readFile(new URL("../home-data/bible/SOCIAL-BIBLE.md", import.meta.url), "utf8");
+const pressStandard = await readFile(new URL("../home-data/bible/standards/PRESS-RELEASE-STANDARD.md", import.meta.url), "utf8");
+const voiceStandard = await readFile(new URL("../home-data/bible/VOICE-AND-BROADCAST-STANDARD.md", import.meta.url), "utf8");
+const songsBible = await readFile(new URL("../home-data/bible/song-bible/index.html", import.meta.url), "utf8");
+const linksRights = await readFile(new URL("../home-data/bible/references/STRAYD-LINKS-AND-RIGHTS.md", import.meta.url), "utf8");
+const songBibleSchema = await readFile(new URL("../home-data/bible/song-bible/record.schema.json", import.meta.url), "utf8");
+const campaignManifest = JSON.parse(await readFile(new URL("../home-data/strayd/campaign-manifest.json", import.meta.url), "utf8"));
+const catalogue = JSON.parse(await readFile(new URL("../home-data/strayd/core-catalog.json", import.meta.url), "utf8"));
 const bible = socialBible;
 
 test("the production Social Maker script parses", () => {
@@ -30,44 +28,56 @@ test("the production Social Maker script parses", () => {
   assert.doesNotThrow(() => new vm.Script(html.slice(start + 8, end)));
 });
 
-test("the app reads both Social-owned Bibles and the one Social catalogue", () => {
-  assert.ok(html.includes('function socialBibleText(){return sources["BIBLE.md"]?.text||""}'));
-  assert.ok(html.includes('function pressStandardText(){return sources["BIBLE.md"]?.text||""}'));
-  assert.ok(html.includes('SOCIAL_BRANCH="migration/real-social-maker"'));
-  assert.ok(html.includes("data/song-knowledge/"));
-  assert.ok(html.includes("data/catalog.json"));
-  assert.ok(!html.includes("agent-anna/home"));
-  assert.ok(!html.includes("home-data/"));
-  assert.ok(!html.includes("radio-controls.json"));
-  assert.ok(!html.includes("radio-schedule.json"));
+test("the app reads the Home master catalogue and both Home Bibles through the manifest", () => {
+  assert.ok(html.includes('HOME_BRANCH="cleanup/consolidate-social-bible"'));
+  assert.ok(html.includes('HOME_RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/"'));
+  assert.ok(html.includes("manifest.masterCatalogueFile"));
+  assert.ok(html.includes("manifest.songsBible.recordsPath"));
+  assert.ok(html.includes("manifest.platformPsychologyFile"));
+  assert.ok(html.includes("HOME_RAW+path"));
+  assert.ok(html.includes("strayd/campaign-manifest.json"));
   assert.ok(html.includes("SOCIAL MEDIA BIBLE ↗"));
   assert.ok(html.includes("SONGS BIBLE ↗"));
   assert.ok(html.includes('REPO_API="https://api.github.com/repos/agent-anna/social"'));
   assert.ok(html.includes('/contents/campaign-output/manual-groq-preview.json'));
+  assert.ok(!html.includes("data/catalog.json"));
+  assert.ok(!html.includes("data/song-knowledge/"));
+  assert.ok(!html.includes('sources["BIBLE.md"]'));
+  assert.ok(!html.includes('sources["SONGS-BIBLE.md"]'));
+  assert.ok(!html.includes("radio-controls.json"));
+  assert.ok(!html.includes("radio-schedule.json"));
   assert.ok(socialBible.length > 20000);
-  assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
+  assert.ok(socialBible.includes("## 4. Seven required platform laws"));
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
-  assert.ok(voiceStandard.includes("Presenter identity"));
-  assert.ok(songsBible.includes("data/catalog.json"));
+  assert.ok(voiceStandard.includes("Voice audition and optional MP3 export"));
+  assert.ok(songsBible.includes("strayd/core-catalog.json"));
   assert.ok(songBibleSchema.includes("songId"));
-  assert.equal(campaignManifest.platformPsychologyFile, "BIBLE.md");
+  assert.equal(campaignManifest.platformPsychologyFile, "bible/SOCIAL-BIBLE.md");
+  assert.equal(campaignManifest.masterCatalogueFile, "strayd/core-catalog.json");
+  assert.equal(campaignManifest.songsBible.recordsPath, "bible/song-bible/records/");
   assert.equal(catalogue.total, catalogue.songs.length);
 });
 
-test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
+test("Groq reads the Home master catalogue, both Home Bibles and supporting standards", () => {
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
-  assert.ok(groqWorkflow.includes("load_laws_corpus()"));
-  assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
-  assert.ok(groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
+  assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
+  assert.ok(groqWorkflow.includes("Home Social Media Bible loaded from"));
+  assert.ok(groqWorkflow.includes('manifest.get("masterCatalogueFile")'));
+  assert.ok(groqWorkflow.includes('manifest["songsBible"]["recordsPath"]'));
+  assert.ok(groqWorkflow.includes('manifest.get("platformPsychologyFile")'));
+  assert.ok(groqWorkflow.includes('canonical_laws["press_standard"]'));
+  assert.ok(groqWorkflow.includes('canonical_laws["voice_standard"]'));
+  assert.ok(!groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
+  assert.ok(!groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
+  assert.ok(!groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
+  assert.ok(!groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
   assert.ok(groqWorkflow.includes("song_bible_context"));
   assert.ok(groqWorkflow.includes("Use only its verified_facts as factual claims"));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
-  assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
+  assert.match(groqWorkflow, /home-data\/strayd\/core-catalog\.json|masterCatalogueFile/);
+  assert.match(contractWorkflow, /repository: agent-anna\/home/);
+  assert.match(contractWorkflow, /path: home-data/);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
-  assert.doesNotMatch(contractWorkflow, /repository: agent-anna\/home|path: home-data/);
 });
 
 test("the campaign contains seven platform outputs, mandatory press and presenter copy", () => {
@@ -198,25 +208,26 @@ test("the Social Media Bible and press section carry the approved campaign facts
   assert.match(socialBible, /Never grant listener, commercial, advertising, redistribution or AI-training rights/);
 });
 
-test("Social Maker and Groq read the selected song's Social Songs Bible knowledge record", () => {
-  assert.match(html, /data\/song-knowledge\//);
-  assert.match(html, /Song Bible: no research record yet/);
-  assert.match(groqWorkflow, /data\/song-knowledge/);
-  assert.match(groqWorkflow, /item\.get\("verificationStatus"\) != "verified"/);
+test("Social Maker and Groq read the selected song's Home Songs Bible record by stable ID", () => {
+  assert.match(html, /manifest\.songsBible\.recordsPath/);
+  assert.match(html, /Songs Bible: no research record yet|Songs Bible: checking/);
+  assert.match(groqWorkflow, /manifest\["songsBible"\]\["recordsPath"\]/);
+  assert.match(groqWorkflow, /verificationStatus/);
   assert.match(groqWorkflow, /discovery_suggestions/);
   assert.match(groqWorkflow, /Use only its verified_facts as factual claims/);
+  assert.match(songBibleSchema, /"songId"/);
 });
 
-test("explicit Social song selection is resolved against the Social master catalogue", () => {
+test("explicit Social song selection is resolved against the Home master catalogue", () => {
   assert.match(groqWorkflow, /submitted_song = campaign\.get\("song"\)/);
-  assert.match(groqWorkflow, /The explicitly selected Social song is not present in data\/catalog\.json/);
-  assert.match(groqWorkflow, /The submitted Social song title does not match its canonical Social catalogue record/);
+  assert.match(groqWorkflow, /The explicitly selected Social song is not present in the canonical Home master catalogue/);
+  assert.match(groqWorkflow, /The submitted Social song title does not match its canonical Home catalogue record/);
   assert.match(groqWorkflow, /track = songs\[idx\]/);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
 });
 
-test("Social artwork picker reads one Social-owned master catalogue without Radio controls", () => {
-  assert.match(html, /CATALOG_PATH="data\/catalog\.json"/);
+test("Social artwork picker reads the one Home master catalogue without Radio filtering", () => {
+  assert.match(html, /CATALOG_PATH=manifest\.masterCatalogueFile/);
   assert.match(html, /MASTER SONG JSON/);
   assert.match(html, /catalogueFilter/);
   assert.doesNotMatch(html, /radioFilter|RADIO OFF|radio-controls\.json|radio-schedule\.json/);
