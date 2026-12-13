@@ -226,3 +226,12 @@ test("the selected Bible prompt context is below the live Groq byte budget", () 
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
 });
+
+
+test("press release HTML and PDF do not append ownership or rights footers", () => {
+  assert.match(bible, /Do not add an ownership paragraph, legal footer or rights statement/);
+  assert.match(html, /if\(!pressMode\)ctx\.fillText\(approvedOwnershipFooter\(\)/);
+  assert.match(html, /if\(block\.toLowerCase\(\)\.startsWith\(\("© "\+catalogueArtist\(\)\)\.toLowerCase\(\)\)\)return ""/);
+  assert.doesNotMatch(html, /hasFooter/);
+  assert.doesNotMatch(html, /approvedOwnershipFooter\(\)\)<\/div>'\)\+'<\/article>/);
+});
