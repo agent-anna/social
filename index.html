@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="./social-maker.css"></head><body>
 <header><div class="brand">STRAYD <span>//</span> SOCIAL MAKER</div><div class="sub">STRAYD SOCIAL CAMPAIGN STUDIO · DRAFTS ONLY</div></header>
 <main>
-<section class="booth-head"><div><div class="eyebrow">STRAYD // CAMPAIGN OPERATIONS</div><h1>THE SOCIAL CAMPAIGN BOOTH</h1><p class="subline">One song. One voice. Your selected channels. Human approval before anything is published.</p></div><div class="head-status"><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="videoCount">YouTube: checking</span><span class="pill" id="dailyStatus">Daily schedule: checking</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">MANUAL RELEASE ONLY</span></div></section>
+<section class="booth-head"><div><div class="eyebrow">STRAYD // CAMPAIGN OPERATIONS</div><h1>THE SOCIAL CAMPAIGN BOOTH</h1><p class="subline">One song. One voice. Your selected channels. Human approval before anything is published.</p></div><div class="head-status"><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="videoCount">2 BIBLES · SOCIAL-OWNED</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">MANUAL RELEASE ONLY</span></div></section>
 <div id="sourceStatus" class="status" role="status" aria-live="polite">Loading the catalogue and campaign rules…</div>
 <nav class="step-tabs" role="tablist" aria-label="Campaign stages">
 <button type="button" class="step-tab active" data-tab-target="select" role="tab" id="tabButtonSelect" aria-controls="tabSelect" aria-selected="true" tabindex="0"><span class="step-no">01</span><span><strong>SELECT</strong><small>Song & artwork</small></span></button>
@@ -13,8 +13,8 @@
 <button type="button" class="step-tab" data-tab-target="produce" role="tab" id="tabButtonProduce" aria-controls="tabProduce" aria-selected="false" tabindex="-1"><span class="step-no">03</span><span><strong>PRODUCE</strong><small>Campaign assets</small></span></button>
 </nav>
 <section class="tab-panel active" data-tab-panel="select" id="tabSelect" role="tabpanel" aria-labelledby="tabButtonSelect" tabindex="-1">
-<div class="section-kicker">STAGE 01 / SOURCE MATERIAL</div><div class="section-heading"><div><h2>Choose your record</h2><p>Browse the complete STRAYD catalogue. Artwork and song identity come directly from the master catalogue.</p></div><button id="todayBtn" class="secondary">TODAY'S SCHEDULED SINGLE</button></div>
-<div class="catalogue-sourcebar"><div><strong>ONE CATALOGUE / TWO BIBLES</strong><span>Social Maker reads the Home Social Media Bible and the selected song knowledge from the Home Songs Bible. The master JSON remains the only song list; Radio permissions remain separate.</span></div><div class="catalogue-source-links"><a href="https://github.com/agent-anna/home/blob/cleanup/consolidate-social-bible/bible/SOCIAL-BIBLE.md" target="_blank" rel="noopener noreferrer">SOCIAL MEDIA BIBLE ↗</a><a href="https://github.com/agent-anna/home/blob/cleanup/consolidate-social-bible/bible/song-bible/index.html" target="_blank" rel="noopener noreferrer">SONGS BIBLE ↗</a><a href="https://github.com/agent-anna/home/blob/cleanup/consolidate-social-bible/strayd/core-catalog.json" target="_blank" rel="noopener noreferrer">MASTER SONG JSON ↗</a><a href="https://radio.strayd.com/radio-admin-advanced.html" target="_blank" rel="noopener noreferrer">RADIO ADMIN ↗</a></div></div><div class="record-booth"><section class="record-browser" aria-label="Visual STRAYD record catalogue"><div class="catalogue-search"><label for="songSearch">SEARCH YOUR STRAYD RECORDS</label><input id="songSearch" type="search" placeholder="Find a song by title or catalogue ID…" autocomplete="off"><span class="small" id="songHelp">Select the original CD artwork or complete title. The large preview shows the exact master-catalogue record.</span><div class="catalogue-filters"><div><label for="catalogueFilter">RECORD SOURCE</label><select id="catalogueFilter"><option value="all">ALL MASTER RECORDS</option><option value="licensed">LICENSED RELEASES</option><option value="youtube_only">YOUTUBE-ONLY BONUS</option><option value="official-release">OFFICIAL RELEASES</option></select></div><div><label for="radioFilter">RADIO CONTROL</label><select id="radioFilter"><option value="all">ALL RADIO SETTINGS</option><option value="on">RADIO ON</option><option value="off">RADIO OFF (SOCIAL STILL AVAILABLE)</option></select></div></div><p class="small" id="catalogueResults" role="status" aria-live="polite">Loading the master catalogue…</p></div><div id="songGrid" class="record-grid" role="group" aria-label="Song artwork and title choices" tabindex="0"><p class="small">Loading STRAYD record artwork…</p></div><select id="songSelect" class="visually-hidden-select" tabindex="-1" aria-hidden="true"></select></section><aside class="record-feature"><div class="feature-label">NOW SELECTED</div><div id="songDetails" class="song hero-song" aria-live="polite"><div class="meta">Original artwork appears here.</div><div><h3>No song selected</h3><p class="meta">Choose a record from the artwork gallery.</p></div></div><p id="songBibleStatus" class="small" role="status" aria-live="polite">Song Bible knowledge will appear for the selected song.</p></aside></div>
+<div class="section-kicker">STAGE 01 / SOURCE MATERIAL</div><div class="section-heading"><div><h2>Choose your record</h2><p>Browse the Social-owned master catalogue. Artwork and song identity come directly from one JSON source.</p></div></div>
+<div class="catalogue-sourcebar"><div><strong>ONE SOCIAL CATALOGUE / TWO BIBLES</strong><span>This Social repository owns the master song JSON, Songs Bible and Social Media Bible. No Home or Radio repository is required to run this studio.</span></div><div class="catalogue-source-links"><a href="https://github.com/agent-anna/social/blob/migration/real-social-maker/BIBLE.md" target="_blank" rel="noopener noreferrer">SOCIAL MEDIA BIBLE ↗</a><a href="https://github.com/agent-anna/social/blob/migration/real-social-maker/SONGS-BIBLE.md" target="_blank" rel="noopener noreferrer">SONGS BIBLE ↗</a><a href="https://github.com/agent-anna/social/blob/migration/real-social-maker/data/catalog.json" target="_blank" rel="noopener noreferrer">MASTER SONG JSON ↗</a></div></div><div class="record-booth"><section class="record-browser" aria-label="Visual STRAYD record catalogue"><div class="catalogue-search"><label for="songSearch">SEARCH YOUR STRAYD RECORDS</label><input id="songSearch" type="search" placeholder="Find a song by title or catalogue ID…" autocomplete="off"><span class="small" id="songHelp">Select the original CD artwork or complete title. The large preview shows the exact master-catalogue record.</span><div class="catalogue-filters"><div><label for="catalogueFilter">RECORD SOURCE</label><select id="catalogueFilter"><option value="all">ALL MASTER RECORDS</option><option value="licensed">LICENSED RELEASES</option><option value="youtube_only">YOUTUBE-ONLY BONUS</option><option value="official-release">OFFICIAL RELEASES</option></select></div></div><p class="small" id="catalogueResults" role="status" aria-live="polite">Loading the master catalogue…</p></div><div id="songGrid" class="record-grid" role="group" aria-label="Song artwork and title choices" tabindex="0"><p class="small">Loading STRAYD record artwork…</p></div><select id="songSelect" class="visually-hidden-select" tabindex="-1" aria-hidden="true"></select></section><aside class="record-feature"><div class="feature-label">NOW SELECTED</div><div id="songDetails" class="song hero-song" aria-live="polite"><div class="meta">Original artwork appears here.</div><div><h3>No song selected</h3><p class="meta">Choose a record from the artwork gallery.</p></div></div><p id="songBibleStatus" class="small" role="status" aria-live="polite">Song Bible knowledge will appear for the selected song.</p></aside></div>
 <div class="brief-strip"><div><label for="objective">CAMPAIGN OBJECTIVE</label><select id="objective"><option value="discovery">Discover the song and STRAYD scene</option><option value="conversation">Start a real conversation</option><option value="identity">Build listener identity and connection</option><option value="return">Encourage listeners to return</option></select></div><div><label for="angle">CONFIRMED EDITORIAL ANGLE (OPTIONAL)</label><input id="angle" type="text" placeholder="Only add a fact or angle you know is true"></div></div>
 <div class="tab-footer"><span class="small">01 / 03 · Select the exact song before moving on.</span><button type="button" data-go-tab="configure">NEXT: VOICE & CHANNELS →</button></div>
 </section>
@@ -49,10 +49,9 @@
 <script>
 (function(){
 "use strict";
-const HOME_BRANCH="cleanup/consolidate-social-bible",RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/";
-const SOCIAL_BRANCH="migration/real-social-maker",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
-const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json",RADIO_CONTROLS_PATH="strayd/radio-controls.json",DAILY_SCHEDULE_PATH="strayd/radio-schedule.json";
-const CACHE_PREFIX="strayd_stage1_source_v4_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
+const SOCIAL_BRANCH="migration/real-social-maker",RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
+const CATALOG_PATH="data/catalog.json",PROFILE_PATH="data/artist-profile.md",LINKS_PATH="data/links-and-rights.md";
+const CACHE_PREFIX="strayd_stage1_source_v5_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
 {id:"tiktok",name:"TikTok",ruleName:"TikTok"},
 {id:"instagram",name:"Instagram feed",ruleName:"Instagram"},
@@ -62,65 +61,51 @@ const platforms=[
 {id:"shorts",name:"YouTube Shorts",ruleName:"YouTube Shorts"},
 {id:"youtube",name:"YouTube Video",ruleName:"YouTube Video"}
 ];
-let sources={},catalogue=null,manifest=null,selected=null,dailySongId="",dailyStatus="Daily schedule not checked yet.",radioUrl="",verifiedVideos={},radioControls=null,songBibleRequest=0,songBibleCache={};
+let sources={},catalogue=null,selected=null,radioUrl="",songBibleRequest=0,songBibleCache={};
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
 function cached(path){try{const raw=localStorage.getItem(CACHE_PREFIX+path);if(!raw)return null;const item=JSON.parse(raw);if(item.version!==2||typeof item.text!=="string"||!Number.isFinite(item.savedAt))return null;return{text:item.text,stale:Date.now()-item.savedAt>CACHE_MAX_AGE_MS}}catch(e){return null}}
 function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.stringify({version:2,savedAt:Date.now(),text:value}))}catch(e){}}
 async function loadText(path,base=RAW,cacheKey=path){try{const response=await fetch(base+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(cacheKey,text);return{text,source:"online"}}catch(error){const old=cached(cacheKey);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
-function pressStandardText(){const path=(manifest?.requiredFiles||[]).find(item=>/(^|\\/)PRESS-RELEASE-STANDARD\\.md$/i.test(item));return path?sources[path]?.text||"":""}
-function socialBibleText(){return manifest?.platformPsychologyFile?sources[manifest.platformPsychologyFile]?.text||"":""}
+function pressStandardText(){return sources["BIBLE.md"]?.text||""}
+function socialBibleText(){return sources["BIBLE.md"]?.text||""}
 async function loadSources(){try{
-const m=await loadText(MANIFEST_PATH);manifest=JSON.parse(m.text);sources[MANIFEST_PATH]=m;
-if(!Array.isArray(manifest.requiredFiles)||!manifest.requiredFiles.length)throw Error("The canonical Home campaign manifest has no requiredFiles list.");
-if(!manifest.platformPsychologyFile||!manifest.requiredFiles.includes(manifest.platformPsychologyFile))throw Error("The Social Media Bible is not declared in the Home campaign manifest.");
-const pressPath=manifest.requiredFiles.find(item=>/(^|\\/)PRESS-RELEASE-STANDARD\\.md$/i.test(item));
-const voicePath=manifest.requiredFiles.find(item=>/(^|\\/)VOICE-AND-BROADCAST-STANDARD\\.md$/i.test(item));
-const profilePath=manifest.artistProfileFile,rightsPath=manifest.linksAndRightsFile;
-if(!pressPath||!voicePath)throw Error("The canonical Press Release and Voice/Broadcast standards must be declared in the Home manifest.");
-if(!profilePath||!rightsPath||!manifest.requiredFiles.includes(profilePath)||!manifest.requiredFiles.includes(rightsPath))throw Error("The Home manifest must declare the canonical artist profile and links-and-rights references.");
-const requiredPaths=[...new Set([CATALOG_PATH,manifest.platformPsychologyFile,pressPath,voicePath,profilePath,rightsPath,manifest.verifiedSongVideoSource].filter(Boolean))];
-const loaded=await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
-loaded.unshift({path:MANIFEST_PATH,source:m.source});
-if(!socialBibleText()||!pressStandardText()||!sources[voicePath])throw Error("A required Home Social Media Bible or specialist standard could not be loaded.");
-catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
-const radioControlItem=await loadText(RADIO_CONTROLS_PATH).catch(()=>null);radioControls=radioControlItem?JSON.parse(radioControlItem.text):null;if(radioControlItem){sources[RADIO_CONTROLS_PATH]=radioControlItem;loaded.push({path:RADIO_CONTROLS_PATH,source:radioControlItem.source});}
-const videoPath=manifest.verifiedSongVideoSource;const videoRegister=videoPath&&sources[videoPath]?JSON.parse(sources[videoPath].text):{entries:[]};verifiedVideos={};(videoRegister.entries||[]).filter(v=>v.approved===true&&v.enabled===true&&v.hold!==true&&v.contentVerified===true&&v.youtubeVideoId).forEach(v=>{const existing=verifiedVideos[v.songId];if(!existing||(v.trackType==="official-release"&&existing.trackType!=="official-release"))verifiedVideos[v.songId]=v;});
-const scheduleSource=await loadText(DAILY_SCHEDULE_PATH).catch(()=>null);
-if(scheduleSource){sources[DAILY_SCHEDULE_PATH]=scheduleSource;try{const schedule=JSON.parse(scheduleSource.text);const localDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const current=schedule.current||{},dayPlan=(schedule.days||{})[localDate]||{};dailySongId=(current.campaignDateISO===localDate&&current.singleOfTheDaySongId)?current.singleOfTheDaySongId:(dayPlan.singleOfTheDaySongId||"");if(!catalogue.songs.some(song=>(song.id||song.catalogCode)===dailySongId))dailySongId="";}catch(e){dailySongId="";}}
-$("dailyStatus").textContent=dailySongId?"Scheduled single found for Thailand date.":"No verified scheduled single - choose manually.";dailyStatus=dailySongId?"Scheduled single found.":"Schedule unavailable or no valid entry.";
-const rights=sources[rightsPath].text;
-const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
-if(!radioLine)throw Error("The canonical DVS RADIO destination is missing from Links and Rights.");
-radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
-if(!/^https:\/\//i.test(radioUrl))throw Error("The canonical DVS RADIO destination is not a valid HTTPS URL.");
-$("artistFooter").textContent=approvedOwnershipFooter();
-renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";const videoEntries=Object.values(verifiedVideos);$("videoCount").textContent="YouTube: "+videoEntries.length+" verified videos · "+videoEntries.filter(v=>v.trackType==="official-release").length+" official releases";
-const offline=loaded.some(x=>x.source.startsWith("saved offline"))||m.source.startsWith("saved offline");
-const stale=loaded.some(x=>x.source.includes("older than 7 days"))||m.source.includes("older than 7 days");
-setStatus("Home Social Media Bible, Press and Voice standards, Songs Bible lookup and master catalogue loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved local source copies are being used where needed.":"Fresh source copies saved for offline use after this visit."),stale?"warn":"good");
-$("referenceStatus").innerHTML=loaded.map(x=>"<div>✓ "+safe(x.path)+" <span class='count'>("+safe(x.source)+")</span></div>").join("");
-const restored=restoreDraft();if(!restored&&catalogue.songs.length){const initialId=dailySongId||catalogue.songs[0].id;selectSong(initialId);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
-}catch(error){setStatus("Source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The app will not invent catalogue facts. Connect to the repositories once so it can save the source files for offline use."}}
-function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
+ const requiredPaths=[CATALOG_PATH,"BIBLE.md","SONGS-BIBLE.md",PROFILE_PATH,LINKS_PATH,"data/catalog.schema.json","data/song-record.schema.json"];
+ const loaded=await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
+ const campaignBible=socialBibleText();
+ if(!campaignBible.includes("# PART II — PRESS RELEASE STANDARD")||!campaignBible.includes("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD"))throw Error("The Social Media Bible is missing its press or presenter standards.");
+ if(!sources["SONGS-BIBLE.md"].text.includes("data/catalog.json")||!sources["SONGS-BIBLE.md"].text.includes("stable ID"))throw Error("The Songs Bible does not define the Social master catalogue contract.");
+ catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
+ const rights=sources[LINKS_PATH].text,radioLine=rights.split("\n").find(line=>line.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
+ if(!radioLine)throw Error("The Social-owned links directory is missing the DVS RADIO destination.");
+ radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
+ if(!/^https:\/\//i.test(radioUrl))throw Error("The Social-owned DVS RADIO destination is not a valid HTTPS URL.");
+ $("artistFooter").textContent=approvedOwnershipFooter();
+ renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" records";$("videoCount").textContent="2 BIBLES · SOCIAL-OWNED";
+ const offline=loaded.some(x=>x.source.startsWith("saved offline"));
+ const stale=loaded.some(x=>x.source.includes("older than 7 days"));
+ setStatus("Social-owned master catalogue, Songs Bible, Social Media Bible and factual references loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved local source copies are being used where needed.":"All production sources are inside this Social repository."),stale?"warn":"good");
+ $("referenceStatus").innerHTML=loaded.map(x=>"<div>✓ "+safe(x.path)+" <span class='count'>("+safe(x.source)+")</span></div>").join("");
+ const restored=restoreDraft();if(!restored&&catalogue.songs.length){selectSong(catalogue.songs[0].id);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
+}catch(error){setStatus("Social repository source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The Social Maker will not fall back to Home or Radio. Check the Social repository files and reload."}}
+ function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
 function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artwork prefix","Canonical artwork base"],["Legacy artist portal prefix","Canonical artist portal base"]];
 for(const pair of pairs){const old=getSourceValue(rights,pair[0]),fresh=getSourceValue(rights,pair[1]);if(old&&fresh&&out.startsWith(old))out=fresh+out.slice(old.length)}return out}
 function renderSongList(filter=""){
  const select=$("songSelect"),grid=$("songGrid");select.innerHTML="";grid.innerHTML="";
- const q=filter.trim().toLowerCase(),sourceFilter=$("catalogueFilter")?.value||"all",radioFilter=$("radioFilter")?.value||"all";
- const matches=catalogue.songs.filter(s=>{const text=(s.title+" "+s.id+" "+(s.sourceType||"")+" "+(s.promoStatus||"")).toLowerCase(),radioOn=radioControls?.tracks?.[s.id]?.enabled===true;return text.includes(q)&&(sourceFilter==="all"||String(s.sourceType||"").toLowerCase()===sourceFilter)&&(radioFilter==="all"||(radioFilter==="on"?radioOn:!radioOn));});
- const result=$("catalogueResults");if(result)result.textContent="Showing "+matches.length+" of "+catalogue.songs.length+" master records · "+catalogue.songs.filter(s=>radioControls?.tracks?.[s.id]?.enabled===true).length+" Radio ON · "+catalogue.songs.filter(s=>radioControls?.tracks?.[s.id]?.enabled!==true).length+" Radio OFF. Radio OFF records remain available for Social campaigns.";
- matches.forEach(s=>{
-  const opt=document.createElement("option");opt.value=s.id;opt.textContent=s.title;select.appendChild(opt);
-  const video=verifiedVideos[s.id],rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"",art=s.art?resolveLegacyUrl(s.art,rights):"";
-  const button=document.createElement("button");button.type="button";button.className="record-card";button.dataset.songId=s.id;button.setAttribute("aria-pressed",String(!!selected&&selected.id===s.id));button.setAttribute("aria-label","Select "+s.title+(video?(video.trackType==="official-release"?", official YouTube release":", verified video"):""));
-  const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.alt="Cover artwork for "+s.title;img.src=art||artworkPlaceholder(s.title);img.onerror=()=>{img.onerror=null;img.src=artworkPlaceholder(s.title);};
-  const title=document.createElement("span");title.className="record-title";title.textContent=s.title;
-  const meta=document.createElement("span");meta.className="record-meta";meta.textContent=String(s.sourceType||"source not recorded").replace(/_/g," ").toUpperCase();
-  const radio=document.createElement("span");radio.className="record-radio "+(radioControls?.tracks?.[s.id]?.enabled===true?"is-on":"is-off");radio.textContent=radioControls?(radioControls.tracks?.[s.id]?.enabled===true?"RADIO ON":"RADIO OFF · SOCIAL OK"):"RADIO STATUS UNKNOWN";
-  button.append(img,title,meta,radio);
-  if(video){const mark=document.createElement("span");mark.className="record-mark";mark.textContent=video.trackType==="official-release"?"OFFICIAL VIDEO":"VERIFIED VIDEO";button.append(mark);}
+ const q=filter.trim().toLowerCase(),sourceFilter=$("catalogueFilter")?.value||"all";
+ const matches=catalogue.songs.filter(song=>{const haystack=(song.title+" "+song.id+" "+(song.sourceType||"")+" "+(song.promoStatus||"")).toLowerCase();return haystack.includes(q)&&(sourceFilter==="all"||String(song.sourceType||"").toLowerCase()===sourceFilter);});
+ const result=$("catalogueResults");if(result)result.textContent="Showing "+matches.length+" of "+catalogue.songs.length+" Social master catalogue records.";
+ matches.forEach(song=>{
+  const option=document.createElement("option");option.value=song.id;option.textContent=song.title;select.appendChild(option);
+  const rights=sources[LINKS_PATH]?.text||"",art=song.art?resolveLegacyUrl(song.art,rights):"";
+  const button=document.createElement("button");button.type="button";button.className="record-card";button.dataset.songId=song.id;button.setAttribute("aria-pressed",String(!!selected&&selected.id===song.id));button.setAttribute("aria-label","Select "+song.title+(song.youtube?", catalogue video link available":""));
+  const image=document.createElement("img");image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";image.alt="Cover artwork for "+song.title;image.src=art||artworkPlaceholder(song.title);image.onerror=()=>{image.onerror=null;image.src=artworkPlaceholder(song.title);};
+  const title=document.createElement("span");title.className="record-title";title.textContent=song.title;
+  const meta=document.createElement("span");meta.className="record-meta";meta.textContent=String(song.sourceType||"source not recorded").replace(/_/g," ").toUpperCase();
+  button.append(image,title,meta);
+  if(song.youtube){const mark=document.createElement("span");mark.className="record-mark";mark.textContent="VIDEO LINK";button.append(mark);}
   grid.append(button);
  });
  if(!matches.length)grid.innerHTML="<p class='small'>No matching records. Try another search.</p>";
@@ -132,11 +117,13 @@ function artworkPlaceholder(title){
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" fill="#080808"/><rect x="18" y="18" width="604" height="604" rx="18" fill="none" stroke="#ff1e9c" stroke-width="5"/><text x="48" y="285" fill="#ff1e9c" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="7">STRAYD</text><foreignObject x="48" y="320" width="544" height="220"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#f7f7f7;font:700 30px/1.25 Arial,sans-serif;overflow-wrap:anywhere">'+label+'</div></foreignObject></svg>';
  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
-function selectSong(id){selected=catalogue.songs.find(s=>s.id===id);if(!selected)return;$("songSelect").value=id;renderSongList($("songSearch").value);
- const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text,art=selected.art?resolveLegacyUrl(selected.art,rights):"";
+function selectSong(id){
+ selected=catalogue.songs.find(song=>song.id===id);if(!selected)return;
+ $("songSelect").value=id;renderSongList($("songSearch").value);
+ const rights=sources[LINKS_PATH].text,art=selected.art?resolveLegacyUrl(selected.art,rights):"";
  const image=art?"<img data-original-src='"+safe(art)+"' referrerpolicy='no-referrer' decoding='async' src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"'>":"<img src='"+artworkPlaceholder(selected.title)+"' alt='STRAYD artwork placeholder for "+safe(selected.title)+"'>";
- const video=verifiedVideos[selected.id],radioOn=radioControls?.tracks?.[selected.id]?.enabled===true;const radioLine="<br><strong>Radio control:</strong> "+(radioControls?(radioOn?"ON":"OFF - still available for Social"):"Not loaded");const videoLine=video?"<br><strong>"+(video.trackType==="official-release"?"Official YouTube release":"Artist-approved YouTube video")+"</strong>: <a href='"+safe(video.youtubeUrl||("https://www.youtube.com/watch?v="+video.youtubeVideoId))+"' target='_blank' rel='noopener noreferrer'>Open verified video ↗</a>":"";
- $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Source type: "+safe(selected.sourceType||"not recorded")+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+radioLine+videoLine+"</div><p class='small art-status' id='artStatus' aria-live='polite'>"+(art?"Loading original cover artwork…":"No artwork URL is recorded for this song.")+"</p></div>";
+ const videoLine=selected.youtube?"<br><strong>Catalogue video link:</strong> <a href='"+safe(selected.youtube)+"' target='_blank' rel='noopener noreferrer'>Open listed video ↗</a>":"";
+ $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Source type: "+safe(selected.sourceType||"not recorded")+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+videoLine+"</div><p class='small art-status' id='artStatus' aria-live='polite'>"+(art?"Loading original cover artwork…":"No artwork URL is recorded for this song.")+"</p></div>";
  const cover=$("songDetails").querySelector("img");
  if(cover&&art){const title=selected.title;cover.onload=()=>{const status=$("artStatus");if(status)status.textContent="Original cover artwork loaded.";};cover.onerror=()=>{cover.onerror=null;cover.src=artworkPlaceholder(title);const status=$("artStatus");if(status)status.textContent="Original cover did not load. Showing the STRAYD fallback instead.";};}
  loadSongBibleKnowledge(selected);
@@ -146,7 +133,7 @@ async function loadSongBibleKnowledge(song){
  if(!id||!panel)return;
  panel.textContent="Song Bible: checking the selected song's knowledge record…";
  try{
-  const path="bible/song-bible/records/"+encodeURIComponent(id)+".json";
+  const path="data/song-knowledge/"+encodeURIComponent(id)+".json";
   let record=songBibleCache[id];
   if(!record){
    const response=await fetch(RAW+path,{cache:"no-store"});
@@ -179,9 +166,9 @@ function titlePrompt(title){
 function catalogueArtist(){const value=String(catalogue?.artist||"").trim();if(!value)throw Error("The master catalogue has no artist name. The campaign was stopped rather than inventing one.");return value;}
 function approvedCampaignHeadline(){const standard=pressStandardText();const value=readPressAnchor(standard,"Campaign headline");if(!value)throw Error("The Press Release Standard has no approved campaign headline.");return value;}
 function approvedDiscoveryHeading(){const standard=pressStandardText();const value=readPressAnchor(standard,"Discovery heading");if(!value)throw Error("The Press Release Standard has no approved discovery heading.");return value;}
-function approvedOwnershipFooter(){const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The canonical ownership footer is missing from Links and Rights.");return value;}
+function approvedOwnershipFooter(){const rights=sources[LINKS_PATH]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The Social-owned ownership footer is missing from Links and Rights.");return value;}
 function isArtistSubhead(line){const value=String(line||"").trim();const artist=catalogueArtist();return (value.startsWith(artist+"'s ")||value.startsWith(artist+"’s "))&&/spotlight|discovery/i.test(value);}
-function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(!String(song.title||"").trim())throw Error("Master catalogue record "+id+" has no title.");}return data;}
+function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Social master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Social master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(song.catalogCode!==id)throw Error("Catalogue code must equal stable ID for "+id);if(!String(song.title||"").trim())throw Error("Social master catalogue record "+id+" has no title.");if(!["licensed","youtube_only","official-release"].includes(song.sourceType))throw Error("Unknown sourceType for "+id);}return data;}
 function readProfileSection(text,heading){
  const lines=String(text||"").split("\n"),start=lines.findIndex(line=>line.trim()==="## "+heading);
  if(start<0)return "";
@@ -237,8 +224,8 @@ function fallbackPressStory(title,songContext,artist){
 function buildFallbackPressRelease(song){
  const title=String(song.title||"").trim(),artist=catalogueArtist();
  const date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
- const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"]?.text||"";
- const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
+ const profile=sources[PROFILE_PATH]?.text||"";
+ const rights=sources[LINKS_PATH]?.text||"";
  const standard=pressStandardText();
  const anchor=label=>readPressAnchor(standard,label);
  const releaseMarker=anchor("Release marker"),campaignHeadline=approvedCampaignHeadline();
@@ -252,7 +239,7 @@ function buildFallbackPressRelease(song){
  const description=String(song.description||"").trim();
  const story=fallbackPressStory(title,angle||description,artist);
  const destinationBlock=pressDestinations(rights,outputEnabled("bundle"));
- const verifiedVideo=verifiedVideos[song.id];
+ const verifiedVideo=song.youtube?{youtubeUrl:song.youtube}:null;
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
  const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
  const closing="Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.";
@@ -499,8 +486,8 @@ function campaignText(){
  const assets=platforms.filter(p=>outputEnabled(p.id)).map(p=>p.id==="youtube"?"===== YOUTUBE VIDEO =====\nTITLE:\n"+values.youtubeTitle+"\n\nDESCRIPTION:\n"+values.youtube:p.name==="YouTube Video"?"===== "+p.name+" =====\n"+values[p.id]:"===== "+p.name+" =====\n"+values[p.id]).join("\n\n");
  return header+dj+press+assets;
 }
-$("todayBtn").addEventListener("click",()=>{if(!dailySongId){$("dailyStatus").textContent="No verified scheduled single is available. Please select a song manually.";return;}if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";if(preparedAudioUrl){URL.revokeObjectURL(preparedAudioUrl);preparedAudioUrl=""}$("ttsDownloadLink").hidden=true;selectSong(dailySongId);const restored=restoreDraft(dailySongId);if(!restored){renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);}refreshSingleMp3AssetOptions();$("restoreLegacyPress").hidden=!localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);scheduleSave();$("dailyStatus").textContent="Loaded today’s scheduled single: "+selected.title;});
-$("songSearch").addEventListener("input",e=>renderSongList(e.target.value));$("catalogueFilter").addEventListener("change",()=>renderSongList($("songSearch").value));$("radioFilter").addEventListener("change",()=>renderSongList($("songSearch").value));
+
+$("songSearch").addEventListener("input",e=>renderSongList(e.target.value));$("catalogueFilter").addEventListener("change",()=>renderSongList($("songSearch").value));
 function chooseSong(id){if(!id||!catalogue.songs.some(s=>s.id===id))return;if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";if(preparedAudioUrl){URL.revokeObjectURL(preparedAudioUrl);preparedAudioUrl=""}$("ttsDownloadLink").hidden=true;selectSong(id);const restored=restoreDraft(selected.id);if(!restored){renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);}refreshSingleMp3AssetOptions();$("restoreLegacyPress").hidden=!localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);scheduleSave();} $("songGrid").addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(card)chooseSong(card.dataset.songId);}); $("songSelect").addEventListener("change",e=>chooseSong(e.target.value));
 $("loadStarter").addEventListener("click",()=>{if(!selected)return;renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);saveDraft();$("saveStatus").textContent="Starter copy reset for "+selected.title+". You can edit every field."});
 $("saveNow").addEventListener("click",saveDraft);$("restore").addEventListener("click",restoreDraft);
@@ -556,9 +543,9 @@ function campaignRequest(){
  if(campaignSong.id!==selected.id)throw Error("The selected song changed after the campaign was locked. Return to CONFIGURE and press NEXT again; no campaign will be generated for a different song.");
  const lockedSong=catalogue.songs.find(item=>item.id===campaignSong.id);
  if(!lockedSong||lockedSong.title!==campaignSong.title)throw Error("The locked song no longer matches the master catalogue. Re-select it before generating.");
- const approvedVideo=verifiedVideos[lockedSong.id];const song={...lockedSong,youtube:approvedVideo?(approvedVideo.youtubeUrl||("https://www.youtube.com/watch?v="+approvedVideo.youtubeVideoId)):lockedSong.youtube,videoApproval:approvedVideo?approvedVideo.trackType:null};
- const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
- const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
+ const song={...lockedSong,youtube:lockedSong.youtube||null,videoApproval:null};
+ const rights=sources[LINKS_PATH].text;
+ const profile=sources[PROFILE_PATH].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
  const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
  const socialBible=socialBibleText();
@@ -910,7 +897,7 @@ function refreshSingleMp3AssetOptions(){
 function renderPressPreview(){
  const text=$("pressEditor").value.trim(),wrap=$("pressPreviewWrap"),page=$("pressPreview"),fit=$("pressFit");
  if(!text){fit.textContent="Add press release text before previewing.";wrap.hidden=true;return;}
- const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
+ const rights=sources[LINKS_PATH]?.text||"";
  const art=selected?.art?resolveLegacyUrl(selected.art,rights):"";
  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const dateLine=lines.find(x=>/^(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}$/i.test(x))||"";
