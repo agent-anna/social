@@ -1,0 +1,64 @@
+name: Social Maker isolated preview
+
+on:
+  push:
+    branches:
+      - migration/real-social-maker
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: social-maker-preview-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout existing public site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-site
+
+      - name: Checkout isolated Social Maker branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/real-social-maker
+          path: app-source
+
+      - name: Assemble site without replacing the existing home page
+        run: |
+          mkdir -p _site/preview/voice-data
+          cp main-site/index.html _site/index.html
+          cp app-source/index.html app-source/BIBLE.md app-source/sw.js _site/preview/
+          cp -R app-source/voice-data/. _site/preview/voice-data/
+          touch _site/.nojekyll
+          touch _site/preview/.nojekyll
+          cat > _site/preview/robots.txt <<'EOF'
+          User-agent: *
+          Disallow: /
+          EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload preview site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish isolated preview
+        id: deployment
+        uses: actions/deploy-pages@v4
