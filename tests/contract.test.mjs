@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+const contractWorkflow = await readFile(new URL("../.github/workflows/social-contract.yml", import.meta.url), "utf8");
 const previewWorkflow = await readFile(new URL("../.github/workflows/social-maker-preview.yml", import.meta.url), "utf8");
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/dahl-dispatch.yml", import.meta.url), "utf8");
@@ -386,4 +387,18 @@ test("Groq enforces platform character, hashtag and title limits from BIBLE.md",
   assert.match(groqWorkflow, /YouTube title must not contain hashtags/);
   assert.match(bible, /YouTube Shorts title: maximum 100 characters; no hashtags/);
   assert.match(bible, /YouTube title: maximum 100 characters/);
+});
+
+
+test("GitHub Actions use Node 24-compatible action releases", () => {
+  assert.match(contractWorkflow, /actions\\/checkout@v7/);
+  assert.match(contractWorkflow, /actions\\/setup-node@v7/);
+  assert.match(groqWorkflow, /actions\\/checkout@v7/);
+  assert.match(ttsWorkflow, /actions\\/checkout@v7/);
+  assert.match(ttsWorkflow, /actions\\/setup-python@v7/);
+  assert.match(ttsWorkflow, /actions\\/upload-artifact@v7/);
+  assert.match(previewWorkflow, /actions\\/checkout@v7/);
+  assert.match(previewWorkflow, /actions\\/configure-pages@v6/);
+  assert.match(previewWorkflow, /actions\\/upload-pages-artifact@v5/);
+  assert.match(previewWorkflow, /actions\\/deploy-pages@v5/);
 });
