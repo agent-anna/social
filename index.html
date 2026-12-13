@@ -664,7 +664,7 @@ function downloadBlob(blob,name){
  link.focus();
  return link;
 }
-let previewRequestId=0,previewUrl="";
+let previewRequestId=0;
 async function previewCampaignText(rawText,label,voiceOverride){
  const voice=voiceOverride||$("voiceSelect").value,text=speechText(rawText);
  if(!voice)throw Error("Choose one global Neural voice.");
