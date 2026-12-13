@@ -7,6 +7,20 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const workflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
 
+const groqWorkflow = await readFile(new URL("../.github/workflows/dahl-dispatch.yml", import.meta.url), "utf8");
+const bible = await readFile(new URL("../BIBLE.md", import.meta.url), "utf8");
+
+test("Groq runs from the Social repo and reads the single new Bible", () => {
+  assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
+  assert.ok(groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
+  assert.ok(groqWorkflow.includes("Authoritative Social Bible loaded from BIBLE.md"));
+  assert.ok(groqWorkflow.includes("home-data/strayd/core-catalog.json"));
+  assert.ok(groqWorkflow.includes("campaign-output/manual-dahl-preview.json"));
+  assert.ok(!/radio-schedule\\.json.*write_text|write_text\\(.*radio-schedule/s.test(groqWorkflow));
+  assert.ok(!groqWorkflow.includes("git add strayd/"));
+  assert.ok(bible.length > 10000);
+});
+
 test("the migrated production Social Maker script parses", () => {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.ok(scripts.length, "inline application script exists");
@@ -46,6 +60,9 @@ test("the complete international voice catalogue is present without a reduced fa
 test("MP3 generation uses the free Edge TTS GitHub Actions workflow in this repository", () => {
   assert.ok(html.includes('TTS_REPO_API="https://api.github.com/repos/agent-anna/social"'));
   assert.ok(html.includes("strayd-edge-tts.yml"));
+  assert.ok(!html.includes("api.msedgeservices.com"));
+  assert.ok(!html.includes("synthesizeEdgeMp3"));
+  assert.ok(html.includes('task:"generate_mp3",text,voice,filename'));
   assert.ok(workflow.includes("pip install --upgrade 'edge-tts"));
   assert.ok(workflow.includes("generate_mp3"));
   assert.ok(workflow.includes("refresh_voice_catalogue"));
