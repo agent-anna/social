@@ -264,7 +264,7 @@ test("platform selection has one implementation and no unused selector helper", 
 });
 
 
-test("Groq extracts selected Social Media Bible sections using Social-owned config", () => {
+test("Groq extracts selected Home Social Media Bible sections using the Home manifest", () => {
   assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
@@ -313,12 +313,12 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     .filter(name => !["1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity"].includes(name));
   const socialSections = names.map(name => extractSection(socialBible, name));
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
-  const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
+  const voiceNames = ["Presenter identity", "Voice audition and optional MP3 export", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
   const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10))]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected Social Bible context must fit its dedicated budget");
-  assert.match(context, /## 4\. Seven supported platform laws/);
+  assert.match(context, /## 4\. Seven required platform laws/);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
 });
@@ -391,11 +391,11 @@ test("preview deployment is manual-only and ships no duplicate Bible or voice ca
 });
 
 
-test("the Bible matches selected-platform output and short DJ-intro scope", () => {
-  assert.match(socialBible, /only the selected platform-native promotional outputs \(up to seven\)/);
+test("the Home Social Media Bible defines selected-platform output and short DJ-intro scope", () => {
+  assert.match(socialBible, /only the operator-selected platform-native outputs \(up to seven\)/);
   assert.match(socialBible, /one distinct short natural DJ spoken intro/);
   assert.match(socialBible, /The full connected Radio Stage B dialogue is produced later by the Radio workflow/);
-  assert.match(socialBible, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(socialBible, /## 4\. Seven required platform laws - distinct audience psychology/);
   for (const platform of ["TikTok", "Instagram", "X", "Facebook", "YouTube Video", "Instagram Reels", "YouTube Shorts"]) assert.ok(socialBible.includes(platform));
   assert.match(socialBible, /Stage A must also produce/);
 });
@@ -435,7 +435,7 @@ test("video READ, Neural preview and MP3 use only the explicit voiceover section
   assert.match(groqWorkflow, /hashtag_count/);
   assert.match(groqWorkflow, /character_limit_scope/);
   assert.match(groqWorkflow, /title_character_limit/);
-  assert.match(socialBible, /VOICEOVER SCRIPT:` section/);
+  assert.match(socialBible, /VOICEOVER SCRIPT:` when narration is supplied/);
   assert.match(socialBible, /PUBLISHABLE CAPTION:/);
   assert.match(socialBible, /SHORTS TITLE:/);
   assert.match(socialBible, /PUBLISHABLE DESCRIPTION:/);
@@ -457,7 +457,7 @@ test("video publication counters isolate caption, description and Shorts title",
 });
 
 
-test("Shorts title limit is read from the authoritative Bible", () => {
+test("Shorts title limit is read from the Home Social Media Bible", () => {
   const start = html.indexOf("function platformRule(p){");
   const end = html.indexOf("function outputUrl", start);
   assert.ok(start >= 0 && end > start, "platform rule parser exists");
@@ -474,7 +474,7 @@ test("Shorts title limit is read from the authoritative Bible", () => {
 test("Groq enforces platform character, hashtag and title limits from the Social Media Bible", () => {
   assert.match(groqWorkflow, /platform_limit_specs = \{\}/);
   assert.match(groqWorkflow, /limit_match = re\.match/);
-  assert.match(groqWorkflow, /Missing authoritative character and hashtag limits in the Social Media Bible/);
+  assert.match(groqWorkflow, /Missing authoritative character and hashtag limits in the Home Social Media Bible/);
   assert.match(groqWorkflow, /youtube_title_line = next/);
   assert.match(groqWorkflow, /shorts_title_line = next/);
   assert.match(groqWorkflow, /character_limit_scope/);
