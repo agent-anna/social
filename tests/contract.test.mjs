@@ -286,7 +286,7 @@ test("the service worker refreshes the app shell from network before using offli
 test("preview deployment is manual-only and ships no duplicate Bible or voice catalogue", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
-  assert.match(previewWorkflow, /cp main-site\/index\.html _site\/index\.html/);
+  assert.match(previewWorkflow, /cp main-site\/index\.html main-site\/BIBLE\.md _site\//);
   assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js _site\/preview\//);
   assert.doesNotMatch(previewWorkflow, /app-source\/BIBLE\.md|voice-data/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
