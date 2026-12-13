@@ -49,9 +49,11 @@
 <script>
 (function(){
 "use strict";
-const SOCIAL_BRANCH="migration/real-social-maker",RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
-const CATALOG_PATH="data/catalog.json",PROFILE_PATH="data/artist-profile.md",LINKS_PATH="data/links-and-rights.md";
-const CACHE_PREFIX="strayd_stage1_source_v5_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
+const SOCIAL_BRANCH="migration/real-social-maker",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
+const HOME_BRANCH="cleanup/consolidate-social-bible",HOME_RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/";
+const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json";
+let PROFILE_PATH="",LINKS_PATH="",PRESS_PATH="",VOICE_PATH="",SONG_BIBLE_SCHEMA_PATH="",manifest=null,songBibleSchema=null;
+const CACHE_PREFIX="strayd_stage1_source_v6_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
 {id:"tiktok",name:"TikTok",ruleName:"TikTok"},
 {id:"instagram",name:"Instagram feed",ruleName:"Instagram"},
@@ -67,7 +69,7 @@ const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
 function cached(path){try{const raw=localStorage.getItem(CACHE_PREFIX+path);if(!raw)return null;const item=JSON.parse(raw);if(item.version!==2||typeof item.text!=="string"||!Number.isFinite(item.savedAt))return null;return{text:item.text,stale:Date.now()-item.savedAt>CACHE_MAX_AGE_MS}}catch(e){return null}}
 function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.stringify({version:2,savedAt:Date.now(),text:value}))}catch(e){}}
-async function loadText(path,base=RAW,cacheKey=path){try{const response=await fetch(base+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(cacheKey,text);return{text,source:"online"}}catch(error){const old=cached(cacheKey);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
+async function loadText(path,base=HOME_RAW,cacheKey="home:"+path){try{const response=await fetch(base+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(cacheKey,text);return{text,source:"online"}}catch(error){const old=cached(cacheKey);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
 function pressStandardText(){return sources["BIBLE.md"]?.text||""}
 function socialBibleText(){return sources["BIBLE.md"]?.text||""}
 async function loadSources(){try{
