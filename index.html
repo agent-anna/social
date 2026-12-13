@@ -300,7 +300,21 @@ function buildDrafts(song){
  platforms.forEach(platform=>{drafts[platform.id]=withFallbackHashtags(platform.id,drafts[platform.id],song)});
  return drafts;
 }
-function platformRule(p){const bible=sources["BIBLE.md"]?.text||"";const line=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": **"));if(!line)return{law:"Platform rule not loaded",detail:"Check the Social Bible source.",limit:null,hashtags:null};const a=line.indexOf("**"),b=line.indexOf("**",a+2);const limitLine=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": maximum "));const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null}}
+function platformRule(p){
+ const bible=sources["BIBLE.md"]?.text||"";
+ const lines=bible.split("\n");
+ const line=lines.find(x=>x.startsWith("- "+p.ruleName+": **"));
+ if(!line)return{law:"Platform rule not loaded",detail:"Check the Social Bible source.",limit:null,hashtags:null,titleLimit:null};
+ const a=line.indexOf("**"),b=line.indexOf("**",a+2);
+ const limitLine=lines.find(x=>x.startsWith("- "+p.ruleName+": maximum "));
+ const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;
+ const shortsTitleLine=lines.find(x=>x.toLowerCase().startsWith("- **youtube shorts:**"));
+ const shortsTitleMatch=shortsTitleLine?.match(/SHORTS TITLE:\s*`?\s*\(maximum\s+([0-9,]+)\s+characters\)/i);
+ const titleLine=lines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
+ const titleMatch=titleLine?.match(/maximum\s+([0-9,]+)\s+characters?/i);
+ const titleLimit=p.id==="shorts"&&shortsTitleMatch?Number(shortsTitleMatch[1].replace(/,/g,"")):p.id==="youtube"&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null;
+ return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null,titleLimit};
+}
 function outputUrl(id){return({tiktok:"https://www.tiktok.com/upload",instagram:"https://www.instagram.com/",x:"https://x.com/compose/post",facebook:"https://www.facebook.com/",reels:"https://www.instagram.com/",shorts:"https://studio.youtube.com/",youtube:"https://studio.youtube.com/"})[id]||radioUrl}
 function renderAssets(values){
  const saved=values||{};
