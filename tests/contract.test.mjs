@@ -391,14 +391,14 @@ test("Groq enforces platform character, hashtag and title limits from BIBLE.md",
 
 
 test("GitHub Actions use Node 24-compatible action releases", () => {
-  assert.match(contractWorkflow, /actions\\/checkout@v7/);
-  assert.match(contractWorkflow, /actions\\/setup-node@v7/);
-  assert.match(groqWorkflow, /actions\\/checkout@v7/);
-  assert.match(ttsWorkflow, /actions\\/checkout@v7/);
-  assert.match(ttsWorkflow, /actions\\/setup-python@v7/);
-  assert.match(ttsWorkflow, /actions\\/upload-artifact@v7/);
-  assert.match(previewWorkflow, /actions\\/checkout@v7/);
-  assert.match(previewWorkflow, /actions\\/configure-pages@v6/);
-  assert.match(previewWorkflow, /actions\\/upload-pages-artifact@v5/);
-  assert.match(previewWorkflow, /actions\\/deploy-pages@v5/);
+  assert.match(contractWorkflow, /actions\/checkout@v7/);
+  assert.match(contractWorkflow, /actions\/setup-node@v7/);
+  assert.match(groqWorkflow, /actions\/checkout@v7/);
+  assert.match(ttsWorkflow, /actions\/checkout@v7/);
+  assert.match(ttsWorkflow, /actions\/setup-python@v7/);
+  assert.match(ttsWorkflow, /actions\/upload-artifact@v7/);
+  assert.match(previewWorkflow, /actions\/checkout@v7/);
+  assert.match(previewWorkflow, /actions\/configure-pages@v6/);
+  assert.match(previewWorkflow, /actions\/upload-pages-artifact@v5/);
+  assert.match(previewWorkflow, /actions\/deploy-pages@v5/);
 });
