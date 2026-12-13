@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/dahl-dispatch.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
@@ -267,4 +268,15 @@ test("the Groq workflow rejects unsupported run modes instead of silently fallin
   assert.match(groqWorkflow, /run_mode not in \{"text_only", "press_fit_revision"\}/);
   assert.match(groqWorkflow, /Unsupported Groq workflow mode/);
   assert.doesNotMatch(groqWorkflow, /render_mp3_only/);
+});
+
+
+test("the service worker refreshes the app shell from network before using offline cache", () => {
+  assert.doesNotThrow(() => new vm.Script(serviceWorker));
+  assert.match(serviceWorker, /strayd-stage1-shell-v2/);
+  assert.match(serviceWorker, /self\.skipWaiting\(\)/);
+  assert.match(serviceWorker, /self\.clients\.claim\(\)/);
+  assert.match(serviceWorker, /fetch\(request\)/);
+  assert.match(serviceWorker, /catch\(\(\)\s*=>\s*caches\.match\(isAppShell \? "\.\/index\.html" : request\)/);
+  assert.doesNotMatch(serviceWorker, /caches\.match\(event\.request\)\.then\(hit\s*=>\s*hit\s*\|\|\s*fetch/);
 });
