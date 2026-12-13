@@ -23,7 +23,7 @@ test("All required campaign deliverables have dedicated editable fields", () => 
 
 test("The page does not use browser speech or prohibited TTS providers", () => {
   assert.doesNotMatch(html, /speechSynthesis|SpeechSynthesisUtterance|edge-tts|cloudflare|Microsoft Edge/i);
-  assert.match(bible, /No browser speech, Cloudflare or Edge TTS/i);
+  assert.match(bible, /No browser speech/i);\n  assert.match(bible, /No Cloudflare services or Workers/i);\n  assert.match(bible, /No Edge TTS/i);
   assert.match(readme, /No browser speech, Cloudflare or Edge TTS/i);
 });
 
