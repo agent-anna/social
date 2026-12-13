@@ -126,8 +126,8 @@ jobs:
           def load_laws_corpus(manifest):
               required = manifest.get("requiredFiles") or []
               social_rel = str(manifest.get("platformPsychologyFile") or "").strip()
-              press_rel = next((p for p in required if re.search(r"(^|/)PRESS-RELEASE-STANDARD\\.md$", p, re.I)), "")
-              voice_rel = next((p for p in required if re.search(r"(^|/)VOICE-AND-BROADCAST-STANDARD\\.md$", p, re.I)), "")
+              press_rel = next((p for p in required if re.search(r"(^|/)PRESS-RELEASE-STANDARD\.md$", p, re.I)), "")
+              voice_rel = next((p for p in required if re.search(r"(^|/)VOICE-AND-BROADCAST-STANDARD\.md$", p, re.I)), "")
               if not social_rel or social_rel not in required or not press_rel or not voice_rel:
                   raise RuntimeError("Home campaign manifest must identify the Social Media Bible, Press Release Standard and Voice/Broadcast Standard.")
               paths = {
@@ -596,7 +596,7 @@ jobs:
               )
               revision_system = (
                   "You are Agent Anna, revising only the song-specific story for Martin Strayd's Single of the Day press release. The approved standfirst, combined artist-and-radio context and DVS context are protected and must not be changed. "
-                  "Follow the ANNA Master Bible, the Press Release Standard and all relevant editorial/factual rules in the supplied canonical sources. "
+                  "Follow the canonical Social Media Bible and Press Release Standard. Use only verified Song Bible facts and artist-approved material; do not invent song details. "
                   "The browser has measured the real Social Maker A4 preview: " + target_instruction + " "
                   "Bring the complete release into the required one-half to three-quarters A4 range without changing the design. "
                   "The date, exact headline, combined artist-and-radio context paragraph, DVS context paragraph, presenter sign-off and canonical destinations are protected and will be restored unchanged by the workflow. "
@@ -613,6 +613,7 @@ jobs:
                   "date_line_protected": date_line,
                   "headline_protected": headline,
                   "approved_standfirst_protected": old_standfirst,
+                  "song_bible_context": song_bible_context,
                   "original_editable_story": original_story,
                   "protected_artist_and_radio_context": bio_blocks,
                   "protected_dvs_context": dvs_blocks,
