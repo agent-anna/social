@@ -362,10 +362,17 @@ jobs:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or official DVS RADIO / STRAYD SCENE destination.")
 
           laws_corpus = load_laws_corpus()
-          social_laws_corpus = laws_corpus
+          if "# PART II — PRESS RELEASE STANDARD" not in laws_corpus:
+              raise RuntimeError("BIBLE.md is missing its Press Release Standard section.")
+          social_laws_corpus = laws_corpus.split("# PART II — PRESS RELEASE STANDARD", 1)[0]
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
-              _revision_standard = pathlib.Path("BIBLE.md").read_text(encoding="utf-8")
+              _revision_bible = pathlib.Path("BIBLE.md").read_text(encoding="utf-8")
+              _revision_start = _revision_bible.find("# PART II — PRESS RELEASE STANDARD")
+              _revision_end = _revision_bible.find("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD")
+              if _revision_start < 0 or _revision_end <= _revision_start:
+                  raise RuntimeError("BIBLE.md is missing the complete Press Release Standard section.")
+              _revision_standard = _revision_bible[_revision_start:_revision_end]
               _revision_story_range = re.search(
                   r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
                   _revision_standard, re.I
@@ -597,7 +604,7 @@ jobs:
               "facebook": "Facebook", "reels": "Instagram Reels",
               "shorts": "YouTube Shorts", "youtube": "YouTube Video"
           }
-                    # Read platform labels from the manifest's original Markdown source.
+                    # Read platform labels from the consolidated BIBLE.md source.
           # Do not depend on the cleaned prompt corpus preserving Markdown syntax.
           psychology_path = pathlib.Path("BIBLE.md")
           if not psychology_path.is_file():
@@ -843,7 +850,12 @@ jobs:
           # Generate the world-media press release separately so the seven social channels
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
           press_standard_path = pathlib.Path("BIBLE.md")
-          press_standard_text = press_standard_path.read_text(encoding="utf-8")
+          _complete_bible = press_standard_path.read_text(encoding="utf-8")
+          _press_start = _complete_bible.find("# PART II — PRESS RELEASE STANDARD")
+          _press_end = _complete_bible.find("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD")
+          if _press_start < 0 or _press_end <= _press_start:
+              raise RuntimeError("BIBLE.md is missing the complete Press Release Standard section.")
+          press_standard_text = _complete_bible[_press_start:_press_end]
           _story_range_match = re.search(
               r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
               press_standard_text, re.I
