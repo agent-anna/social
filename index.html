@@ -51,7 +51,7 @@
 "use strict";
 const SOCIAL_BRANCH="migration/real-social-maker",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
 const HOME_BRANCH="cleanup/consolidate-social-bible",HOME_RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/";
-const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json";
+const MANIFEST_PATH="strayd/campaign-manifest.json";let CATALOG_PATH="";
 let PROFILE_PATH="",LINKS_PATH="",PRESS_PATH="",VOICE_PATH="",SONG_BIBLE_SCHEMA_PATH="",manifest=null,songBibleSchema=null;
 const CACHE_PREFIX="strayd_stage1_source_v6_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
@@ -76,6 +76,8 @@ async function loadSources(){try{
  const manifestItem=await loadText(MANIFEST_PATH,HOME_RAW,"home:"+MANIFEST_PATH);manifest=JSON.parse(manifestItem.text);sources[MANIFEST_PATH]=manifestItem;
  const required=manifest.requiredFiles||[];
  if(!Array.isArray(required)||!required.length)throw Error("The Home campaign manifest has no requiredFiles list.");
+ if(!manifest.masterCatalogueFile)throw Error("The Home manifest does not declare the one master catalogue.");
+ CATALOG_PATH=manifest.masterCatalogueFile;
  if(!manifest.platformPsychologyFile||!required.includes(manifest.platformPsychologyFile))throw Error("The Home manifest does not declare the Social Media Bible.");
  if(!manifest.songsBible?.recordsPath||!manifest.songsBible?.schemaFile||!manifest.songsBible?.indexFile)throw Error("The Home manifest does not define the Songs Bible index, record path and schema.");
  PRESS_PATH=required.find(path=>/(^|\/)PRESS-RELEASE-STANDARD\.md$/i.test(path))||"";
