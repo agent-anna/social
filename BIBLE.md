@@ -1,3 +1,15 @@
+# NON-NEGOTIABLE IMPLEMENTATION RULES
+
+- No browser speech or browser-dependent voice generation.
+- No Cloudflare services or Workers.
+- No Edge TTS or fallback speech engines.
+- Use one premium server-side TTS provider, selected only after listening tests confirm the best natural voice quality.
+- Every selected song must receive seven platform-native promotional outputs, a mandatory professional SINGLE OF THE DAY press release, and a distinct natural spoken presenter adaptation.
+- Reels and Shorts are promotional video assets, never Radio playback selections.
+- The master catalogue in agent-anna/home remains the only source of song identity and facts.
+
+---
+
 # SOCIAL CAMPAIGN BIBLE
 > Single authoritative operating document for the Social platform. Do not create parallel Bibles, standards, law files or duplicate campaign rules.
 > Consolidated from the existing Social, Press Release and Voice/Broadcast standards in agent-anna/home. Original sources remain untouched for no-loss migration.
