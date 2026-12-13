@@ -1,29 +1,53 @@
-# ANNA Social Campaign Studio
+# STRAYD Social Maker
 
-Dedicated Social Campaign Studio repository. The production app, campaign engine and free server-side Edge TTS workflow live here. The two authoritative Bibles and canonical catalogue data remain in Home.
+Independent Social campaign production system. This repository owns its app, catalogue, two Bibles, factual reference data, Groq workflow, voice catalogue, live voice audition and optional MP3 export.
 
-## Operating architecture
+## The two Bibles and one catalogue
 
-- Social Media Bible: `agent-anna/home/bible/SOCIAL-BIBLE.md` is the single authority for campaign sequence, platform psychology, originality, social copy and the seven platform outputs. The app and Groq read it through the Home campaign manifest.
-- Songs Bible: `agent-anna/home/bible/song-bible/` is the separate song-knowledge library. Its A-Z index is generated from the one `strayd/core-catalog.json`; per-song JSON records add sourced knowledge by stable song ID without duplicating catalogue metadata. The Social app and Groq load the selected song's record. Missing records remain placeholders; only verified facts may be used as facts.
-- Groq: `.github/workflows/groq-campaign.yml` runs in this repository. It reads the Home Social Media Bible, Home Press and Voice standards, the selected Home Songs Bible record and canonical artist/rights references. It extracts task-relevant sections through the Home manifest within a bounded prompt budget and passes each selected platform's psychology rule from the same Social Media Bible. It generates only selected platform-native promotional outputs (up to seven), plus the mandatory SINGLE OF THE DAY press release and DJ intro. Each result carries its exact GitHub run ID and unique dispatch seed; the app verifies both before applying it, preventing stale or overlapping results.
-- Legacy sales separation: the public martinstrayd/artist static store is not a Social or Radio source, rights authority or payment verifier. Its public buyer ZIP paths and client-side unlock flow must not be reused for paid delivery.
-- Shared manifest: the Home campaign manifest identifies the canonical Social Media Bible, Press Release Standard, Voice/Broadcast Standard, artist profile, links-and-rights reference and verified-video source. The new Social app loads only the sources it needs; it does not load the legacy Home Master Bible as a third campaign rulebook.
-- Canonical song data: `agent-anna/home/strayd/core-catalog.json` remains the only master catalogue and source of song identity/metadata. The Songs Bible is additive knowledge only. The workflow checks out the Home migration branch read-only under `home-data/`; it does not copy catalogue data into this repository.
-- Other canonical references: artist profile, links/rights, Radio schedule, controls, allowlist and verified-video data remain in home and are read-only inputs.
-- Optional purchase CTA: the MP3 + cover art bundle link is off by default and appears only when the operator explicitly selects the optional CTA. A purchase or download does not grant redistribution rights; the canonical rights reference remains authoritative.
-- Results: manual Groq output and usage records are stored under campaign-output/ in this repository. The Social workflow has no schedule trigger and no Radio write path.
-- Voice: the complete international voice catalogue and free open-source edge-tts GitHub Actions workflow are retained. TEST VOICE uses the current browser-side Microsoft Edge Neural WebSocket preview and plays the returned audio in the hosted app; it does not dispatch an Actions job or create/download an MP3. This live preview currently requires Microsoft Edge and an internet connection. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using edge-tts. No local software, local server or paid TTS subscription is required.
-- Accessibility: campaign text and press releases remain editable/selectable; READ uses the selected live Neural voice, SAVE TXT and SAVE HTML preserve text, and the current A4 PDF is a visual image-based export rather than a screen-reader-tagged PDF.
-- Service worker: the app shell is network-first with a versioned cache and offline fallback, so a cached old page cannot permanently mask a newer deployment.
-- Approval: drafts remain editable and are never auto-published. Reels and Shorts are promotional assets only, not Radio playback selections.
+- **Social Media Bible - `BIBLE.md`:** identity, operating laws, platform psychology, campaign sequence, SINGLE OF THE DAY press standard, presenter and spoken-audio rules.
+- **Songs Bible - `SONGS-BIBLE.md`:** catalogue structure, field definitions, stable IDs, song classifications, artwork rules, evidence/verification rules and the one-song-add workflow.
+- **Master catalogue - `data/catalog.json`:** the one structured song list. The artwork grid, app and Groq read these exact records.
+- **Song knowledge - `data/song-knowledge/<stable-id>.json`:** additive, sourced research only. It must not duplicate catalogue metadata.
 
-## Required GitHub configuration
+Supporting data is stored locally in `data/artist-profile.md`, `data/links-and-rights.md`, and `data/social-config.json`. The config is not a third Bible.
 
-- Add the existing Groq API key to this repository's Actions secrets under the exact name GROQ_KEY. GitHub does not expose or copy repository secrets when a workflow is migrated.
-- The operator's session PAT must have Actions read/write and Contents read access to this repository to dispatch workflows, read run status and retrieve campaign results/artifacts.
-- Do not store the PAT in the app, local storage, campaign data or repository files.
+## Current catalogue baseline
 
-## Migration status
+The initial independent Social snapshot contains 124 records copied once from the previous working catalogue. The import preserved the record fields and stable IDs. It has 124 unique IDs and no duplicate exact titles in that snapshot. The operational JSON is not yet a complete reconciliation of the public 150+ song catalogue. Do not calculate or change the public campaign claim from this working count.
 
-The Groq workflow and app dispatch are on the draft migration branch. This is not yet merged or production-deployed. End-to-end Groq and MP3 jobs still require a successful Actions run with the repository secret and operator token configured. No Radio runtime, catalogue, schedule, controls or allowlist files are modified.
+All 124 current records contain an artwork reference, but image availability and legacy artwork URL migration still require a separate live check. Missing or broken artwork must be reported, never silently assigned another song's cover.
+
+## Social Maker
+
+- Three stages: select, configure, produce.
+- Visual CD-cover grid with exact song titles, search and source-type filtering.
+- Every record in `data/catalog.json` is selectable for Social, including licensed and YouTube/social-only bonus entries.
+- Radio schedules, allowlists, controls and playback eligibility are not loaded or used.
+- Seven platform outputs: TikTok, Instagram feed, X, Facebook, Reels, YouTube Shorts and YouTube Video. Reels and Shorts are promotional assets, not song-playback records.
+- A mandatory SINGLE OF THE DAY press release and a separate DJ intro.
+- Offline starter copy remains editable if Groq is unavailable.
+- Human approval and manual publishing only. No automatic social posting.
+
+## Groq
+
+`.github/workflows/groq-campaign.yml` runs from this repository. It reads `BIBLE.md`, `SONGS-BIBLE.md`, `data/catalog.json`, the selected song's optional knowledge record, and the local artist/link references. It does not check out or fetch another repository. Explicit artwork-grid selections are validated against the canonical Social JSON by stable ID and exact title.
+
+The workflow writes only to `campaign-output/`. It is manual; it has no schedule trigger and no publishing action. A real Groq request requires the GitHub Actions secret `GROQ_KEY`. The secret's presence and a successful live Groq generation have not yet been verified.
+
+## Voice and MP3
+
+- The full international voice list is `voice-data/edge-tts-voices.json`.
+- TEST VOICE is a direct hosted browser audition. It must not dispatch an MP3 workflow or create a file.
+- The current live Neural audition requires Microsoft Edge and a supported online connection.
+- Optional single and batch MP3 creation is a separate, user-initiated GitHub Actions workflow using free `edge-tts`.
+- No paid TTS service, Cloudflare worker or local server is required.
+
+## Checks and deployment boundary
+
+- `.github/workflows/social-contract.yml` runs Node contract tests and compiles the embedded Groq Python without calling the API.
+- `.github/workflows/social-maker-preview.yml` is manual-only and deploys an isolated, robots-disallowed preview if explicitly dispatched. It is not run by branch pushes.
+- No merge, production deployment, public launch or live Radio change is authorised by this README or by a passing contract test.
+
+## Working branch
+
+The migration work is on `migration/real-social-maker` in draft PR #1. Keep the PR in draft until the catalogue, app, Groq, voice audition and end-to-end behaviour have been separately verified and the artist authorises the next step.
