@@ -32,3 +32,5 @@ test("Campaign drafts save locally and are not auto-published", () => {
   assert.match(html, /It has not been published/);
   assert.match(bible, /human approval/i);
 });
+
+// Contract rerun after consolidating the explicit TTS prohibitions into BIBLE.md.
