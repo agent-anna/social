@@ -143,19 +143,19 @@ function selectSong(id){
 async function loadSongBibleKnowledge(song){
  const request=++songBibleRequest,id=String(song?.id||song?.catalogCode||"").trim(),panel=$("songBibleStatus");
  if(!id||!panel)return;
- panel.textContent="Song Bible: checking the selected song's knowledge record…";
+ panel.textContent="Songs Bible: checking the selected song's knowledge record…";
  try{
-  const path="data/song-knowledge/"+encodeURIComponent(id)+".json";
+  const path=manifest.songsBible.recordsPath+encodeURIComponent(id)+".json";
   let record=songBibleCache[id];
   if(!record){
-   const response=await fetch(RAW+path,{cache:"no-store"});
+   const response=await fetch(HOME_RAW+path,{cache:"no-store"});
    if(response.status===404)throw Object.assign(new Error("No Song Bible record exists yet."),{notFound:true});
    if(!response.ok)throw new Error("HTTP "+response.status);
    record=await response.json();
-   if(!record||record.songId!==id)throw new Error("The Song Bible record ID does not match the selected master-catalogue song.");
+   if(!record||record.songId!==id)throw new Error("The Home Songs Bible record ID does not match the selected Home master-catalogue song.");
    const forbidden=["id","catalogCode","title","artist","art","artwork","releaseDate","portal","youtube","liveAlbum","audio"];
    const duplicate=forbidden.find(key=>Object.prototype.hasOwnProperty.call(record,key));
-   if(duplicate)throw new Error("The Song Bible record duplicates master-catalogue field "+duplicate+".");
+   if(duplicate)throw new Error("The Home Songs Bible record duplicates Home master-catalogue field "+duplicate+".");
    songBibleCache[id]=record;
   }
   if(request!==songBibleRequest)return;
@@ -164,12 +164,12 @@ async function loadSongBibleKnowledge(song){
   const lyricVerified=record.lyrics?.status==="verified"&&record.lyrics?.verificationStatus==="verified";
   const summary=verified.slice(0,3).join(" ");
   panel.textContent=verified.length||lyricVerified
-   ?"Song Bible: "+verified.length+" verified research entries"+(lyricVerified?" and verified lyrics. ":"; lyrics status: "+String(record.lyrics?.status||"not recorded")+". ")+(summary?"Verified notes: "+summary:"")
-   :"Song Bible record found, but it has no verified research yet. Unverified notes are not treated as facts.";
+   ?"Songs Bible: "+verified.length+" verified research entries"+(lyricVerified?" and verified lyrics. ":"; lyrics status: "+String(record.lyrics?.status||"not recorded")+". ")+(summary?"Verified notes: "+summary:"")
+   :"Songs Bible record found, but it has no verified research yet. Unverified notes are not treated as facts.";
  }catch(error){
   if(request!==songBibleRequest)return;
-  if(error.notFound)panel.textContent="Song Bible: no research record yet. The automatic placeholder is active; Social Maker will use only verified catalogue facts and facts you confirm.";
-  else panel.textContent="Song Bible temporarily unavailable: "+error.message+". Campaign generation remains limited to confirmed catalogue and artist-supplied facts.";
+  if(error.notFound)panel.textContent="Songs Bible: no research record yet. The automatic placeholder is active; Social Maker will use only verified catalogue facts and facts you confirm.";
+  else panel.textContent="Songs Bible temporarily unavailable: "+error.message+". Campaign generation remains limited to confirmed catalogue and artist-supplied facts.";
  }
 }
 function titlePrompt(title){
