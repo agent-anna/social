@@ -331,5 +331,29 @@ test("video READ, Neural preview and MP3 use only the explicit voiceover section
   assert.match(html, /spokenAssetText\(id,\$\("asset_"\+id\)\.value\)/);
   assert.match(html, /text:spoken\}/);
   assert.match(groqWorkflow, /VOICEOVER SCRIPT: section/);
+  assert.match(groqWorkflow, /missing PUBLISHABLE CAPTION section/);
+  assert.match(groqWorkflow, /missing PUBLISHABLE DESCRIPTION section/);
+  assert.match(groqWorkflow, /Shorts title length/);
+  assert.match(groqWorkflow, /hashtag_count/);
+  assert.match(groqWorkflow, /character_limit_scope/);
+  assert.match(groqWorkflow, /title_character_limit/);
   assert.match(bible, /VOICEOVER SCRIPT:` section/);
+  assert.match(bible, /PUBLISHABLE CAPTION:/);
+  assert.match(bible, /SHORTS TITLE:/);
+  assert.match(bible, /PUBLISHABLE DESCRIPTION:/);
+});
+
+
+test("video publication counters isolate caption, description and Shorts title", () => {
+  const start = html.indexOf("function labeledSectionText(raw,label){");
+  const end = html.indexOf("function updateCount(el){", start);
+  assert.ok(start >= 0 && end > start, "labeled section parser exists");
+  const context = vm.createContext({});
+  vm.runInContext(html.slice(start, end), context);
+  const nl = String.fromCharCode(10);
+  const reels = ["VIDEO CONCEPT: title first", "PUBLISHABLE CAPTION: One short caption #STRAYD", "Second caption line", "END CARD: DVS RADIO"].join(nl);
+  const shorts = ["SHORTS TITLE: ADHD | STRAYD", "FORMAT: 9:16", "PUBLISHABLE DESCRIPTION: A separate description #STRAYD", "END CARD: DVS RADIO"].join(nl);
+  assert.equal(context.labeledSectionText(reels, "PUBLISHABLE CAPTION"), "One short caption #STRAYD Second caption line");
+  assert.equal(context.labeledSectionText(shorts, "SHORTS TITLE"), "ADHD | STRAYD");
+  assert.equal(context.labeledSectionText(shorts, "PUBLISHABLE DESCRIPTION"), "A separate description #STRAYD");
 });
