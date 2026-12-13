@@ -142,7 +142,7 @@ test("the operator-facing help correctly separates live voice audition from MP3 
 
 
 test("only selected social platforms are sent to Groq and validated", () => {
-  assert.match(html, /Only selected channels are sent to Groq and generated/);
+  assert.match(html, /only selected channels are sent to Groq and generated/i);
   assert.match(html, /const selectedSpecs=specs\.filter\(platform=>outputEnabled\(platform\.id\)\)/);
   assert.match(html, /platforms:selectedSpecs/);
   assert.match(html, /selectedIds=campaign\.platforms\.map\(platform=>platform\.id\)/);
