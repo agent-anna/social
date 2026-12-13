@@ -15,7 +15,7 @@ Dedicated Social Campaign Studio repository. The production app, campaign engine
 ## Required GitHub configuration
 
 - Add the existing Groq API key to this repository's Actions secrets under the exact name GROQ_KEY. GitHub does not expose or copy repository secrets when a workflow is migrated.
-- The operator's session PAT must have Actions read/write and Contents read/write access to this repository to dispatch workflows, read run status and retrieve campaign results/artifacts.
+- The operator's session PAT must have Actions read/write and Contents read access to this repository to dispatch workflows, read run status and retrieve campaign results/artifacts.
 - Do not store the PAT in the app, local storage, campaign data or repository files.
 
 ## Migration status
