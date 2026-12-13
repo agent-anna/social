@@ -413,10 +413,10 @@ test("Bible keeps the legacy public sales store out of Social and Radio authorit
 
 
 test("Groq result handoff is bound to the exact run and dispatch seed", () => {
-  assert.match(html, /result\\.run_id/);
-  assert.match(html, /result\\.dispatch_seed/);
-  assert.match(html, /selectedIds\\.length\\+" selected social asset/);
+  assert.match(html, /result\.run_id/);
+  assert.match(html, /result\.dispatch_seed/);
+  assert.match(html, /selectedIds\.length\+" selected social asset/);
   assert.doesNotMatch(html, /Seven posts, DJ intro/);
-  assert.match(groqWorkflow, /"run_id": os\\.environ\\.get\("GITHUB_RUN_ID"/);
+  assert.match(groqWorkflow, /"run_id": os\.environ\.get\("GITHUB_RUN_ID"/);
   assert.match(groqWorkflow, /"dispatch_seed": caller_seed/);
 });
