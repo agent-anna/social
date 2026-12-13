@@ -240,7 +240,7 @@ function buildFallbackPressRelease(song){
  const story=fallbackPressStory(title,angle||description,artist);
  const destinationBlock=pressDestinations(rights,outputEnabled("bundle"));
  const verifiedVideo=song.youtube?{youtubeUrl:song.youtube}:null;
- const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
+ const destinations=[verifiedVideo?.youtubeUrl?"CATALOGUE VIDEO LINK: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
  const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
  const closing="Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.";
  const required=[releaseMarker,campaignHeadline,subhead,standfirst,signoff,discovery,artistRadioContext,destinations,story];
@@ -532,7 +532,7 @@ function voiceSearchRender(){
 }
 async function loadGlobalVoices(){
  $("voiceStatus").textContent="Loading international voices…";
- try{const r=await fetch(SOCIAL_RAW+"voice-data/edge-tts-voices.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const list=await r.json();if(!Array.isArray(list)||!list.length)throw Error("Voice catalogue returned no voices.");edgeVoiceList=list.filter(v=>v&&v.ShortName);voiceSearchRender();
+ try{const r=await fetch(RAW+"voice-data/edge-tts-voices.json",{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const list=await r.json();if(!Array.isArray(list)||!list.length)throw Error("Voice catalogue returned no voices.");edgeVoiceList=list.filter(v=>v&&v.ShortName);voiceSearchRender();
  const preferred=edgeVoiceList.find(v=>v.ShortName==="en-AU-NatashaNeural")||edgeVoiceList.find(v=>v.ShortName==="en-AU-WilliamNeural")||edgeVoiceList.find(v=>v.Locale==="en-AU"&&v.Gender==="Female")||edgeVoiceList[0];const savedVoice=localStorage.getItem("strayd_stage1_voice");if(savedVoice&&edgeVoiceList.some(v=>v.ShortName===savedVoice))$("voiceSelect").value=savedVoice;else if(preferred)$("voiceSelect").value=preferred.ShortName;const savedDelivery=localStorage.getItem("strayd_stage1_delivery");if(savedDelivery&&["natural","warm","bright","calm"].includes(savedDelivery))$("delivery").value=savedDelivery;
  $("voiceStatus").textContent=edgeVoiceList.length+" Neural voices loaded · "+new Set(edgeVoiceList.map(v=>v.Locale)).size+" language/locale groups. Search by name, language, accent or gender.";$("voiceCount").textContent=edgeVoiceList.length+" VOICES / ONLINE";
  }catch(e){edgeVoiceList=[];$("voiceSelect").replaceChildren(new Option("Voice catalogue unavailable",""));$("voiceStatus").textContent="The full international voice catalogue could not be loaded ("+e.message+"). No reduced or invented voice list has been substituted. Reload when connected.";$("voiceCount").textContent="VOICE CATALOGUE UNAVAILABLE";}
