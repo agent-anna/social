@@ -713,8 +713,10 @@ jobs:
               "duration_seconds": approved_song_video.get("durationSeconds"),
               "public_metadata": public_video_context
           } if approved_song_video else None
+          bible_lines = psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines()
           platform_rule_texts = {}
-          for raw_line in psychology_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+          platform_limit_specs = {}
+          for raw_line in bible_lines:
               source_line = re.sub(r"^\s*(?:[-*]\s+)?", "", raw_line.strip())
               match = re.match(
                   r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video)\s*:\s*\*\*(.+?)\*\*",
@@ -724,6 +726,24 @@ jobs:
               if match:
                   platform_key = match.group(1).strip().lower()
                   platform_rule_texts[platform_key] = re.sub(r"^[-*]\s+", "", source_line).replace("**", "").strip()
+              limit_match = re.match(
+                  r"^(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video)\s*:\s*maximum\s+([\d,]+)\s+characters;\s*maximum\s+([\d,]+)\s+hashtags",
+                  source_line,
+                  flags=re.I
+              )
+              if limit_match:
+                  platform_limit_specs[limit_match.group(1).strip().lower()] = {
+                      "character_limit": int(limit_match.group(2).replace(",", "")),
+                      "hashtag_limit": int(limit_match.group(3).replace(",", ""))
+                  }
+
+          youtube_title_line = next((line.strip() for line in bible_lines if line.strip().lower().startswith("- youtube title: maximum ")), "")
+          youtube_title_match = re.search(r"maximum\s+([\d,]+)\s+characters?", youtube_title_line, flags=re.I)
+          youtube_law_line = next((line for line in bible_lines if line.strip().lower().startswith("- youtube video: **")), "")
+          youtube_title_required = bool(youtube_title_match and re.search(r"use a clear title", youtube_law_line, flags=re.I))
+
+          shorts_title_line = next((line.strip() for line in bible_lines if line.strip().lower().startswith("- youtube shorts title: maximum ")), "")
+          shorts_title_match = re.search(r"maximum\s+([\d,]+)\s+characters?", shorts_title_line, flags=re.I)
           requested_platforms = campaign.get("platforms")
           if requested_platforms is None:
               requested_platforms = [
@@ -749,10 +769,29 @@ jobs:
                   raise RuntimeError("Duplicate selected platform: " + pid)
               item = {
                   field: platform.get(field) for field in
-                  ("id", "name", "objective", "character_limit", "hashtag_limit", "character_limit_scope", "title_required", "title_character_limit")
-                  if platform.get(field) is not None
+                  ("id", "name", "objective") if platform.get(field) is not None
               }
               label = platform_law_labels[pid]
+              bible_limits = platform_limit_specs.get(label.lower())
+              if not bible_limits:
+                  raise RuntimeError("Missing authoritative character and hashtag limits in BIBLE.md for " + pid)
+              item["character_limit"] = bible_limits["character_limit"]
+              item["hashtag_limit"] = bible_limits["hashtag_limit"]
+              item["character_limit_scope"] = (
+                  "PUBLISHABLE CAPTION section only" if pid == "reels" else
+                  "PUBLISHABLE DESCRIPTION section only" if pid == "shorts" else
+                  "complete platform copy"
+              )
+              if pid == "youtube":
+                  if not youtube_title_match or not youtube_title_required:
+                      raise RuntimeError("Missing authoritative YouTube title limit or title rule in BIBLE.md.")
+                  item["title_required"] = True
+                  item["title_character_limit"] = int(youtube_title_match.group(1).replace(",", ""))
+              elif pid == "shorts":
+                  if not shorts_title_match:
+                      raise RuntimeError("Missing authoritative YouTube Shorts title limit in BIBLE.md.")
+                  item["title_required"] = True
+                  item["title_character_limit"] = int(shorts_title_match.group(1).replace(",", ""))
               item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")
               if not item["binding_psychology_rule"]:
                   raise RuntimeError("Missing binding platform psychology rule for " + pid)
