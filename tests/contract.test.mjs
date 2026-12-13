@@ -174,6 +174,18 @@ test("the Social Bible defers radio reach and permissions to canonical reference
   assert.match(bible, /optional, transparent MP3 \+ cover art bundle invitation/);
 });
 
+test("Social song picker reads the single Home master catalogue and displays separate Radio controls", () => {
+  assert.match(html, /CATALOG_PATH="strayd\/core-catalog\.json"/);
+  assert.match(html, /RADIO_CONTROLS_PATH="strayd\/radio-controls\.json"/);
+  assert.match(html, /MASTER SONG JSON/);
+  assert.match(html, /radio\.strayd\.com\/radio-admin-advanced\.html/);
+  assert.match(html, /catalogueFilter/);
+  assert.match(html, /radioFilter/);
+  assert.match(html, /RADIO OFF · SOCIAL OK/);
+  assert.match(html, /Radio OFF records remain available for Social campaigns/);
+  assert.match(html, /verifiedSongVideoSource/);
+});
+
 test("rendered selected platform cards fall back to offline starter copy when saved copy is blank", () => {
   assert.match(html, /const defaults=selected\?buildDrafts\(selected\):\{\}/);
   assert.match(html, /savedValue\.trim\(\)\?savedValue:String\(defaults\[p\.id\]\|\|""\)/);
