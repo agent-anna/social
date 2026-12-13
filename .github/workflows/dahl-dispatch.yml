@@ -371,7 +371,39 @@ jobs:
           laws_corpus = load_laws_corpus()
           if "# PART II — PRESS RELEASE STANDARD" not in laws_corpus:
               raise RuntimeError("BIBLE.md is missing its Press Release Standard section.")
-          social_laws_corpus = laws_corpus.split("# PART II — PRESS RELEASE STANDARD", 1)[0]
+          def extract_bible_range(start_heading, end_heading):
+              bible_lines = laws_corpus.splitlines()
+              try:
+                  start_index = next(i for i, line in enumerate(bible_lines) if line.strip() == start_heading)
+                  end_index = next(i for i, line in enumerate(bible_lines[start_index + 1:], start_index + 1) if line.strip() == end_heading)
+              except StopIteration:
+                  raise RuntimeError("A required authoritative Bible section is missing: " + start_heading)
+              return "\n".join(bible_lines[start_index:end_index]).strip()
+
+          # Extract the exact authoritative sections needed for Social generation.
+          # Platform-specific psychology is supplied separately from these same Bible lines
+          # in each selected platform's binding platform_requirements object.
+          social_bible_sections = [
+              ("## LAW #1 - WE ARE A MEDIA COMPANY FIRST", "## PRESS RELEASE & RIGHTS STANDARD"),
+              ("### Shared editorial umbrella: The Daily Very Show with Veg Anna", "## 2. Authority and source of truth"),
+              ("## 3. The campaign's psychological sequence", "## 4. Five required platform laws - distinct audience psychology"),
+              ("## 4B. Reels and Shorts - promotional video, not playback selection", "## 4A. Hashtag requirement - mandatory for publishable social copy"),
+              ("## 4A. Hashtag requirement - mandatory for publishable social copy", "## 5. Originality law - mandatory, measurable"),
+              ("## 5. Originality law - mandatory, measurable", "## 6. Ethical promotional click psychology"),
+              ("## 6. Ethical promotional click psychology", "## 7. Song facts, artist facts and discovery"),
+              ("## 7. Song facts, artist facts and discovery", "## 8. Spoken-readiness and later radio dialogue"),
+              ("## 11. Rights, publishing and final approval", "# PART II — PRESS RELEASE STANDARD"),
+              ("## Presenter identity", "## Broadcast workflow")
+          ]
+          social_laws_corpus = "\n\n".join(
+              extract_bible_range(start_heading, end_heading)
+              for start_heading, end_heading in social_bible_sections
+          )
+          social_context_bytes = len(social_laws_corpus.encode("utf-8"))
+          if social_context_bytes > 26000:
+              raise RuntimeError("Selected Social Bible sections exceed the safe prompt budget; refine the source extraction before calling Groq.")
+          print("Groq Social Bible context extracted from authoritative BIBLE.md:", social_context_bytes, "bytes.")
+          print("Selected platform psychology is supplied from the same Bible in platform_requirements.")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode == "press_fit_revision":
               _revision_bible = pathlib.Path("BIBLE.md").read_text(encoding="utf-8")
