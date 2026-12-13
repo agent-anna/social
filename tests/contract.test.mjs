@@ -170,3 +170,18 @@ test("the complete catalogue title is explicitly established as the campaign hoo
   assert.match(bible, /Never split it into separate concepts or invent a meaning/);
   assert.match(bible, /The complete song title and its official CD-cover artwork lead/);
 });
+
+
+test("Groq and Edge TTS workflows refuse to write to production branches", () => {
+  assert.match(groqWorkflow, /Refuse production-branch execution/);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*migration\/real-social-maker/);
+  assert.match(groqWorkflow, /Production branches are protected/);
+  assert.match(ttsWorkflow, /Refuse production-branch execution/);
+  assert.match(ttsWorkflow, /GITHUB_REF_NAME.*migration\/real-social-maker/);
+  assert.match(ttsWorkflow, /Production branches are protected/);
+});
+
+test("platform selection has one implementation and no unused selector helper", () => {
+  assert.match(html, /const selectedSpecs=specs\.filter\(platform=>outputEnabled\(platform\.id\)\)/);
+  assert.doesNotMatch(html, /function selectedPlatformIds\(/);
+});
