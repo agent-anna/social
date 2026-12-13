@@ -11,6 +11,7 @@ Dedicated Social Campaign Studio repository. The production app, campaign engine
 - Optional purchase CTA: the MP3 + cover art bundle link is off by default and appears only when the operator explicitly selects the optional CTA. A purchase or download does not grant redistribution rights; the canonical rights reference remains authoritative.
 - Results: manual Groq output and usage records are stored under campaign-output/ in this repository. The Social workflow has no schedule trigger and no Radio write path.
 - Voice: the complete international voice catalogue and free open-source edge-tts GitHub Actions workflow are retained. TEST VOICE uses the current browser-side Microsoft Edge Neural WebSocket preview and plays the returned audio in the hosted app; it does not dispatch an Actions job or create/download an MP3. This live preview currently requires Microsoft Edge and an internet connection. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using edge-tts. No local software, local server or paid TTS subscription is required.
+- Service worker: the app shell is network-first with a versioned cache and offline fallback, so a cached old page cannot permanently mask a newer deployment.
 - Approval: drafts remain editable and are never auto-published. Reels and Shorts are promotional assets only, not Radio playback selections.
 
 ## Required GitHub configuration
