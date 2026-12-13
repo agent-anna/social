@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>DVS Social Campaign Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#151515;--panel2:#202020;--pink:#ff1e9c;--text:#f7f7f7;--muted:#c2c2c2;--line:#454545}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:18px/1.5 Arial,Helvetica,sans-serif}
+header,main,footer{max-width:1180px;margin:auto;padding:20px}header{border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:.2rem 0;color:var(--pink)}h2{font-size:1.35rem;margin:0 0 12px}
+p{color:var(--muted)}button,input,textarea{font:inherit}button{background:var(--pink);color:#080808;border:0;border-radius:8px;padding:12px 18px;font-weight:700;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+input,textarea{width:100%;background:#101010;color:var(--text);border:1px solid #777;border-radius:8px;padding:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:18px 0}
+.status{padding:10px 12px;background:#202020;border-left:4px solid var(--pink);border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:16px}
+.song{background:var(--panel2);border:2px solid #555;border-radius:10px;padding:10px;text-align:left;color:var(--text);min-width:0}
+.song[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.song img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#333;border-radius:6px;margin-bottom:8px}
+.song strong{display:block;font-size:1rem;line-height:1.3}
+.song small{color:var(--muted)}
+.hidden{display:none}.outputs{display:grid;grid-template-columns:1fr;gap:14px}.output label{display:block;font-weight:700;margin-bottom:6px}
+@media(min-width:760px){.outputs{grid-template-columns:1fr 1fr}.output.wide{grid-column:1/-1}}
+small{color:var(--muted)}a{color:#ff83c5}
+</style>
+</head>
+<body>
+<header><div>DVS BROADCAST RADIO & ENTERTAINMENT GROUP</div><h1>SOCIAL CAMPAIGN STUDIO</h1><p>One selected song. A complete daily campaign. One consistent editorial story.</p></header>
+<main>
+<section class="panel" aria-labelledby="sourceTitle"><h2 id="sourceTitle">1. Select the SINGLE OF THE DAY</h2><p id="sourceStatus" class="status" role="status" aria-live="polite">Loading the master catalogue…</p><label for="search">Find a song by title</label><input id="search" type="search" autocomplete="off" placeholder="Type a song title"><div id="songs" class="grid" aria-label="Catalogue songs"></div></section>
+<section id="campaign" class="panel hidden" aria-labelledby="campaignTitle"><h2 id="campaignTitle">2. Campaign workspace</h2><p id="selectedSong"></p><p class="status">The song identity above is read directly from the master catalogue. Campaign generation and premium voice production are not connected in this first repository commit; do not treat blank fields as generated copy.</p>
+<div class="outputs">
+<div class="output"><label for="tiktok">TikTok</label><textarea id="tiktok" rows="5"></textarea></div>
+<div class="output"><label for="instagram">Instagram</label><textarea id="instagram" rows="5"></textarea></div>
+<div class="output"><label for="xpost">X</label><textarea id="xpost" rows="5"></textarea></div>
+<div class="output"><label for="facebook">Facebook</label><textarea id="facebook" rows="5"></textarea></div>
+<div class="output"><label for="youtube">YouTube Video</label><textarea id="youtube" rows="5"></textarea></div>
+<div class="output"><label for="reels">Reels promotional brief</label><textarea id="reels" rows="5"></textarea></div>
+<div class="output"><label for="shorts">Shorts promotional brief</label><textarea id="shorts" rows="5"></textarea></div>
+<div class="output wide"><label for="press">Mandatory SINGLE OF THE DAY press release</label><textarea id="press" rows="12"></textarea></div>
+<div class="output wide"><label for="spoken">DJ Anna spoken campaign adaptation</label><textarea id="spoken" rows="8"></textarea></div>
+</div>
+<p><button id="save" type="button">SAVE CAMPAIGN DRAFT</button> <span id="saveStatus" role="status" aria-live="polite"></span></p>
+</section>
+</main>
+<footer><small>Operating rules: <a href="./BIBLE.md">Open the single Social Campaign Bible</a>. Source catalogue: <a href="https://github.com/agent-anna/home/blob/main/strayd/core-catalog.json">authoritative master JSON</a>.</small></footer>
+<script>
+(()=>{"use strict";
+const CATALOG="https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json";
+const $=id=>document.getElementById(id);let songs=[],selected=null;
+const fields=["tiktok","instagram","xpost","facebook","youtube","reels","shorts","press","spoken"];
+function render(){const q=$("search").value.trim().toLocaleLowerCase();const list=$("songs");list.replaceChildren();const filtered=songs.filter(s=>String(s.title||"").toLocaleLowerCase().includes(q));for(const song of filtered){const b=document.createElement("button");b.type="button";b.className="song";b.setAttribute("aria-pressed",String(selected?.id===song.id));b.addEventListener("click",()=>choose(song.id));if(song.art){const img=document.createElement("img");img.src=song.art;img.alt="";img.loading="lazy";img.onerror=()=>{img.hidden=true};b.append(img)}const name=document.createElement("strong");name.textContent=song.title||"Untitled catalogue entry";b.append(name);const meta=document.createElement("small");meta.textContent=song.releaseDate||"Release date not recorded";b.append(meta);list.append(b)}$("sourceStatus").textContent=filtered.length+" of "+songs.length+" catalogue songs. Select a title to begin."}
+function choose(id){selected=songs.find(s=>s.id===id);if(!selected)return;$("campaign").classList.remove("hidden");$("selectedSong").textContent=selected.title+" — "+(selected.artist||"Artist supplied by master catalogue");$("saveStatus").textContent="";render();$("campaignTitle").focus?.()}
+$("search").addEventListener("input",render);
+$("save").addEventListener("click",()=>{if(!selected)return;const data={songId:selected.id,updatedAt:new Date().toISOString(),outputs:Object.fromEntries(fields.map(id=>[id,$(id).value]))};try{localStorage.setItem("anna-social-draft-"+selected.id,JSON.stringify(data));$("saveStatus").textContent="Draft saved on this device. It has not been published."}catch(e){$("saveStatus").textContent="Could not save locally: "+e.message}});
+(async()=>{try{const r=await fetch(CATALOG,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);const data=await r.json();if(!Array.isArray(data.songs))throw Error("Master catalogue has no songs array.");songs=data.songs;if(data.total!==songs.length)throw Error("Master catalogue total does not match its song records.");$("sourceStatus").textContent="Master catalogue connected. "+songs.length+" songs loaded.";render()}catch(e){$("sourceStatus").textContent="Catalogue could not be loaded: "+e.message+". No sample or hardcoded song list has been substituted."}})();
+})();
+</script>
+</body></html>
