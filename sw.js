@@ -35,14 +35,11 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     fetch(request)
       .then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => {
-            if (isAppShell) return cache.put("./index.html", copy);
-            return cache.put(request, copy);
-          });
-        }
-        return response;
+        if (!response.ok) return response;
+        return caches.open(CACHE).then(cache =>
+          cache.put(isAppShell ? "./index.html" : request, response.clone())
+            .then(() => response)
+        );
       })
       .catch(() => caches.match(isAppShell ? "./index.html" : request)
         .then(hit => hit || caches.match("./index.html")))
