@@ -300,7 +300,7 @@ test("preview deployment is manual-only and ships no duplicate Bible or voice ca
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
   assert.match(previewWorkflow, /cp main-site\/index\.html main-site\/BIBLE\.md _site\//);
-  assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js _site\/preview\//);
+  assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js app-source\/social-maker\.css _site\/preview\//);
   assert.doesNotMatch(previewWorkflow, /app-source\/BIBLE\.md|voice-data/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
 });
