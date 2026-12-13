@@ -635,7 +635,7 @@ function spokenAssetText(id,rawText){
  for(let i=start+1;i<lines.length;i++){
   const line=lines[i],clean=line.replace(/\*\*/g,"").trim();
   if(/^#{1,6}\s/.test(clean))break;
-  if(/^(?:[-*]\s*)?(?:ARTIST-APPROVED|APPROVED SONG EXCERPT|SONG EXCERPT|END CARD|PUBLISHABLE CAPTION|CAPTION|YOUTUBE TITLE|YOUTUBE DESCRIPTION|ON-SCREEN TEXT|SHOT SEQUENCE|SHOT LIST|OPENING FRAME|OPENING HOOK|FORMAT|SOURCE SONG|DESCRIPTION)\b.*:\s*$/i.test(clean))break;
+  if(/^(?:[-*]\s*)?(?:ARTIST-APPROVED|APPROVED SONG EXCERPT|SONG EXCERPT|END CARD|PUBLISHABLE CAPTION|CAPTION|YOUTUBE TITLE|YOUTUBE DESCRIPTION|ON-SCREEN TEXT|SHOT SEQUENCE|SHOT LIST|OPENING FRAME|OPENING HOOK|FORMAT|SOURCE SONG|DESCRIPTION)\b.*:/i.test(clean))break;
   if(/^[A-Z][A-Z0-9 /&()_-]{2,}:\s*$/.test(clean))break;
   if(clean)spoken.push(clean);
  }
