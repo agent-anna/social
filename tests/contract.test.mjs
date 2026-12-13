@@ -370,3 +370,16 @@ test("Shorts title limit is read from the authoritative Bible", () => {
   assert.ok(rule.limit > 0);
   assert.ok(rule.hashtags >= 0);
 });
+
+
+test("Groq enforces platform character, hashtag and title limits from BIBLE.md", () => {
+  assert.match(groqWorkflow, /platform_limit_specs = \{\}/);
+  assert.match(groqWorkflow, /limit_match = re\.match/);
+  assert.match(groqWorkflow, /Missing authoritative character and hashtag limits in BIBLE\.md/);
+  assert.match(groqWorkflow, /youtube_title_line = next/);
+  assert.match(groqWorkflow, /shorts_title_line = next/);
+  assert.match(groqWorkflow, /character_limit_scope/);
+  assert.match(groqWorkflow, /hashtag_count = len\(re\.findall/);
+  assert.match(bible, /YouTube Shorts title: maximum 100 characters/);
+  assert.match(bible, /YouTube title: maximum 100 characters/);
+});
