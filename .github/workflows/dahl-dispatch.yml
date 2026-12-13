@@ -385,8 +385,9 @@ jobs:
           # in each selected platform's binding platform_requirements object.
           social_bible_sections = [
               ("## LAW #1 - WE ARE A MEDIA COMPANY FIRST", "## PRESS RELEASE & RIGHTS STANDARD"),
-              ("### Shared editorial umbrella: The Daily Very Show with Veg Anna", "## 2. Authority and source of truth"),
+              ("### The daily launch umbrella", "## 2. Authority and source of truth"),
               ("## 3. The campaign's psychological sequence", "## 4. Five required platform laws - distinct audience psychology"),
+              ("### The complete song title is the primary hook", "## 4. Five required platform laws - distinct audience psychology"),
               ("## 4B. Reels and Shorts - promotional video, not playback selection", "## 4A. Hashtag requirement - mandatory for publishable social copy"),
               ("## 4A. Hashtag requirement - mandatory for publishable social copy", "## 5. Originality law - mandatory, measurable"),
               ("## 5. Originality law - mandatory, measurable", "## 6. Ethical promotional click psychology"),
