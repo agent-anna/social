@@ -1427,7 +1427,7 @@ jobs:
           if _missing:
               raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
           for _video_platform in ("reels", "shorts"):
-              if _video_platform in selected_platform_ids and not re.search(r"(?im)^\\s*(?:[-*]\\s*)?VOICEOVER SCRIPT\\s*:", final_d.get(_video_platform, "")):
+              if _video_platform in selected_platform_ids and not re.search(r"(?im)^\s*(?:[-*]\s*)?VOICEOVER SCRIPT\s*:", final_d.get(_video_platform, "")):
                   raise RuntimeError("Campaign rejected: " + _video_platform + " brief must contain an explicit VOICEOVER SCRIPT: section (use NONE when no narration is appropriate).")
 
           def _editorial_core(value):
