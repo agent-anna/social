@@ -11,7 +11,13 @@ const previewWorkflow = await readFile(new URL("../.github/workflows/social-make
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/groq-campaign.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
-const bible = await readFile(new URL("../BIBLE.md", import.meta.url), "utf8");
+const socialBible = await readFile(new URL("../home-data/bible/SOCIAL-BIBLE.md", import.meta.url), "utf8");
+const pressStandard = await readFile(new URL("../home-data/bible/standards/PRESS-RELEASE-STANDARD.md", import.meta.url), "utf8");
+const voiceStandard = await readFile(new URL("../home-data/bible/VOICE-AND-BROADCAST-STANDARD.md", import.meta.url), "utf8");
+const linksRights = await readFile(new URL("../home-data/bible/references/STRAYD-LINKS-AND-RIGHTS.md", import.meta.url), "utf8");
+const songBibleSchema = await readFile(new URL("../home-data/bible/song-bible/record.schema.json", import.meta.url), "utf8");
+const campaignManifest = JSON.parse(await readFile(new URL("../home-data/strayd/campaign-manifest.json", import.meta.url), "utf8"));
+const bible = socialBible;
 
 test("the production Social Maker script parses", () => {
   const start = html.indexOf("<script>");
@@ -20,34 +26,37 @@ test("the production Social Maker script parses", () => {
   assert.doesNotThrow(() => new vm.Script(html.slice(start + 8, end)));
 });
 
-test("the app reads the new Social Bible and canonical home data", () => {
-  assert.ok(html.includes('loadText("BIBLE.md",SOCIAL_RAW,"social/BIBLE.md")'));
-  assert.match(html, /sources\["BIBLE\.md"\]\?\.text/);
-  assert.match(html, /function pressStandardText\(\).*PART II/);
-  assert.match(html, /function socialBibleText\(\).*PART I/);
+test("the app reads the Home Social Media Bible and selected Home Songs Bible record", () => {
+  assert.match(html, /function socialBibleText\(\)\{return manifest\?\.platformPsychologyFile/);
+  assert.match(html, /function pressStandardText\(\)\{const path=\(manifest\?\.requiredFiles/);
   assert.ok(html.includes('HOME_BRANCH="cleanup/consolidate-social-bible"'));
   assert.ok(html.includes("bible/song-bible/records/"));
   assert.ok(html.includes("strayd/core-catalog.json"));
   assert.ok(html.includes("strayd/campaign-manifest.json"));
   assert.ok(html.includes("strayd/radio-schedule.json"));
   assert.ok(html.includes("verifiedSongVideoSource"));
+  assert.ok(html.includes("SOCIAL MEDIA BIBLE ↗"));
+  assert.ok(html.includes("SONGS BIBLE ↗"));
   assert.ok(html.includes('REPO_API="https://api.github.com/repos/agent-anna/social"'));
   assert.ok(html.includes('SOCIAL_BRANCH="migration/real-social-maker"'));
   assert.ok(html.includes('/contents/campaign-output/manual-groq-preview.json'));
-  assert.ok(!html.includes('sources["bible/SOCIAL-BIBLE.md"]'));
-  assert.ok(!html.includes('sources["bible/standards/PRESS-RELEASE-STANDARD.md"]'));
-  assert.ok(bible.length > 50000);
-  assert.ok(bible.includes("CORE LAW 1 - MEDIA COMPANY FIRST"));
-  assert.ok(bible.includes("LAW #19"));
-  assert.ok(bible.includes("PART 0A — ANNA OPERATING PROTOCOL"));
-  assert.ok(bible.includes("PART II — PRESS RELEASE STANDARD"));
-  assert.ok(bible.includes("PART III — PRESENTER AND SPOKEN AUDIO STANDARD"));
+  assert.ok(!html.includes('sources["BIBLE.md"]'));
+  assert.ok(socialBible.length > 20000);
+  assert.ok(socialBible.includes("## 4. Seven required platform laws"));
+  assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
+  assert.ok(voiceStandard.includes("Voice audition and optional MP3 export"));
+  assert.ok(songBibleSchema.includes("songId"));
+  assert.ok(campaignManifest.platformPsychologyFile === "bible/SOCIAL-BIBLE.md");
 });
 
-test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", () => {
+test("Groq reads the Home Social Media Bible, Home Songs Bible and supporting standards without Radio writes", () => {
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
-  assert.ok(groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
-  assert.ok(groqWorkflow.includes("Authoritative Social Bible loaded from BIBLE.md"));
+  assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
+  assert.ok(groqWorkflow.includes("Home Social Media Bible loaded from"));
+  assert.ok(groqWorkflow.includes("manifest.get(\"platformPsychologyFile\")"));
+  assert.ok(groqWorkflow.includes("press_standard_text = canonical_laws[\"press_standard\"]"));
+  assert.ok(groqWorkflow.includes("voice_standard_text = canonical_laws[\"voice_standard\"]"));
+  assert.ok(!groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
   assert.ok(groqWorkflow.includes("home-data/strayd/core-catalog.json"));
   assert.ok(groqWorkflow.includes("home-data/bible/song-bible/records"));
   assert.ok(groqWorkflow.includes("song_bible_context"));
@@ -56,6 +65,8 @@ test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", ()
   assert.ok(!groqWorkflow.includes("schedule_path.write_text"));
   assert.ok(!groqWorkflow.includes("git add strayd/"));
   assert.ok(!groqWorkflow.includes("schedule:"));
+  assert.ok(contractWorkflow.includes("repository: agent-anna/home"));
+  assert.ok(contractWorkflow.includes("path: home-data"));
 });
 
 test("the campaign contains seven platform outputs, mandatory press and presenter copy", () => {
@@ -173,18 +184,17 @@ test("only selected social platforms are sent to Groq and validated", () => {
 });
 
 
-test("the Social Media Bible carries the approved international reach and campaign headline", () => {
-  assert.match(bible, /11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS/);
-  assert.match(bible, /11 countries across six continents, with 12 radio spins/i);
+test("the Home Social Media Bible and Press Standard carry the approved campaign facts", () => {
+  assert.match(socialBible, /11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS/);
   for (const country of ["Montenegro", "Nigeria", "Philippines", "Australia", "Chile", "Canada", "Indonesia", "France", "Thailand", "USA", "Ecuador"]) {
-    assert.ok(bible.includes(country), "missing artist-confirmed radio country: " + country);
+    assert.ok(socialBible.includes(country), "missing artist-confirmed radio country: " + country);
   }
-  assert.match(bible, /12 radio spins is not 12 radio stations/i);
-  assert.match(bible, /ONE ARTIST\. 150\+ SONGS\. A NEW MUSIC DISCOVERY EVERY DAY\./);
-  assert.doesNotMatch(bible, /A NEW STRAYD DISCOVERY EVERY DAY/);
-  assert.doesNotMatch(bible, /free to share once bought|noncommercial redistribution is permitted/i);
-  assert.match(bible, /A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions/);
-  assert.match(bible, /optional, transparent MP3 \+ cover art bundle invitation/);
+  assert.match(socialBible, /12 spins are not twelve stations|12 radio spins are not 12 radio stations|twelve radio spins are not twelve radio stations/i);
+  assert.match(pressStandard, /ONE ARTIST\. 150\+ SONGS\. A NEW MUSIC DISCOVERY EVERY DAY\./);
+  assert.doesNotMatch(pressStandard, /A NEW STRAYD DISCOVERY EVERY DAY/);
+  assert.match(pressStandard, /11 countries on six continents, with 12 radio spins/i);
+  assert.doesNotMatch(socialBible, /free to share once bought|noncommercial redistribution is permitted/i);
+  assert.match(socialBible, /Never grant listener, commercial, advertising, redistribution or AI-training rights/);
 });
 
 test("Social Maker and Groq read the selected song's Song Bible knowledge record", () => {
@@ -220,11 +230,11 @@ test("rendered selected platform cards fall back to offline starter copy when sa
   assert.match(html, /String\(defaults\.youtubeTitle\|\|""\)/);
 });
 
-test("the complete catalogue title is explicitly established as the campaign hook", () => {
-  assert.match(bible, /The complete song title is the primary hook/);
-  assert.match(bible, /Use the exact complete catalogue title as the campaign's first and most reliable curiosity hook/);
-  assert.match(bible, /Never split it into separate concepts or invent a meaning/);
-  assert.match(bible, /The complete song title and its official CD-cover artwork lead/);
+test("the full master-catalogue title is preserved as one complete song identity", () => {
+  assert.match(socialBible, /Catalogue title integrity - mandatory/);
+  assert.match(socialBible, /Preserve it exactly, including every parenthetical phrase/);
+  assert.match(socialBible, /Never split a title into two conceptual halves/);
+  assert.match(socialBible, /Use the complete title as an identification and discovery clue/);
 });
 
 
@@ -243,49 +253,70 @@ test("platform selection has one implementation and no unused selector helper", 
 });
 
 
-test("Groq extracts task-relevant sections from the authoritative Bible within the prompt budget", () => {
-  assert.match(groqWorkflow, /def extract_bible_range\(start_heading, end_heading\)/);
-  assert.match(groqWorkflow, /social_bible_sections = \[/);
+test("Groq extracts selected Home Social Media Bible sections from the Home manifest", () => {
+  assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
   assert.match(groqWorkflow, /social_context_bytes > 26000/);
-  assert.match(groqWorkflow, /Selected platform psychology is supplied from the same Bible in platform_requirements/);
-  assert.doesNotMatch(groqWorkflow, /social_laws_corpus = laws_corpus\.split\("# PART II/);
+  assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
   assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
   assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
 });
 
 
-test("the selected Bible prompt context is below the live Groq byte budget", () => {
-  const extract = (start, end) => {
-    const lines = bible.split(String.fromCharCode(10));
-    const first = lines.findIndex(line => line.trim() === start);
-    const last = lines.findIndex((line, index) => index > first && line.trim() === end);
-    assert.ok(first >= 0 && last > first, "required Bible range exists: " + start);
-    return lines.slice(first, last).join(String.fromCharCode(10)).trim();
+test("the selected Home Social Media Bible and Voice Standard prompt context fits the Groq budget", () => {
+  const extractSection = (source, headingName) => {
+    const rows = source.split(String.fromCharCode(10));
+    let active = false;
+    const found = [];
+    for (const row of rows) {
+      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
+      if (heading) {
+        if (active) break;
+        active = heading[1].trim() === headingName;
+        if (active) found.push(row);
+        continue;
+      }
+      if (active) found.push(row);
+    }
+    assert.ok(active, "required Home Bible section exists: " + headingName);
+    return found.join(String.fromCharCode(10)).trim();
   };
-  const ranges = [
-    ["## LAW #1 - WE ARE A MEDIA COMPANY FIRST", "## PRESS RELEASE & RIGHTS STANDARD"],
-    ["### The daily launch umbrella", "## 2. Authority and source of truth"],
-    ["## 3. The campaign's psychological sequence", "## 4. Seven supported platform laws - distinct audience psychology"],
-    ["### The complete song title is the primary hook", "## 4. Seven supported platform laws - distinct audience psychology"],
-    ["## 4A. Reels and Shorts - promotional video, not playback selection", "## 4B. Hashtag requirement - mandatory for publishable social copy"],
-    ["## 4B. Hashtag requirement - mandatory for publishable social copy", "## 5. Originality law - mandatory, measurable"],
-    ["## 5. Originality law - mandatory, measurable", "## 6. Ethical promotional click psychology"],
-    ["## 6. Ethical promotional click psychology", "## 7. Song facts, artist facts and discovery"],
-    ["## 7. Song facts, artist facts and discovery", "## 8. Spoken-readiness and later radio dialogue"],
-    ["## 11. Rights, publishing and final approval", "# PART II — PRESS RELEASE STANDARD"],
-    ["## Presenter identity", "## Broadcast workflow"]
-  ];
-  const context = ranges.map(([start, end]) => extract(start, end)).join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected Bible context must fit its dedicated budget");
-  assert.equal((context.match(/^## LAW #[0-9]+/gm) || []).length, 19, "all 19 Master Bible laws are included");
-  assert.match(context, /The complete song title is the primary hook/);
+  const extractSubsection = (source, sectionName, subsectionName) => {
+    const section = extractSection(source, sectionName).split(String.fromCharCode(10));
+    let active = false;
+    const found = [];
+    for (const row of section) {
+      const heading = row.match(/^\s*###+\s+(.+?)\s*$/);
+      if (heading) {
+        if (active) break;
+        active = heading[1].trim() === subsectionName;
+        if (active) found.push(row);
+        continue;
+      }
+      if (active) found.push(row);
+    }
+    assert.ok(active, "required Home Bible subsection exists: " + subsectionName);
+    return found.join(String.fromCharCode(10)).trim();
+  };
+  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile]
+    .filter(name => !["1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity"].includes(name));
+  const socialSections = names.map(name => extractSection(socialBible, name));
+  const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
+  const voiceNames = ["Presenter identity", "Voice audition and optional MP3 export", "Spoken audio", "Broadcast workflow"];
+  const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
+  const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10))]
+    .join(String.fromCharCode(10)+String.fromCharCode(10));
+  assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected Home Social Bible context must fit its dedicated budget");
+  assert.match(context, /## 4\. Seven required platform laws/);
   assert.match(context, /Required video-production brief structure/);
+  assert.match(context, /Voice audition and optional MP3 export/);
   assert.match(context, /Originality law - mandatory, measurable/);
 });
 
 
 test("press release HTML and PDF do not append ownership or rights footers", () => {
-  assert.match(bible, /Do not add an ownership paragraph, legal footer or rights statement/);
+  assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
   assert.match(html, /if\(!pressMode\)ctx\.fillText\(approvedOwnershipFooter\(\)/);
   assert.match(html, /if\(block\.toLowerCase\(\)\.startsWith\(\("© "\+catalogueArtist\(\)\)\.toLowerCase\(\)\)\)return ""/);
   assert.doesNotMatch(html, /hasFooter/);
@@ -353,12 +384,12 @@ test("preview deployment is manual-only and ships no duplicate Bible or voice ca
 
 
 test("the Bible matches selected-platform output and short DJ-intro scope", () => {
-  assert.match(bible, /only the selected platform-native promotional outputs \(up to seven\)/);
-  assert.match(bible, /a distinct short natural DJ spoken intro/);
-  assert.match(bible, /Full connected Radio Stage B dialogue is produced later by the Radio workflow/);
-  assert.match(bible, /## 4\. Seven supported platform laws - distinct audience psychology/);
-  assert.match(bible, /When selected, TikTok, Instagram feed, X, Facebook, Reels, YouTube Shorts and YouTube Video each contribute a distinct angle/);
-  assert.match(bible, /Stage A also produces a short DJ intro/);
+  assert.match(socialBible, /only the operator-selected platform-native outputs \(up to seven\)/);
+  assert.match(socialBible, /one distinct short natural DJ spoken intro/);
+  assert.match(socialBible, /The full connected Radio Stage B dialogue is produced later by the Radio workflow/);
+  assert.match(socialBible, /## 4\. Seven required platform laws - distinct audience psychology/);
+  for (const platform of ["TikTok", "Instagram", "X", "Facebook", "YouTube Video", "Instagram Reels", "YouTube Shorts"]) assert.ok(socialBible.includes(platform));
+  assert.match(socialBible, /Stage A must also produce/);
 });
 
 
@@ -396,10 +427,10 @@ test("video READ, Neural preview and MP3 use only the explicit voiceover section
   assert.match(groqWorkflow, /hashtag_count/);
   assert.match(groqWorkflow, /character_limit_scope/);
   assert.match(groqWorkflow, /title_character_limit/);
-  assert.match(bible, /VOICEOVER SCRIPT:` section/);
-  assert.match(bible, /PUBLISHABLE CAPTION:/);
-  assert.match(bible, /SHORTS TITLE:/);
-  assert.match(bible, /PUBLISHABLE DESCRIPTION:/);
+  assert.match(socialBible, /VOICEOVER SCRIPT:` when narration is supplied/);
+  assert.match(socialBible, /PUBLISHABLE CAPTION:/);
+  assert.match(socialBible, /SHORTS TITLE:/);
+  assert.match(socialBible, /PUBLISHABLE DESCRIPTION:/);
 });
 
 
@@ -422,7 +453,7 @@ test("Shorts title limit is read from the authoritative Bible", () => {
   const start = html.indexOf("function platformRule(p){");
   const end = html.indexOf("function outputUrl", start);
   assert.ok(start >= 0 && end > start, "platform rule parser exists");
-  const context = vm.createContext({sources: {"BIBLE.md": {text: bible}}, socialBibleText: () => bible});
+  const context = vm.createContext({socialBibleText: () => socialBible});
   vm.runInContext(html.slice(start, end), context);
   const rule = vm.runInContext('platformRule({id:"shorts",ruleName:"YouTube Shorts"})', context);
   assert.equal(rule.titleLimit, 100);
@@ -435,7 +466,7 @@ test("Shorts title limit is read from the authoritative Bible", () => {
 test("Groq enforces platform character, hashtag and title limits from BIBLE.md", () => {
   assert.match(groqWorkflow, /platform_limit_specs = \{\}/);
   assert.match(groqWorkflow, /limit_match = re\.match/);
-  assert.match(groqWorkflow, /Missing authoritative character and hashtag limits in BIBLE\.md/);
+  assert.match(groqWorkflow, /Missing authoritative character and hashtag limits in the Home Social Media Bible/);
   assert.match(groqWorkflow, /youtube_title_line = next/);
   assert.match(groqWorkflow, /shorts_title_line = next/);
   assert.match(groqWorkflow, /character_limit_scope/);
@@ -464,11 +495,11 @@ test("GitHub Actions use Node 24-compatible action releases", () => {
 });
 
 
-test("Bible keeps the legacy public sales store out of Social and Radio authority", () => {
-  assert.match(bible, /legacy `martinstrayd\/artist` static store is a separate sales system/);
-  assert.match(bible, /public buyer ZIP paths/);
-  assert.match(bible, /browser-only unlock is never proof of payment/);
-  assert.match(bible, /Paid audio must not be exposed through public repository paths/);
+test("legacy catalogue URL prefixes are resolved centrally, not duplicated in song records", () => {
+  assert.match(linksRights, /Legacy artist portal prefix/);
+  assert.match(linksRights, /Legacy artwork prefix/);
+  assert.match(linksRights, /replace only that prefix with its matching canonical base/);
+  assert.match(socialBible, /Never grant listener, commercial, advertising, redistribution or AI-training rights/);
 });
 
 
