@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p _site/preview
           cp main-site/index.html main-site/BIBLE.md _site/
-          cp app-source/index.html app-source/sw.js _site/preview/
+          cp app-source/index.html app-source/sw.js app-source/social-maker.css _site/preview/
           touch _site/.nojekyll
           touch _site/preview/.nojekyll
           cat > _site/preview/robots.txt <<'EOF'
