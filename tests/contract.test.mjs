@@ -17,9 +17,9 @@ test("the app retains the existing authoritative source connections", () => {
   for (const path of [
     "strayd/core-catalog.json",
     "strayd/campaign-manifest.json",
-    "strayd/radio-schedule.json",
-    "strayd/radio-allowlist.json"
+    "strayd/radio-schedule.json"
   ]) assert.ok(html.includes(path), "missing canonical source reference: " + path);
+  assert.ok(html.includes("verifiedSongVideoSource"), "verified video allowlist must be resolved through the manifest");
   assert.ok(html.includes("api.github.com/repos/agent-anna/home"));
   assert.ok(html.includes("dahl-dispatch.yml"));
 });
