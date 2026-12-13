@@ -154,3 +154,19 @@ test("only selected social platforms are sent to Groq and validated", () => {
   assert.doesNotMatch(groqWorkflow, /Write the seven platform-native social posts/);
   assert.doesNotMatch(groqWorkflow, /render_mp3_only/);
 });
+
+
+test("the Social Bible defers radio reach and permissions to canonical references", () => {
+  assert.match(bible, /Verified world radio reach.*ARTIST-AND-RADIO-PROFILE\.md/);
+  assert.doesNotMatch(bible, /11 countries, six continents and 12 radio spins|11-country, six-continent and 12-spin/);
+  assert.doesNotMatch(bible, /free to share once bought|noncommercial redistribution is permitted/i);
+  assert.match(bible, /A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions/);
+  assert.match(bible, /optional, transparent MP3 \+ cover art bundle invitation/);
+});
+
+test("the complete catalogue title is explicitly established as the campaign hook", () => {
+  assert.match(bible, /The complete song title is the primary hook/);
+  assert.match(bible, /Use the exact complete catalogue title as the campaign's first and most reliable curiosity hook/);
+  assert.match(bible, /Never split it into separate concepts or invent a meaning/);
+  assert.match(bible, /The complete song title and its official CD-cover artwork lead/);
+});
