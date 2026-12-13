@@ -106,10 +106,10 @@ Not every platform needs every step. Each platform owns a different job/psycholo
 
 ## 4. Five required platform laws - distinct audience psychology
 
-- TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
-- Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the artwork and STRAYD visual world carry atmosphere; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
-- X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
-- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
+- TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. The song title should do that. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
+- Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the artwork and the song title, do that. and STRAYD visual world carry atmosphere; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
+- X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. The song title should do that.  Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
+- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements. The song title should do that. 
 - YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
 - Instagram Reels: **VISUAL STORY / INSTANT HOOK / REWATCH / SHARE.** Build a vertical, visual-first edit with a distinct opening frame, a song-specific approved excerpt, readable on-screen text and a clear route to the full song. The caption adds context; it does not repeat the on-screen hook.
 - YouTube Shorts: **FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE.** Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video.
@@ -117,7 +117,7 @@ Not every platform needs every step. Each platform owns a different job/psycholo
 
 ## 4B. Reels and Shorts - promotional video, not playback selection
 
-Create both Instagram Reels and YouTube Shorts as promotional content for the song selected for that day's campaign. They are separate visual deliverables alongside the five core written platform outputs. Give each its own opening visual beat, hook, edit structure, on-screen text and call to action; tailor each to its platform rather than blindly duplicating one export.
+Create both Instagram Reels and YouTube Shorts as promotional content for the song selected for that day's campaign. They are separate visual deliverables alongside the five core written platform outputs. Give each its own opening visual beat, hook, edit structure, on-screen text and call to action; tailor each to its platform rather than blindly duplicating one export. Theme: The song title should do that. 
 
 ### Required video-production brief structure
 
@@ -151,7 +151,7 @@ Every publishable social caption must include relevant, searchable hashtags with
 
 Every enabled platform must have its own:
 - opening hook and first sentence;
-- psychological trigger and narrative angle;
+- psychological trigger and narrative angle, The song title should do that.;
 - information order and sentence rhythm;
 - vocabulary and platform-native format;
 - audience action and call to action;
@@ -227,7 +227,7 @@ Social posts are written first for their platform, but the copy itself should al
 - No URLs or hashtags in spoken copy. Links and tags remain visible metadata for the written post.
 - Avoid visual-only instructions in spoken narration. Reels and Shorts are visual promotional deliverables: create them as separate, editable promotional adaptations for Instagram Reels and YouTube Shorts. They promote an artist-selected/released song; they are not catalogue records, playback selections or additional songs.
 - The presenter may introduce the show or today's Single of the Day when that adds context, but must not mechanically announce the show name in every card.
-- Radio must not read every post verbatim in sequence. It should transform the campaign's distinct psychological ideas into a dialogue: a host can pose a question, introduce a new angle, react to a previous idea, invite listener imagination, reveal the song and guide listeners into the wider STRAYD scene.
+- Radio must not read every post verbatim in sequence. It should transform the campaign's distinct psychological ideas into a dialogue: a host can pose a question, introduce a new angle, react to a previous idea, invite listener imagination, reveal the song title and guide listeners into the wider DVS Radio and Martin Strayd scene.
 - The radio dialogue must preserve each post's distinct idea while avoiding repeated wording. It must not invent listener messages, live callers, audience reactions or events.
 - One global selected voice applies to the complete campaign audio output. TTS is the delivery layer, not the writer.
 
@@ -252,7 +252,7 @@ STRAYD visual identity is black and hot pink (#FF1E9C), with the STRAYD wordmark
 
 ## 11. Rights, publishing and final approval
 
-- Never say the catalogue is free to use or royalty-free.
+- Never say the catalogue is free to use or royalty-free. The music is free to share once bought. All MP3 for sale to own and share, for noncommercial purposes. 
 - Never grant listener, commercial, advertising, redistribution or AI-training rights.
 - Follow the exact approved rights wording in [Verified Links and Rights](references/STRAYD-LINKS-AND-RIGHTS.md).
 - Every card remains editable. Social Maker creates drafts only. Never publish automatically.
@@ -277,7 +277,7 @@ The release must make an editor, presenter or music journalist understand, quick
 - What makes Martin Strayd and the wider catalogue a credible music story.
 - Why the international radio activity and daily discovery format make this story timely.
 
-The song and its official CD-cover artwork lead. The international radio story gives it scale. The song-specific editorial angle gives it substance.
+The song title, and its official CD-cover artwork lead. The international radio story gives it scale. The song-specific editorial angle gives it substance. Listeners are drawn in by psychological speech/post/platform specific socials, from our net/reach/umbrella, social and the amplify to the rest of their nations. 
 
 ## Sources of truth
 
