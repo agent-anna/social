@@ -1742,6 +1742,8 @@ jobs:
           payload = {
               "date": today,
               "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "dispatch_seed": caller_seed,
               "track": title,
               "artist": artist,
               "topic": topic,
