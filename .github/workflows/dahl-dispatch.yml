@@ -277,7 +277,7 @@ jobs:
               except Exception:
                   songs = []
 
-          schedule_path = pathlib.Path("home-data/home-data/strayd/radio-schedule.json")
+          schedule_path = pathlib.Path("home-data/strayd/radio-schedule.json")
           schedule_data = json.loads(schedule_path.read_text(encoding="utf-8-sig")) if schedule_path.exists() else {}
           date_key = local_today.isoformat()
           day_plan = (schedule_data.get("days") or {}).get(date_key) or {}
@@ -286,8 +286,8 @@ jobs:
               # The manager's dated launch plan is authoritative over campaign input.
               campaign.pop("song", None)
           if idx is None and not isinstance(campaign.get("song"), dict):
-              allow_path = pathlib.Path("home-data/home-data/strayd/radio-allowlist.json")
-              controls_path = pathlib.Path("home-data/home-data/strayd/radio-controls.json")
+              allow_path = pathlib.Path("home-data/strayd/radio-allowlist.json")
+              controls_path = pathlib.Path("home-data/strayd/radio-controls.json")
               allow_data = json.loads(allow_path.read_text(encoding="utf-8-sig")) if allow_path.exists() else {}
               controls_data = json.loads(controls_path.read_text(encoding="utf-8-sig")) if controls_path.exists() else {}
               approved_ids = set()
@@ -1581,10 +1581,10 @@ jobs:
       - name: Preserve Groq usage even if campaign validation fails
         if: always()
         run: |
-          if [ -f strayd/campaign-usage.json ]; then
+          if [ -f campaign-output/campaign-usage.json ]; then
             git config user.name "agent-anna"
             git config user.email "agent-anna@users.noreply.github.com"
-            git add strayd/campaign-usage.json
+            git add campaign-output/
             if ! git diff --staged --quiet; then
               git commit -m "chore(usage): record Groq campaign token usage"
               git pull --rebase origin "$GITHUB_REF_NAME" --autostash
