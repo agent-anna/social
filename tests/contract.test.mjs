@@ -115,3 +115,17 @@ test("drafts remain editable and manual approval is preserved", () => {
   assert.ok(html.includes("draft - not approved"));
   assert.ok(html.includes("GITHUB PAT / SESSION ONLY"));
 });
+
+
+test("voice labels correctly extract country and clean fallback display names", () => {
+  const nameFn = html.match(/function voiceChoiceName\\(v\\)\\{[\\s\\S]*?\\n\\}/);
+  const countryFn = html.match(/function voiceChoiceCountry\\(v\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(nameFn, "voice name formatter exists");
+  assert.ok(countryFn, "voice country formatter exists");
+  const context = vm.createContext({});
+  vm.runInContext(nameFn[0] + "\\n" + countryFn[0], context);
+  assert.equal(context.voiceChoiceCountry({ LocaleName: "English (Australia)", Locale: "en-AU" }), "Australia");
+  assert.equal(context.voiceChoiceCountry({ LocaleName: "Thai (Thailand)", Locale: "th-TH" }), "Thailand");
+  assert.equal(context.voiceChoiceName({ ShortName: "en-AU-NatashaNeural" }), "Natasha");
+  assert.equal(context.voiceChoiceName({ ShortName: "", FriendlyName: "Microsoft Aria Online (Natural) - English (United States)" }), "Aria");
+});
