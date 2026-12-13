@@ -673,21 +673,48 @@ jobs:
               if match:
                   platform_key = match.group(1).strip().lower()
                   platform_rule_texts[platform_key] = re.sub(r"^[-*]\s+", "", source_line).replace("**", "").strip()
+          requested_platforms = campaign.get("platforms")
+          if requested_platforms is None:
+              requested_platforms = [
+                  {"id": "tiktok", "name": "TikTok"},
+                  {"id": "instagram", "name": "Instagram feed"},
+                  {"id": "x", "name": "X"},
+                  {"id": "facebook", "name": "Facebook"},
+                  {"id": "reels", "name": "Instagram Reels"},
+                  {"id": "shorts", "name": "YouTube Shorts"},
+                  {"id": "youtube", "name": "YouTube Video"}
+              ]
+          if not isinstance(requested_platforms, list) or not requested_platforms:
+              raise RuntimeError("Select at least one social platform; no campaign copy was generated.")
           platform_brief = []
-          for platform in campaign.get("platforms") or []:
+          selected_platform_ids = []
+          for platform in requested_platforms:
               if not isinstance(platform, dict):
-                  continue
+                  raise RuntimeError("Selected platform requirements must be structured objects.")
+              pid = str(platform.get("id") or "").strip().lower()
+              if pid not in platform_law_labels:
+                  raise RuntimeError("Unknown selected platform: " + (pid or "unnamed"))
+              if pid in selected_platform_ids:
+                  raise RuntimeError("Duplicate selected platform: " + pid)
               item = {
                   field: platform.get(field) for field in
                   ("id", "name", "objective", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
                   if platform.get(field) is not None
               }
-              pid = str(platform.get("id") or "").strip().lower()
-              label = platform_law_labels.get(pid, str(platform.get("name") or "").strip().lower())
+              label = platform_law_labels[pid]
               item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")
               if not item["binding_psychology_rule"]:
-                  raise RuntimeError("Missing binding platform psychology rule for " + (pid or "unnamed platform"))
+                  raise RuntimeError("Missing binding platform psychology rule for " + pid)
               platform_brief.append(item)
+              selected_platform_ids.append(pid)
+          platform_response_fields = []
+          for pid in selected_platform_ids:
+              platform_response_fields.extend(["ytTitle", "ytDesc"] if pid == "youtube" else [pid])
+          response_properties = {"djIntro": {"type": "string"}}
+          response_required = ["djIntro"]
+          for field in platform_response_fields:
+              response_properties[field] = {"type": "string"}
+              response_required.append(field)
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
@@ -697,7 +724,7 @@ jobs:
               "title_integrity_rule": "The complete catalogue title is one song identity. Preserve it exactly. Never split, contrast or compare title and subtitle/parenthetical segments, and never call a segment a second thought. Punctuation does not establish meaning. Use confirmed context for a specific angle; otherwise leave interpretation open.",
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write the seven platform-native social posts and DJ intro from these verified facts and binding platform rules. Do not write the press release in this request. Return the required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the DJ intro as a separate mandatory asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. YouTube Video must include its exact-title field and separate description. Do not write the press release in this request. Return the required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
@@ -722,18 +749,8 @@ jobs:
                               "strict": True,
                               "schema": {
                                   "type": "object",
-                                  "properties": {
-                                      "djIntro": {"type": "string"},
-                                      "x": {"type": "string"},
-                                      "tiktok": {"type": "string"},
-                                      "instagram": {"type": "string"},
-                                      "facebook": {"type": "string"},
-                                      "reels": {"type": "string"},
-                                      "shorts": {"type": "string"},
-                                      "ytTitle": {"type": "string"},
-                                      "ytDesc": {"type": "string"}
-                                  },
-                                  "required": ["djIntro", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"],
+                                  "properties": response_properties,
+                                  "required": response_required,
                                   "additionalProperties": False
                               }
                           }
@@ -847,7 +864,7 @@ jobs:
               elif kl in ("ytdesc", "youtubedescription", "description", "desc"):
                   norm["ytDesc"] = v
 
-          # Generate the world-media press release separately so the seven social channels
+          # Generate the world-media press release separately so selected social channels
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
           press_standard_path = pathlib.Path("BIBLE.md")
           _complete_bible = press_standard_path.read_text(encoding="utf-8")
@@ -1193,14 +1210,19 @@ jobs:
               final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
 
           # A successful Groq response must still include the Social Bible's required hashtags.
+          _tag_specs_by_platform = {
+              "x": ("x", ["x", "twitter"]),
+              "tiktok": ("tiktok", ["tiktok"]),
+              "instagram": ("instagram", ["instagram"]),
+              "facebook": ("facebook", ["facebook"]),
+              "reels": ("reels", ["reels", "instagram reels"]),
+              "shorts": ("shorts", ["youtube shorts", "shorts"]),
+              "youtube": ("ytDesc", ["youtube description", "yt desc", "youtube"])
+          }
           _tag_specs = {
-              "x": ["x", "twitter"],
-              "tiktok": ["tiktok"],
-              "instagram": ["instagram"],
-              "facebook": ["facebook"],
-              "reels": ["reels", "instagram reels"],
-              "shorts": ["youtube shorts", "shorts"],
-              "ytDesc": ["youtube description", "yt desc", "youtube"]
+              _tag_field: _tag_keys
+              for _platform_id in selected_platform_ids
+              for _tag_field, _tag_keys in [_tag_specs_by_platform[_platform_id]]
           }
           _song_tag = "#" + re.sub(r"[^A-Za-z0-9]+", "", title)
           _base_tags = ["#MartinStrayd", "#STRAYD", "#SingleOfTheDay", _song_tag]
@@ -1346,7 +1368,7 @@ jobs:
 
           # Editorial originality gate: repair only the later member of a failed pair,
           # then revalidate the complete campaign before allowing export.
-          _platform_texts = ["tiktok", "instagram", "x", "facebook", "reels", "shorts", "ytDesc"]
+          _platform_texts = ["ytDesc" if pid == "youtube" else pid for pid in selected_platform_ids]
           _missing = [name for name in _platform_texts if not final_d.get(name, "").strip()]
           if _missing:
               raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
@@ -1545,7 +1567,7 @@ jobs:
               _similarities = _find_similarity_issues() + _find_length_issues()
           if _similarities:
               raise RuntimeError("Campaign rejected after targeted originality repair. Remaining near-duplicate writing, openings or closings: " + "; ".join(_similarities) + ". Only the identified failed platform assets were rewritten; the campaign must not be marked ready.");
-          print("Platform originality validation passed after checking all seven platform assets.")
+          print("Platform originality validation passed for " + str(len(_platform_texts)) + " selected platform assets.")
 
 
           payload = {
