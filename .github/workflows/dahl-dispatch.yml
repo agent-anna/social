@@ -787,11 +787,13 @@ jobs:
                       raise RuntimeError("Missing authoritative YouTube title limit or title rule in BIBLE.md.")
                   item["title_required"] = True
                   item["title_character_limit"] = int(youtube_title_match.group(1).replace(",", ""))
+                  item["title_hashtags_allowed"] = not bool(re.search(r"no hashtags", youtube_title_line, flags=re.I))
               elif pid == "shorts":
                   if not shorts_title_match:
                       raise RuntimeError("Missing authoritative YouTube Shorts title limit in BIBLE.md.")
                   item["title_required"] = True
                   item["title_character_limit"] = int(shorts_title_match.group(1).replace(",", ""))
+                  item["title_hashtags_allowed"] = not bool(re.search(r"no hashtags", shorts_title_line, flags=re.I))
               item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")
               if not item["binding_psychology_rule"]:
                   raise RuntimeError("Missing binding platform psychology rule for " + pid)
@@ -1569,11 +1571,15 @@ jobs:
                           raise RuntimeError("Missing Bible-bound Shorts title character limit.")
                       if title_limit and len(shorts_title) > title_limit:
                           issues.append(field + " / " + field + " (Shorts title length " + str(len(shorts_title)) + " exceeds " + str(title_limit) + " characters)")
+                      if spec.get("title_hashtags_allowed") is False and re.search(r"(?<!\\w)#[\\w]+", shorts_title, flags=re.UNICODE):
+                          issues.append(field + " / " + field + " (Shorts title must not contain hashtags)")
                   elif field == "ytTitle":
                       if spec.get("title_required") and not title_limit:
                           raise RuntimeError("Missing Bible-bound YouTube title character limit.")
                       if title_limit and len(checked_text) > title_limit:
                           issues.append(field + " / " + field + " (title length " + str(len(checked_text)) + " exceeds " + str(title_limit) + " characters)")
+                      if spec.get("title_hashtags_allowed") is False and re.search(r"(?<!\\w)#[\\w]+", checked_text, flags=re.UNICODE):
+                          issues.append(field + " / " + field + " (YouTube title must not contain hashtags)")
                       continue
 
                   if limit and len(checked_text) > limit:
@@ -1618,6 +1624,7 @@ jobs:
                       "character_limit_scope": spec.get("character_limit_scope"),
                       "title_required": spec.get("title_required"),
                       "title_character_limit": spec.get("title_character_limit"),
+                      "title_hashtags_allowed": spec.get("title_hashtags_allowed"),
                       "binding_psychology_rule": spec.get("binding_psychology_rule")
                   })
               repair_properties = {field: {"type": "string"} for field in repair_targets}
