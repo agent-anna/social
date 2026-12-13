@@ -66,12 +66,26 @@ test("the complete international voice catalogue is present without a reduced fa
   assert.ok(!html.includes("Six Neural voice choices are available as fallback"));
 });
 
-test("all voice previews and MP3 exports use the free server-side Edge TTS workflow", () => {
+test("all catalogue records are selectable from a visual CD artwork grid", () => {
+  assert.ok(html.includes('id="songGrid"'));
+  assert.ok(html.includes('class="record-grid"'));
+  assert.ok(html.includes('function renderSongList(filter="")'));
+  assert.ok(html.includes('button.className="record-card"'));
+  assert.ok(html.includes('img.alt="Cover artwork for "+s.title'));
+  assert.ok(html.includes('title.className="record-title"'));
+  assert.ok(html.includes('grid.append(button)'));
+  assert.ok(html.includes('matches.length+" of "+catalogue.songs.length+" records shown'));
+});
+
+test("all voices can be auditioned live without an MP3 export; MP3 is optional", () => {
+  const previewStart = html.indexOf("async function previewCampaignText");
+  const previewEnd = html.indexOf("function campaignAudioIdentity", previewStart);
+  const preview = html.slice(previewStart, previewEnd);
+  assert.ok(html.includes("function streamEdgePreview"));
+  assert.ok(preview.includes("streamEdgePreview("));
+  assert.ok(!preview.includes("runTts("), "live audition must not dispatch an MP3 job");
   assert.ok(html.includes('TTS_REPO_API="https://api.github.com/repos/agent-anna/social"'));
-  assert.ok(html.includes("strayd-edge-tts.yml"));
-  assert.ok(!html.includes("api.msedgeservices.com"));
-  assert.ok(!html.includes("synthesizeEdgeMp3"));
-  assert.ok(html.includes('task:"generate_mp3",text,voice,filename'));
+  assert.ok(html.includes('runTts({task:"generate_mp3",text,voice:lock.voice,filename})'), "MP3 export remains optional");
   assert.ok(ttsWorkflow.includes("pip install --upgrade 'edge-tts"));
   assert.ok(ttsWorkflow.includes("generate_mp3"));
   assert.ok(ttsWorkflow.includes("refresh_voice_catalogue"));
