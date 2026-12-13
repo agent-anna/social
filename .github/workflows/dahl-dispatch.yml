@@ -1,4 +1,5 @@
 name: Agent Anna Groq Campaign Writer
+run-name: Social campaign ${{ inputs.seed }}
 on:
   # Daily schedule is intentionally held until the artist confirms the launch date.
   # When activated, use 04:55 UTC (11:55 Asia/Bangkok) for the 12:00 noon boundary.
