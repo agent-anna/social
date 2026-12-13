@@ -100,9 +100,9 @@ The set must work together as a sequence, not five versions of one advertisement
 4. **Participation:** invite a real opinion, interpretation or conversation.
 5. **Discovery:** give a clear path to hear the Single of the Day and explore STRAYD.
 6. **Return:** build recognition of the continuing daily single and the wider STRAYD scene.
-7. **Support:** only when appropriate, make an optional, transparent support or bundle invitation. Never force a payment ask into every post.
+7. **Support:** only when appropriate, make an optional, transparent support or MP3 bundle invitation. Never force a payment ask into every post.
 
-Not every platform needs every step. Each platform owns a different job in the sequence.
+Not every platform needs every step. Each platform owns a different job/psychology in the sequence.
 
 ## 4. Five required platform laws - distinct audience psychology
 
