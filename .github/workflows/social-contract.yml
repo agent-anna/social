@@ -11,6 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Checkout canonical Home sources
+        uses: actions/checkout@v7
+        with:
+          repository: agent-anna/home
+          ref: cleanup/consolidate-social-bible
+          path: home-data
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
