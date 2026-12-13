@@ -316,7 +316,7 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 
 ## 2A. Verified international radio reach
 
-The approved international radio milestone is **11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS**.
+The approved international radio milestone is **11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS**. The verified radio activity spans 11 countries across six continents, with 12 radio spins.
 
 The 11 artist-confirmed countries are Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨.
 
@@ -627,7 +627,7 @@ Use recurring copy sparingly. It establishes identity; it must not substitute fo
 - Do not put dates in social posts, YouTube titles or YouTube descriptions.
 - Do not call an older catalogue song new, latest, premiered, debuted or released today.
 - Use only canonical destinations from the Links and Rights reference. Verify that every displayed link points to the intended destination.
-- Do not invent awards, charts, endorsements, contacts, events, station names, additional countries or audience figures. Use only the exact current reach wording in the canonical artist profile. Never infer countries, station counts, spins or a station-to-country mapping.
+- Do not invent awards, charts, endorsements, contacts, events, station names, additional countries or audience figures. Use the artist-confirmed 11-country list and 12-spin figure exactly; never convert spins into a station count or infer a station-to-country mapping.
 - Never add rights, masters, publishing, ownership, licensing or permissions language to the release.
 - Use standard ASCII hyphens only. No em-dashes or en-dashes.
 - Do not speak the date, URLs or metadata in voiceover.
