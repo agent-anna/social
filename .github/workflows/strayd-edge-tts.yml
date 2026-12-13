@@ -62,12 +62,12 @@ jobs:
           fi
 
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: true
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -226,7 +226,7 @@ jobs:
 
       - name: Upload MP3 as a temporary download artifact
         if: inputs.task == 'generate_mp3'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: strayd-mp3-output
           path: generated-audio/${{ inputs.filename }}.mp3
@@ -234,7 +234,7 @@ jobs:
 
       - name: Upload campaign ZIP as a temporary download artifact
         if: inputs.task == 'generate_batch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: strayd-mp3-output
           path: generated-audio/STRAYD_CAMPAIGN_MP3S.zip
