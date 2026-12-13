@@ -357,3 +357,16 @@ test("video publication counters isolate caption, description and Shorts title",
   assert.equal(context.labeledSectionText(shorts, "SHORTS TITLE"), "ADHD | STRAYD");
   assert.equal(context.labeledSectionText(shorts, "PUBLISHABLE DESCRIPTION"), "A separate description #STRAYD");
 });
+
+
+test("Shorts title limit is read from the authoritative Bible", () => {
+  const start = html.indexOf("function platformRule(p){");
+  const end = html.indexOf("function outputUrl", start);
+  assert.ok(start >= 0 && end > start, "platform rule parser exists");
+  const context = vm.createContext({sources: {"BIBLE.md": bible}});
+  vm.runInContext(html.slice(start, end), context);
+  const rule = vm.runInContext('platformRule({id:"shorts",ruleName:"YouTube Shorts"})', context);
+  assert.equal(rule.titleLimit, 100);
+  assert.ok(rule.limit > 0);
+  assert.ok(rule.hashtags >= 0);
+});
