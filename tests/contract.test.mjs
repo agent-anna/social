@@ -1,38 +1,156 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
+const groqWorkflow = await readFile(new URL("../.github/workflows/dahl-dispatch.yml", import.meta.url), "utf8");
+const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
 const bible = await readFile(new URL("../BIBLE.md", import.meta.url), "utf8");
-const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
 
-test("Social app reads the one authoritative master catalogue", () => {
-  assert.match(html, /raw\.githubusercontent\.com\/agent-anna\/home\/main\/strayd\/core-catalog\.json/);
-  assert.match(html, /data\.songs/);
-  assert.match(html, /data\.total!==songs\.length/);
-  assert.doesNotMatch(html, /fallbackSongs|hardcodedCatalogue/i);
+test("the production Social Maker script parses", () => {
+  const start = html.indexOf("<script>");
+  const end = html.lastIndexOf("</script>");
+  assert.ok(start >= 0 && end > start, "inline application script exists");
+  assert.doesNotThrow(() => new vm.Script(html.slice(start + 8, end)));
 });
 
-test("All required campaign deliverables have dedicated editable fields", () => {
-  for (const id of ["tiktok","instagram","xpost","facebook","youtube","reels","shorts","press","spoken"]) {
-    assert.match(html, new RegExp('id="' + id + '"'));
+test("the app reads the new Social Bible and canonical home data", () => {
+  assert.ok(html.includes('SOCIAL_RAW+"BIBLE.md"'));
+  assert.ok(html.includes('const socialBible=sources["BIBLE.md"]?.text||""'));
+  assert.ok(html.includes("strayd/core-catalog.json"));
+  assert.ok(html.includes("strayd/campaign-manifest.json"));
+  assert.ok(html.includes("strayd/radio-schedule.json"));
+  assert.ok(html.includes("verifiedSongVideoSource"));
+  assert.ok(html.includes('REPO_API="https://api.github.com/repos/agent-anna/social"'));
+  assert.ok(html.includes('SOCIAL_BRANCH="migration/real-social-maker"'));
+  assert.ok(html.includes('/contents/campaign-output/manual-dahl-preview.json'));
+  assert.ok(!html.includes('sources["bible/SOCIAL-BIBLE.md"]'));
+  assert.ok(!html.includes('sources["bible/standards/PRESS-RELEASE-STANDARD.md"]'));
+  assert.ok(bible.length > 50000);
+  assert.ok(bible.includes("CORE LAW 1 - MEDIA COMPANY FIRST"));
+  assert.ok(bible.includes("LAW #19"));
+  assert.ok(bible.includes("PART 0A — ANNA OPERATING PROTOCOL"));
+  assert.ok(bible.includes("PART II — PRESS RELEASE STANDARD"));
+  assert.ok(bible.includes("PART III — PRESENTER AND SPOKEN AUDIO STANDARD"));
+});
+
+test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", () => {
+  assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
+  assert.ok(groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
+  assert.ok(groqWorkflow.includes("Authoritative Social Bible loaded from BIBLE.md"));
+  assert.ok(groqWorkflow.includes("home-data/strayd/core-catalog.json"));
+  assert.ok(groqWorkflow.includes("campaign-output/manual-dahl-preview.json"));
+  assert.ok(!groqWorkflow.includes("schedule_path.write_text"));
+  assert.ok(!groqWorkflow.includes("git add strayd/"));
+  assert.ok(!groqWorkflow.includes("schedule:"));
+});
+
+test("the campaign contains seven platform outputs, mandatory press and presenter copy", () => {
+  for (const id of ['id:"tiktok"', 'id:"instagram"', 'id:"x"', 'id:"facebook"', 'id:"reels"', 'id:"shorts"', 'id:"youtube"']) {
+    assert.ok(html.includes(id), "missing platform definition: " + id);
   }
-  assert.match(html, /Mandatory SINGLE OF THE DAY press release/);
-  assert.match(html, /DJ Anna spoken campaign adaptation/);
+  assert.ok(html.includes("pressEditor"));
+  assert.ok(html.includes("buildFallbackPressRelease"));
+  assert.ok(html.includes("djIntro"));
+  assert.ok(html.includes("buildFallbackDjIntro"));
+  assert.ok(html.includes("FOR IMMEDIATE RELEASE"));
 });
 
-test("The page does not use browser speech or prohibited TTS providers", () => {
-  assert.doesNotMatch(html, /speechSynthesis|SpeechSynthesisUtterance|edge-tts|cloudflare|Microsoft Edge/i);
-  assert.match(bible, /No browser speech/i);
-  assert.match(bible, /No Cloudflare services or Workers/i);
-  assert.match(bible, /No Edge TTS/i);
-  assert.match(readme, /No browser speech, Cloudflare or Edge TTS/i);
+test("the complete international voice catalogue is present without a reduced fallback", () => {
+  assert.ok(voices.length >= 300, "expected the existing full catalogue, got " + voices.length);
+  assert.equal(new Set(voices.map(v => v.ShortName)).size, voices.length, "voice IDs must be unique");
+  assert.ok(html.includes('SOCIAL_RAW+"voice-data/edge-tts-voices.json"'));
+  assert.ok(html.includes("No reduced or invented voice list has been substituted"));
+  assert.ok(!html.includes("Six Neural voice choices are available as fallback"));
 });
 
-test("Campaign drafts save locally and are not auto-published", () => {
-  assert.match(html, /localStorage\.setItem/);
-  assert.match(html, /It has not been published/);
-  assert.match(bible, /human approval/i);
+test("all catalogue records are selectable from a visual CD artwork grid", () => {
+  assert.ok(html.includes('id="songGrid"'));
+  assert.ok(html.includes('class="record-grid"'));
+  assert.ok(html.includes('function renderSongList(filter="")'));
+  assert.ok(html.includes('button.className="record-card"'));
+  assert.ok(html.includes('img.alt="Cover artwork for "+s.title'));
+  assert.ok(html.includes('title.className="record-title"'));
+  assert.ok(html.includes('grid.append(button)'));
+  assert.ok(html.includes('matches.length+" of "+catalogue.songs.length+" records shown'));
 });
 
-// Contract rerun after consolidating the explicit TTS prohibitions into BIBLE.md.
+test("all voices can be auditioned live without an MP3 export; MP3 is optional", () => {
+  const previewStart = html.indexOf("async function previewCampaignText");
+  const previewEnd = html.indexOf("function campaignAudioIdentity", previewStart);
+  const preview = html.slice(previewStart, previewEnd);
+  assert.ok(html.includes("function streamEdgePreview"));
+  assert.ok(preview.includes("streamEdgePreview("));
+  assert.ok(!preview.includes("runTts("), "live audition must not dispatch an MP3 job");
+  assert.ok(!preview.includes("downloadBlob("), "live audition must not export an MP3");
+  assert.ok(html.includes('TTS_REPO_API="https://api.github.com/repos/agent-anna/social"'));
+  assert.ok(html.includes('runTts({task:"generate_mp3",text,voice:lock.voice,filename})'), "MP3 export remains optional");
+  assert.ok(ttsWorkflow.includes("pip install --upgrade 'edge-tts"));
+  assert.ok(ttsWorkflow.includes("generate_mp3"));
+  assert.ok(ttsWorkflow.includes("refresh_voice_catalogue"));
+  assert.ok(ttsWorkflow.includes("voice-data/edge-tts-voices.json"));
+  assert.ok(!/cloudflare|azure|elevenlabs/i.test(ttsWorkflow));
+});
+
+test("README accurately separates live browser audition from optional MP3 export", async () => {
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /browser-side Microsoft Edge Neural WebSocket preview/i);
+  assert.match(readme, /does not dispatch an Actions job or create\/download an MP3/i);
+  assert.match(readme, /Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs/i);
+  assert.doesNotMatch(readme, /Voice preview, single MP3 and batch MP3 generation all run server-side through Actions/i);
+});
+
+test("press artwork uses the workflow's 60mm A4 layout standard", () => {
+  assert.match(html, /\.pr-hero\{display:grid;grid-template-columns:60mm minmax\(0,1fr\);/);
+  assert.match(html, /\.pr-art\{display:block;width:60mm;height:60mm;/);
+  assert.match(html, /\.pr-art-missing\{display:flex;width:60mm;height:60mm;/);
+  assert.match(groqWorkflow, /60mm cover artwork/);
+});
+
+test("drafts remain editable and manual approval is preserved", () => {
+  assert.ok(html.includes("function saveDraft"));
+  assert.ok(html.includes('publishing:"manual only"'));
+  assert.ok(html.includes("draft - not approved"));
+  assert.ok(html.includes("GITHUB PAT / SESSION ONLY"));
+});
+
+test("voice labels correctly extract country and clean fallback display names", () => {
+  const nameStart = html.indexOf("function voiceChoiceName(v){");
+  const countryStart = html.indexOf("function voiceChoiceCountry(v){", nameStart);
+  const nextStart = html.indexOf("function voiceSearchRender(){", countryStart);
+  assert.ok(nameStart >= 0 && countryStart > nameStart && nextStart > countryStart, "voice label formatters exist");
+  const context = vm.createContext({});
+  vm.runInContext(html.slice(nameStart, nextStart), context);
+  assert.equal(context.voiceChoiceCountry({ LocaleName: "English (Australia)", Locale: "en-AU" }), "Australia");
+  assert.equal(context.voiceChoiceCountry({ LocaleName: "Thai (Thailand)", Locale: "th-TH" }), "Thailand");
+  assert.equal(context.voiceChoiceName({ ShortName: "en-AU-NatashaNeural" }), "Natasha");
+  assert.equal(context.voiceChoiceName({ ShortName: "", FriendlyName: "Microsoft Aria Online (Natural) - English (United States)" }), "Aria");
+});
+
+
+test("the operator-facing help correctly separates live voice audition from MP3 export", () => {
+  assert.ok(html.includes("TEST VOICE and READ audition the selected Neural voice directly in Microsoft Edge"));
+  assert.ok(html.includes("without creating an MP3 or dispatching a GitHub Actions job"));
+  assert.ok(html.includes("Optional MP3 export uses the session token to dispatch the free GitHub Actions workflow"));
+  assert.ok(!html.includes("Server-side voice previews"));
+  assert.match(html, /id="ghPat" type="password"/);
+});
+
+
+test("only selected social platforms are sent to Groq and validated", () => {
+  assert.match(html, /Only selected channels are sent to Groq and generated/);
+  assert.match(html, /const selectedSpecs=specs\.filter\(platform=>outputEnabled\(platform\.id\)\)/);
+  assert.match(html, /platforms:selectedSpecs/);
+  assert.match(html, /selectedIds=campaign\.platforms\.map\(platform=>platform\.id\)/);
+  assert.match(html, /const missingSelected=selectedIds\.filter/);
+  assert.match(groqWorkflow, /requested_platforms = campaign\.get\("platforms"\)/);
+  assert.match(groqWorkflow, /response_properties = \{"djIntro": \{"type": "string"\}\}/);
+  assert.match(groqWorkflow, /response_required = \["djIntro"\]/);
+  assert.match(groqWorkflow, /response_properties\[field\] = \{"type": "string"\}/);
+  assert.match(groqWorkflow, /for _platform_id in selected_platform_ids/);
+  assert.match(groqWorkflow, /_platform_texts = \["ytDesc" if pid == "youtube" else pid for pid in selected_platform_ids\]/);
+  assert.doesNotMatch(groqWorkflow, /Write the seven platform-native social posts/);
+  assert.doesNotMatch(groqWorkflow, /render_mp3_only/);
+});

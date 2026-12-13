@@ -1,32 +1,23 @@
 # ANNA Social Campaign Studio
 
-Dedicated repository for the Social campaign production platform.
+Dedicated Social Campaign Studio repository. The production app, campaign engine, one authoritative Bible and free server-side Edge TTS workflow live here.
 
-## Authority and data
+## Operating architecture
 
-- [BIBLE.md](BIBLE.md) is the one authoritative Social operating Bible.
-- The master song catalogue remains in `agent-anna/home/strayd/core-catalog.json`; do not create a duplicate song list.
-- The international voice catalogue is reused from `agent-anna/home/social/voice-data/edge-tts-voices.json`; do not create a second voice catalogue.
-- DVS RADIO remains separate. Radio runtime and operational files are protected.
+- Social rules: BIBLE.md is the single authoritative rulebook. It contains the DVS Master Bible and 19 operating laws, ANNA Operating Protocol, Social Campaign Bible, Press Release Standard and Voice/Broadcast Standard. Both the app and Groq workflow read this file. Old Social and press Bible copies in home are no longer loaded by the app or Groq writer.
+- Groq: .github/workflows/dahl-dispatch.yml runs in this repository. It reads BIBLE.md, generates the selected platform-native promotional outputs (up to seven), the mandatory SINGLE OF THE DAY press release and a separate DJ spoken adaptation, then validates originality and required fields.
+- Canonical song facts: agent-anna/home/strayd/core-catalog.json remains the only master catalogue. The workflow checks out home read-only under home-data/; it does not copy catalogue data into this repository.
+- Other canonical references: artist profile, links/rights, Radio schedule, controls, allowlist and verified-video data remain in home and are read-only inputs.
+- Results: manual Groq output and usage records are stored under campaign-output/ in this repository. The Social workflow has no schedule trigger and no Radio write path.
+- Voice: the complete international voice catalogue and free open-source edge-tts GitHub Actions workflow are retained. TEST VOICE uses the current browser-side Microsoft Edge Neural WebSocket preview and plays the returned audio in the hosted app; it does not dispatch an Actions job or create/download an MP3. This live preview currently requires Microsoft Edge and an internet connection. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using edge-tts. No local software, local server or paid TTS subscription is required.
+- Approval: drafts remain editable and are never auto-published. Reels and Shorts are promotional assets only, not Radio playback selections.
 
-## Required output for every selected song
+## Required GitHub configuration
 
-1. Seven platform-native campaign outputs: TikTok, Instagram, X, Facebook, YouTube Video, Reels and Shorts.
-2. One mandatory professional SINGLE OF THE DAY press release.
-3. A separate natural spoken presenter adaptation for DJ Anna.
-4. MP3 generation and voice previews using the existing free server-side Edge Neural TTS workflow.
+- Add the existing Groq API key to this repository's Actions secrets under the exact name GROQ_KEY. GitHub does not expose or copy repository secrets when a workflow is migrated.
+- The operator's session PAT must have Actions read/write and Contents read access to this repository to dispatch workflows, read run status and retrieve campaign results/artifacts.
+- Do not store the PAT in the app, local storage, campaign data or repository files.
 
-## Non-negotiable engineering rules
+## Migration status
 
-- Preserve the existing open-source `edge-tts` Python package workflow on GitHub Actions. No paid voice subscription.
-- Run all synthesis server-side. No browser speech or direct browser-to-provider WebSocket.
-- No Cloudflare or Cloudflare Workers.
-- One shared server-side TTS implementation for previews and MP3 exports.
-- Reuse the existing international voice catalogue; never hardcode a smaller fallback list.
-- One song identity source; no duplicate catalogue.
-- One Bible; no parallel standards or duplicate rule files.
-- No guessed facts, links, lyrics, statistics or voice/provider claims.
-- Reels and Shorts are promotional outputs, never Radio playback selections.
-- Drafts remain editable and require human approval. No automatic publishing.
-- Do not call a feature complete until code exists and tests pass.
-- Preserve `agent-anna/home` and all Radio operational files during migration.
+The Groq workflow and app dispatch are on the draft migration branch. This is not yet merged or production-deployed. End-to-end Groq and MP3 jobs still require a successful Actions run with the repository secret and operator token configured. No Radio runtime, catalogue, schedule, controls or allowlist files are modified.
