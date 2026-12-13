@@ -103,9 +103,9 @@ test("README accurately separates live browser audition from optional MP3 export
 });
 
 test("press artwork uses the workflow's 60mm A4 layout standard", () => {
-  assert.match(html, /\.pr-hero\\{display:grid;grid-template-columns:60mm minmax\\(0,1fr\\);/);
-  assert.match(html, /\.pr-art\\{display:block;width:60mm;height:60mm;/);
-  assert.match(html, /\.pr-art-missing\\{display:flex;width:60mm;height:60mm;/);
+  assert.match(html, /\.pr-hero\{display:grid;grid-template-columns:60mm minmax\(0,1fr\);/);
+  assert.match(html, /\.pr-art\{display:block;width:60mm;height:60mm;/);
+  assert.match(html, /\.pr-art-missing\{display:flex;width:60mm;height:60mm;/);
   assert.match(groqWorkflow, /60mm cover artwork/);
 });
 
