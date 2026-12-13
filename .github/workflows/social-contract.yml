@@ -21,12 +21,12 @@ jobs:
           python - <<'PY'
           import pathlib, textwrap
           source = pathlib.Path(".github/workflows/dahl-dispatch.yml").read_text(encoding="utf-8")
-          marker = "          python3 - << 'PY'\\n"
+          marker = "          python3 - << 'PY'"
           start = source.find(marker)
           if start < 0:
               raise SystemExit("Groq workflow Python heredoc is missing.")
-          start += len(marker)
-          end = source.find("\\n          PY", start)
+          start = source.find(chr(10), start) + 1
+          end = source.find("          PY", start)
           if end < 0:
               raise SystemExit("Groq workflow Python heredoc is not closed.")
           code = textwrap.dedent(source[start:end])
