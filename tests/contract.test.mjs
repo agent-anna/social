@@ -185,3 +185,14 @@ test("platform selection has one implementation and no unused selector helper", 
   assert.match(html, /const selectedSpecs=specs\.filter\(platform=>outputEnabled\(platform\.id\)\)/);
   assert.doesNotMatch(html, /function selectedPlatformIds\(/);
 });
+
+
+test("Groq extracts task-relevant sections from the authoritative Bible within the prompt budget", () => {
+  assert.match(groqWorkflow, /def extract_bible_range\(start_heading, end_heading\)/);
+  assert.match(groqWorkflow, /social_bible_sections = \[/);
+  assert.match(groqWorkflow, /social_context_bytes > 26000/);
+  assert.match(groqWorkflow, /Selected platform psychology is supplied from the same Bible in platform_requirements/);
+  assert.doesNotMatch(groqWorkflow, /social_laws_corpus = laws_corpus\.split\("# PART II/);
+  assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
+  assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
+});
