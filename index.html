@@ -80,6 +80,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <div class="voice-layout"><div class="voice-console"><label for="voiceSearch">FIND A VOICE BY NAME OR COUNTRY</label><input id="voiceSearch" type="search" placeholder="Search voice name or country"><label for="voiceGender">VOICE TYPE</label><select id="voiceGender"><option value="all">ALL VOICES</option><option value="Female">FEMALE VOICES</option><option value="Male">MALE VOICES</option></select><label for="voiceSelect">CHOOSE YOUR PRESENTER</label><select id="voiceSelect"><option value="">Loading voice choices…</option></select><p id="voiceStatus" class="small" role="status" aria-live="polite">Loading international voice choices…</p><label for="delivery">PRESENTER DELIVERY</label><select id="delivery"><option value="natural">Natural presenter</option><option value="warm">Warm broadcast</option><option value="bright">Bright and energetic</option><option value="calm">Late-night calm</option></select><label for="voiceTestText">VOICE TEST SCRIPT</label><textarea id="voiceTestText" rows="3">Hello, I'm Veg Anna. Welcome to The Daily Very Show. This is a quick voice check for the STRAYD campaign booth.</textarea><div class="row"><button id="testVoice" type="button">TEST VOICE</button><button id="stopPreview" class="secondary" type="button">STOP</button><button id="refreshVoices" class="secondary" type="button">RELOAD VOICE LIST</button></div><audio id="audioPreview" preload="none" aria-label="Selected voice test"></audio><p id="ttsStatus" class="small" role="status" aria-live="assertive" tabindex="-1">Choose a voice and press TEST VOICE to hear it.</p></div>
 <div class="distribution-console"><div class="section-kicker">OUTPUT MANIFEST / SELECT WHAT YOU NEED TODAY</div><p class="small">Select any combination of social channels. Only selected channels are sent to Groq and generated. The press release and DJ intro remain standard campaign assets.</p><div class="output-checks">
 <label class="output-check"><input type="checkbox" id="outPress" checked><span><strong>PRESS RELEASE</strong><small>Editorial / A4 publication</small></span></label>
+<label class="output-check"><input type="checkbox" id="outBundle"><span><strong>OPTIONAL MP3 + COVER ART BUNDLE CTA</strong><small>Paid purchase link / off by default</small></span></label>
 <label class="output-check"><input type="checkbox" id="outTiktok" checked><span><strong>TIKTOK</strong><small>Discovery / conversation</small></span></label>
 <label class="output-check"><input type="checkbox" id="outX" checked><span><strong>X</strong><small>Point of view / timely thought</small></span></label>
 <label class="output-check"><input type="checkbox" id="outYoutube" checked><span><strong>YOUTUBE VIDEO</strong><small>Search / context / trust</small></span></label>
@@ -211,12 +212,12 @@ function readPressAnchor(standard,label){
  const match=value.match(/^"([\s\S]*)"$/);
  return match?match[1].trim():"";
 }
-function pressDestinations(rights){
+function pressDestinations(rights,includeBundle=false){
  const text=String(rights||""),start=text.indexOf("## Press release destinations");
  if(start<0)return "";
  const end=text.indexOf("\n## ",start+4),section=text.slice(start,end<0?undefined:end);
  const links=section.split("\n").map(line=>line.match(/^\s*-\s*([^:]+):\s*(https?:\/\/\S+)\s*$/)).filter(Boolean);
- return links.map(m=>m[1]+": "+m[2]).join("\n");
+ return links.filter(m=>includeBundle||!/^MP3 \+ cover art bundle$/i.test(m[1].trim())).map(m=>m[1]+": "+m[2]).join("\n");
 }
 function buildFallbackDjIntro(song){
  const title=song.title,artist=catalogueArtist();
@@ -264,7 +265,7 @@ function buildFallbackPressRelease(song){
  const angle=String($("aiAngle")?.value||$("angle")?.value||"").trim();
  const description=String(song.description||"").trim();
  const story=fallbackPressStory(title,angle||description,artist);
- const destinationBlock=pressDestinations(rights);
+ const destinationBlock=pressDestinations(rights,outputEnabled("bundle"));
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
  const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
@@ -345,7 +346,7 @@ let saveTimer=null;function scheduleSave(){clearTimeout(saveTimer);saveTimer=set
 function draftPayload(){return{schemaVersion:1,pressTemplateVersion:6,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
 function saveDraft(){if(!selected)return;try{localStorage.setItem(DRAFT_KEY+"_"+selected.id,JSON.stringify(draftPayload()));localStorage.setItem(DRAFT_KEY+"_last",selected.id);$("saveStatus").textContent="Saved on this device at "+new Date().toLocaleTimeString()+". No online upload.";$("cacheState").textContent="Local save: active"}catch(e){$("saveStatus").textContent="Could not save locally: "+e.message}}
 function restoreDraft(songId){try{const targetId=songId||localStorage.getItem(DRAFT_KEY+"_last");if(!targetId)return false;const raw=localStorage.getItem(DRAFT_KEY+"_"+targetId);if(!raw)return false;const d=JSON.parse(raw);if(!d.songId||!catalogue.songs.some(s=>s.id===d.songId))return false;selected=catalogue.songs.find(s=>s.id===d.songId);selectSong(d.songId);$("objective").value=d.objective||"discovery";$("angle").value=d.confirmedAngle||"";renderAssets(d.assets||buildDrafts(selected));$("djIntro").value=d.djIntro||"";const savedPress=String(d.press||""),pressStandard=sources["BIBLE.md"]?.text||"",releaseMarker=readPressAnchor(pressStandard,"Release marker"),discoverHeading=readPressAnchor(pressStandard,"Discovery destinations heading"),hasDailyStandard=d.pressTemplateVersion===6&&!!releaseMarker&&!!discoverHeading&&savedPress.startsWith(releaseMarker+"\n")&&savedPress.includes(discoverHeading);if(hasDailyStandard){$("pressEditor").value=savedPress;}else{if(savedPress)localStorage.setItem(DRAFT_KEY+"_legacy_press_"+d.songId,savedPress);$("pressEditor").value=buildFallbackPressRelease(selected);d.press=$("pressEditor").value;d.pressTemplateVersion=6;localStorage.setItem(DRAFT_KEY+"_"+d.songId,JSON.stringify(d));$("saveStatus").textContent="Restored saved campaign and upgraded its press release to the current Single of the Day standard. Previous press copy is preserved locally; use VIEW PREVIOUS PRESS COPY if needed.";}const legacy=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+d.songId);$("restoreLegacyPress").hidden=!legacy;if(d.voice){localStorage.setItem("strayd_stage1_voice",d.voice);if(edgeVoiceList.some(v=>v.ShortName===d.voice))$("voiceSelect").value=d.voice;}if(d.delivery){$("delivery").value=d.delivery;localStorage.setItem("strayd_stage1_delivery",d.delivery);}if(hasDailyStandard)$("saveStatus").textContent="Restored saved campaign from "+new Date(d.savedAt).toLocaleString();return true}catch(e){$("saveStatus").textContent="Saved draft could not be read: "+e.message;return false}}
-const outputCheckboxes={press:'outPress',tiktok:'outTiktok',x:'outX',youtube:'outYoutube',instagram:'outInstagram',facebook:'outFacebook',reels:'outReels',shorts:'outShorts',dj:'outDj'};
+const outputCheckboxes={press:'outPress',bundle:'outBundle',tiktok:'outTiktok',x:'outX',youtube:'outYoutube',instagram:'outInstagram',facebook:'outFacebook',reels:'outReels',shorts:'outShorts',dj:'outDj'};
 function outputEnabled(id){const key=outputCheckboxes[id];return !key||$(key)?.checked!==false}
 function updateOutputVisibility(){platforms.forEach(p=>{const card=document.querySelector('[data-platform-card='+CSS.escape(p.id)+']');if(card)card.hidden=!outputEnabled(p.id)});if($('djAssetPanel'))$('djAssetPanel').hidden=!outputEnabled('dj');if($('pressAssetPanel'))$('pressAssetPanel').hidden=!outputEnabled('press');refreshSingleMp3AssetOptions()}
 function switchTab(name){
@@ -570,7 +571,7 @@ function campaignRequest(){
  });
  const selectedSpecs=specs.filter(platform=>outputEnabled(platform.id));
  if(!selectedSpecs.length)throw Error("Select at least one social platform before starting production.");
- return {schema:"strayd.dahl.campaign.v1",song,artist:catalogueArtist(),objective:$("objective").value,audience:"International music listeners discovering "+catalogueArtist()+"'s independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice||$("voiceSelect").value,platforms:selectedSpecs};
+ return {schema:"strayd.dahl.campaign.v1",song,artist:catalogueArtist(),objective:$("objective").value,audience:"International music listeners discovering "+catalogueArtist()+"'s independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice||$("voiceSelect").value,support_cta:outputEnabled("bundle"),platforms:selectedSpecs};
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
