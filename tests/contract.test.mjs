@@ -118,12 +118,12 @@ test("drafts remain editable and manual approval is preserved", () => {
 
 
 test("voice labels correctly extract country and clean fallback display names", () => {
-  const nameFn = html.match(/function voiceChoiceName\\(v\\)\\{[\\s\\S]*?\\n\\}/);
-  const countryFn = html.match(/function voiceChoiceCountry\\(v\\)\\{[\\s\\S]*?\\n\\}/);
-  assert.ok(nameFn, "voice name formatter exists");
-  assert.ok(countryFn, "voice country formatter exists");
+  const nameStart = html.indexOf("function voiceChoiceName(v){");
+  const countryStart = html.indexOf("function voiceChoiceCountry(v){", nameStart);
+  const nextStart = html.indexOf("function voiceSearchRender(){", countryStart);
+  assert.ok(nameStart >= 0 && countryStart > nameStart && nextStart > countryStart, "voice label formatters exist");
   const context = vm.createContext({});
-  vm.runInContext(nameFn[0] + "\\n" + countryFn[0], context);
+  vm.runInContext(html.slice(nameStart, nextStart), context);
   assert.equal(context.voiceChoiceCountry({ LocaleName: "English (Australia)", Locale: "en-AU" }), "Australia");
   assert.equal(context.voiceChoiceCountry({ LocaleName: "Thai (Thailand)", Locale: "th-TH" }), "Thailand");
   assert.equal(context.voiceChoiceName({ ShortName: "en-AU-NatashaNeural" }), "Natasha");
