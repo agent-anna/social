@@ -31,10 +31,9 @@ jobs:
 
       - name: Assemble site without replacing the existing home page
         run: |
-          mkdir -p _site/preview/voice-data
+          mkdir -p _site/preview
           cp main-site/index.html _site/index.html
-          cp app-source/index.html app-source/BIBLE.md app-source/sw.js _site/preview/
-          cp -R app-source/voice-data/. _site/preview/voice-data/
+          cp app-source/index.html app-source/sw.js _site/preview/
           touch _site/.nojekyll
           touch _site/preview/.nojekyll
           cat > _site/preview/robots.txt <<'EOF'
