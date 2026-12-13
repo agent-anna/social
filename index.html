@@ -616,8 +616,8 @@ function campaignRequest(){
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
- const campaign=campaignRequest(),selectedIds=campaign.platforms.map(platform=>platform.id),expectedSongId=String(campaign.song.id||""),expectedSongTitle=String(campaign.song.title||""),started=Date.now(),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
- const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:campaign.voice,seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
+ const campaign=campaignRequest(),selectedIds=campaign.platforms.map(platform=>platform.id),expectedSongId=String(campaign.song.id||""),expectedSongTitle=String(campaign.song.title||""),started=Date.now(),seed=String(started),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
+ const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:campaign.voice,seed,campaign_json:JSON.stringify(campaign)}};
  const d=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/dispatches",{method:"POST",headers,body:JSON.stringify(body)});
  if(!d.ok)throw Error("GitHub rejected the Groq request ("+d.status+"): "+(await d.text()).slice(0,300));
  $("aiStatus").textContent="Groq request accepted. Waiting for the isolated branch workflow…";updateProgress("GROQ ACCEPTED / WAITING FOR RUNNER",20,"social");
@@ -643,6 +643,8 @@ async function runGroqCampaign(){
  if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
  const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
  const result=JSON.parse(new TextDecoder().decode(bytes)),dispatch=result.dispatch||{};
+ if(String(result.run_id||"")!==String(run.id))throw Error("The saved campaign belongs to a different GitHub workflow run. It was rejected to prevent stale or overlapping results.");
+ if(String(result.dispatch_seed||"")!==seed)throw Error("The saved campaign does not match this dispatch request. It was rejected to prevent stale or overlapping results.");
  if(!campaignSong||!selected||campaignSong.id!==expectedSongId||selected.id!==expectedSongId)throw Error("The selected song changed while Groq was working. The returned campaign was not applied; select the intended song and press NEXT again.");
  if(String(result.catalog_id||"")!==expectedSongId||String(result.track||"")!==expectedSongTitle)throw Error("Groq returned a different song than the locked selection. Expected "+expectedSongTitle+" ["+expectedSongId+"], received "+String(result.track||"unknown")+" ["+String(result.catalog_id||"unknown")+"]. The result was rejected and your existing drafts were preserved.");
  const map={x:"x",tiktok:"tiktok",instagram:"instagram",facebook:"facebook",reels:"reels",shorts:"shorts"};
@@ -654,7 +656,7 @@ async function runGroqCampaign(){
  $("djIntro").value=dispatch.djIntro||"";
  $("pressEditor").value=dispatch.press||"";
  saveDraft();
- $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";updateProgress("CAMPAIGN VALIDATED / READY FOR YOUR REVIEW",100,"ready");finishProgress(true);updateOutputVisibility();
+ $("aiStatus").textContent=selectedIds.length+" selected social asset"+(selectedIds.length===1?"":"s")+", DJ intro and press release are editable. Nothing was published.";updateProgress("CAMPAIGN VALIDATED / READY FOR YOUR REVIEW",100,"ready");finishProgress(true);updateOutputVisibility();
 }
 function speechText(text){
  return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\r?\n(?:\s*\r?\n)?(?:[A-Za-z]+\s+\d{1,2},\s+\d{4}\r?\n?)?/gim,"").replace(/^© [^\n]*$/gim,"").replace(/^(?:DISCOVER DVS RADIO|SUPPORT & EXPLORE STRAYD)[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg\s+Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
