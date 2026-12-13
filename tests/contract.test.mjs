@@ -235,3 +235,21 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
   assert.doesNotMatch(html, /hasFooter/);
   assert.doesNotMatch(html, /approvedOwnershipFooter\(\)\)<\/div>'\)\+'<\/article>/);
 });
+
+
+test("MP3 bundle purchase CTA is opt-in and never a default press destination", () => {
+  assert.match(html, /id="outBundle"/);
+  assert.match(html, /support_cta:outputEnabled\("bundle"\)/);
+  assert.match(html, /pressDestinations\(rights,outputEnabled\("bundle"\)\)/);
+  const start = html.indexOf("function pressDestinations(rights,includeBundle=false){");
+  const end = html.indexOf("function buildFallbackDjIntro", start);
+  assert.ok(start >= 0 && end > start, "optional destination filter exists");
+  const context = vm.createContext({});
+  vm.runInContext(html.slice(start, end), context);
+  const rights = "## Press release destinations\\n- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/\\n- MP3 + cover art bundle: https://tinyurl.com/martinstrayd\\n- Official website: https://strayd.com";
+  assert.doesNotMatch(context.pressDestinations(rights), /MP3 \+ cover art bundle/);
+  assert.match(context.pressDestinations(rights, true), /MP3 \+ cover art bundle: https:\/\/tinyurl\.com\/martinstrayd/);
+  assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
+  assert.match(groqWorkflow, /if not support_cta:/);
+  assert.match(groqWorkflow, /If support_cta is false, do not mention the bundle or any payment ask/);
+});
