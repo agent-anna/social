@@ -106,6 +106,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 (function(){
 "use strict";
 const BRANCH="main",RAW="https://raw.githubusercontent.com/agent-anna/home/"+BRANCH+"/";
+const SOCIAL_BRANCH="migration/real-social-maker",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
 const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json",DAILY_SCHEDULE_PATH="strayd/radio-schedule.json";
 const CACHE_PREFIX="strayd_stage1_source_v2_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
@@ -124,7 +125,9 @@ function setStatus(message,kind){$("sourceStatus").className="status "+(kind||""
 function cached(path){try{const raw=localStorage.getItem(CACHE_PREFIX+path);if(!raw)return null;const item=JSON.parse(raw);if(item.version!==2||typeof item.text!=="string"||!Number.isFinite(item.savedAt))return null;return{text:item.text,stale:Date.now()-item.savedAt>CACHE_MAX_AGE_MS}}catch(e){return null}}
 function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.stringify({version:2,savedAt:Date.now(),text:value}))}catch(e){}}
 async function loadText(path){try{const response=await fetch(RAW+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(path,text);return{text,source:"online"}}catch(error){const old=cached(path);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
+async function loadSocialBible(){try{const response=await fetch(SOCIAL_RAW+"BIBLE.md",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store("SOCIAL_BIBLE.md",text);if(text.length<10000)throw new Error("BIBLE.md is incomplete");return{text,source:"new Social BIBLE.md online"}}catch(error){const old=cached("SOCIAL_BIBLE.md");if(old)return{text:old.text,source:old.stale?"saved offline - Bible older than 7 days":"saved offline - new Social Bible"};throw new Error("The new Social BIBLE.md could not load ("+error.message+"). Campaign generation is blocked rather than falling back to old rules.")}}
 async function loadSources(){try{
+const bibleItem=await loadSocialBible();sources["BIBLE.md"]=bibleItem;
 const m=await loadText(MANIFEST_PATH);manifest=JSON.parse(m.text);sources[MANIFEST_PATH]=m;
 const clientFiles=manifest.clientRequiredFiles||manifest.requiredFiles;
 if(!Array.isArray(clientFiles)||clientFiles.some(path=>!manifest.requiredFiles.includes(path)))throw Error("The campaign manifest clientRequiredFiles must be a subset of requiredFiles.");
@@ -481,10 +484,10 @@ $("exportText").addEventListener("click",()=>{if(selected)download("STRAYD-"+sel
 $("exportJson").addEventListener("click",()=>{if(selected)download("STRAYD-"+selected.id+"-campaign-draft.json",JSON.stringify(draftPayload(),null,2),"application/json")});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
-const REPO_API="https://api.github.com/repos/agent-anna/home";
-const BRANCH_NAME="main";
+const REPO_API="https://api.github.com/repos/agent-anna/social";
+const BRANCH_NAME="migration/real-social-maker";
 const TTS_REPO_API="https://api.github.com/repos/agent-anna/social";
-const TTS_BRANCH_NAME="main";
+const TTS_BRANCH_NAME="migration/real-social-maker";
 let edgeVoiceList=[];
 let campaignVoice="";
 let campaignSong=null;
@@ -533,7 +536,7 @@ function campaignRequest(){
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
  const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
- const socialBible=sources["bible/SOCIAL-BIBLE.md"]?.text||"";
+ const socialBible=sources["BIBLE.md"]?.text||"";
  const laws={};
  for(const line of socialBible.split("\n")){
   const match=line.trim().match(/^-\s*(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*\*\*(.+?)\*\*/i);
@@ -592,7 +595,7 @@ async function runGroqCampaign(){
   throw Error("Groq workflow failed at "+detail+". Exact run: "+run.html_url);
  }
  $("aiStatus").textContent="Groq finished. Loading the campaign result from the test branch…";updateProgress("PRESS RELEASE & EDITORIAL VALIDATION",78,"press");
- const cr=await fetch(REPO_API+"/contents/strayd/manual-dahl-preview.json?ref="+encodeURIComponent(BRANCH_NAME),{headers});
+ const cr=await fetch(REPO_API+"/contents/campaign-output/manual-dahl-preview.json?ref="+encodeURIComponent(BRANCH_NAME),{headers});
  if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
  const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
  const result=JSON.parse(new TextDecoder().decode(bytes)),dispatch=result.dispatch||{};
