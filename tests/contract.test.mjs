@@ -137,3 +137,17 @@ test("the operator-facing help correctly separates live voice audition from MP3 
   assert.ok(!html.includes("Server-side voice previews"));
   assert.match(html, /id="ghPat" type="password"/);
 });
+
+
+test("only selected social platforms are sent to Groq and validated", () => {
+  assert.match(html, /const selectedSpecs=specs\.filter\(platform=>outputEnabled\(platform\.id\)\)/);
+  assert.match(html, /platforms:selectedSpecs/);
+  assert.match(html, /selectedIds=campaign\.platforms\.map\(platform=>platform\.id\)/);
+  assert.match(html, /const missingSelected=selectedIds\.filter/);
+  assert.match(groqWorkflow, /requested_platforms = campaign\.get\("platforms"\)/);
+  assert.match(groqWorkflow, /response_properties = \{"djIntro": \{"type": "string"\}\}/);
+  assert.match(groqWorkflow, /response_properties\[field\] = \{"type": "string"\}/);
+  assert.match(groqWorkflow, /for _platform_id in selected_platform_ids/);
+  assert.match(groqWorkflow, /_platform_texts = \["ytDesc" if pid == "youtube" else pid for pid in selected_platform_ids\]/);
+  assert.doesNotMatch(groqWorkflow, /Write the seven platform-native social posts/);
+});
