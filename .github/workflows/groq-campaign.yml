@@ -284,68 +284,44 @@ jobs:
                   out[k] = seg.replace('\\"', '"').replace("\\n", "\n")
               return out
 
-          songs_path = pathlib.Path("home-data/strayd/core-catalog.json")
-          songs = []
-          if songs_path.exists():
-              try:
-                  raw_s = json.loads(songs_path.read_text(encoding="utf-8-sig", errors="ignore"))
-                  songs = raw_s if isinstance(raw_s, list) else (raw_s.get("songs") or raw_s.get("tracks") or [])
-              except Exception:
-                  songs = []
+          songs_path = pathlib.Path("data/catalog.json")
+          if not songs_path.is_file():
+              raise RuntimeError("The Social-owned master catalogue data/catalog.json is missing.")
+          catalogue_data = json.loads(songs_path.read_text(encoding="utf-8-sig"))
+          if not isinstance(catalogue_data, dict):
+              raise RuntimeError("Social master catalogue must be a JSON object.")
+          songs = catalogue_data.get("songs") or []
+          if not songs or int(catalogue_data.get("total") or -1) != len(songs):
+              raise RuntimeError("Social master catalogue is empty or its total does not match the records.")
+          seen_ids = set()
+          for item in songs:
+              item_id = str(item.get("id") or "").strip()
+              if not item_id or item.get("catalogCode") != item_id or item_id in seen_ids or not str(item.get("title") or "").strip():
+                  raise RuntimeError("Social master catalogue has a missing/duplicate ID, title, or mismatched catalogCode.")
+              seen_ids.add(item_id)
 
-          schedule_path = pathlib.Path("home-data/strayd/radio-schedule.json")
-          schedule_data = json.loads(schedule_path.read_text(encoding="utf-8-sig")) if schedule_path.exists() else {}
-          date_key = local_today.isoformat()
-          day_plan = (schedule_data.get("days") or {}).get(date_key) or {}
-          planned_daily_id = str(day_plan.get("singleOfTheDaySongId") or "").strip()
-          if raw_idx in ("", "auto") and planned_daily_id and not isinstance(campaign.get("song"), dict):
-              # The dated Radio plan supplies a default only when Social did not explicitly select a song.
-              campaign.pop("song", None)
-          if idx is None and not isinstance(campaign.get("song"), dict):
-              allow_path = pathlib.Path("home-data/strayd/radio-allowlist.json")
-              controls_path = pathlib.Path("home-data/strayd/radio-controls.json")
-              allow_data = json.loads(allow_path.read_text(encoding="utf-8-sig")) if allow_path.exists() else {}
-              controls_data = json.loads(controls_path.read_text(encoding="utf-8-sig")) if controls_path.exists() else {}
-              approved_ids = set()
-              for entry in allow_data.get("entries", []):
-                  control = (controls_data.get("tracks") or {}).get(entry.get("songId"), {})
-                  if (entry.get("approved") is True and entry.get("contentVerified") is True
-                      and 60 < int(entry.get("durationSeconds") or 0) < 480
-                      and (entry.get("youtubeVideoId") or control.get("mediaUrl") or control.get("audioUrl"))
-                      and control.get("enabled") is True
-                      and not control.get("hidden") and not control.get("hold")
-                      and (not control.get("isDemo") or controls_data.get("allowDemos") is True)):
-                      approved_ids.add(entry.get("songId"))
-              songs = [song for song in songs if (song.get("id") or song.get("catalogCode")) in approved_ids]
-              if not songs:
-                  raise RuntimeError("No artist-approved and enabled Radio songs are available for the daily single.")
-              if planned_daily_id:
-                  planned_matches = [i for i, song in enumerate(songs) if (song.get("id") or song.get("catalogCode")) == planned_daily_id]
-                  if not planned_matches:
-                      raise RuntimeError("Manager-planned Single of the Day is not in the currently eligible approved Radio pool: " + planned_daily_id)
-                  idx = planned_matches[0]
-                  print("Daily Radio campaign honoring manager-planned release:", planned_daily_id)
-              else:
-                  idx = local_today.toordinal() % len(songs)
-                  print("Daily Radio campaign automatically selected approved catalogue item", idx + 1, "of", len(songs))
-          if idx is None:
-              idx = 0
           submitted_song = campaign.get("song") if isinstance(campaign.get("song"), dict) else None
           if submitted_song:
               submitted_id = str(submitted_song.get("id") or submitted_song.get("catalogCode") or "").strip()
-              track = next((item for item in songs if str(item.get("id") or item.get("catalogCode") or "").strip() == submitted_id), None)
+              track = next((item for item in songs if str(item.get("id") or "") == submitted_id), None)
               if not submitted_id or not track:
-                  raise RuntimeError("The explicitly selected Social song is not present in the canonical master catalogue.")
+                  raise RuntimeError("The explicitly selected Social song is not present in data/catalog.json.")
               submitted_title = dash_clean(submitted_song.get("title") or "")
-              canonical_title = dash_clean(track.get("title") or track.get("name") or "")
+              canonical_title = dash_clean(track.get("title") or "")
               if submitted_title and submitted_title != canonical_title:
-                  raise RuntimeError("The submitted Social song title does not match the canonical master record for " + submitted_id)
+                  raise RuntimeError("The submitted Social song title does not match its canonical Social catalogue record: " + submitted_id)
+              idx = songs.index(track)
           else:
-              track = songs[idx] if songs and 0 <= idx < len(songs) else (songs[0] if songs else {})
-          song_id = str(track.get("id") or track.get("catalogCode") or "").strip()
+              if idx is None:
+                  idx = local_today.toordinal() % len(songs)
+              if idx < 0 or idx >= len(songs):
+                  raise RuntimeError("The requested Social catalogue index is outside the current catalogue.")
+              track = songs[idx]
+
+          song_id = str(track.get("id") or "").strip()
           if not song_id:
-              raise RuntimeError("Selected catalogue song has no stable ID; Song Bible lookup cannot be safely joined.")
-          song_bible_path = pathlib.Path("home-data/bible/song-bible/records") / (song_id + ".json")
+              raise RuntimeError("Selected catalogue song has no stable ID; Songs Bible lookup cannot be safely joined.")
+          song_bible_path = pathlib.Path("data/song-knowledge") / (song_id + ".json")
           song_bible_context = {
               "song_id": song_id,
               "record_status": "not_collected",
@@ -355,16 +331,16 @@ jobs:
           if song_bible_path.is_file():
               song_record = json.loads(song_bible_path.read_text(encoding="utf-8"))
               if not isinstance(song_record, dict) or song_record.get("songId") != song_id:
-                  raise RuntimeError("Song Bible record does not match selected catalogue ID: " + song_id)
+                  raise RuntimeError("Songs Bible record does not match selected catalogue ID: " + song_id)
               forbidden_song_fields = {"id", "catalogCode", "title", "artist", "art", "artwork", "releaseDate", "portal", "youtube", "liveAlbum", "audio"}
               duplicated = sorted(forbidden_song_fields.intersection(song_record))
               if duplicated:
-                  raise RuntimeError("Song Bible record duplicates master-catalogue fields: " + ", ".join(duplicated))
+                  raise RuntimeError("Songs Bible record duplicates master-catalogue fields: " + ", ".join(duplicated))
               verified_facts = []
               for section_name in ("story", "recording", "radioPlays", "touring", "charts", "pressAndMedia"):
                   section_items = song_record.get(section_name) or []
                   if not isinstance(section_items, list):
-                      raise RuntimeError("Song Bible section must be an array: " + section_name)
+                      raise RuntimeError("Songs Bible section must be an array: " + section_name)
                   for item in section_items:
                       if not isinstance(item, dict) or item.get("verificationStatus") != "verified":
                           continue
@@ -379,30 +355,23 @@ jobs:
                           elif section_name == "pressAndMedia":
                               fact_text = "Verified media coverage: " + " / ".join(str(item.get(k) or "").strip() for k in ("publication", "headline", "mediaType", "coverageDate") if item.get(k))
                       if fact_text:
-                          verified_facts.append({
-                              "section": section_name,
-                              "text": fact_text,
-                              "source": str(item.get("source") or "").strip(),
-                              "source_url": str(item.get("sourceUrl") or item.get("evidenceUrl") or "").strip()
-                          })
+                          verified_facts.append({"section": section_name, "text": fact_text, "source": str(item.get("source") or "").strip(), "source_url": str(item.get("sourceUrl") or item.get("evidenceUrl") or "").strip()})
               discovery = song_record.get("discovery") or {}
               if not isinstance(discovery, dict):
-                  raise RuntimeError("Song Bible discovery suggestions must be an object.")
+                  raise RuntimeError("Songs Bible discovery suggestions must be an object.")
               song_bible_context = {
                   "song_id": song_id,
                   "record_status": "record_found",
                   "verified_facts": verified_facts,
-                  "discovery_suggestions": {
-                      key: value for key, value in discovery.items()
-                      if key in {"themes", "moods", "genres", "keywords", "editorialAngles"} and isinstance(value, list)
-                  },
+                  "discovery_suggestions": {key: value for key, value in discovery.items() if key in {"themes", "moods", "genres", "keywords", "editorialAngles"} and isinstance(value, list)},
                   "lyrics_status": str((song_record.get("lyrics") or {}).get("status") or "not_collected")
               }
-              print("Song Bible record loaded for", song_id, "with", len(verified_facts), "verified factual entries.")
+              print("Social Songs Bible record loaded for", song_id, "with", len(verified_facts), "verified factual entries.")
           else:
-              print("No Song Bible record yet for", song_id, "- continuing with master-catalogue and explicitly confirmed facts only.")
+              print("No Social Songs Bible record yet for", song_id, "- continuing with catalogue and explicitly confirmed facts only.")
+
           title = dash_clean(track.get("title") or track.get("name") or "")
-          artist = dash_clean(campaign.get("artist") or track.get("artist") or "")
+          artist = dash_clean(campaign.get("artist") or catalogue_data.get("artist") or track.get("artist") or "")
           if not artist:
               raise RuntimeError("Campaign artist is missing from the master-catalogue payload; no artist name will be invented.")
           topic = dash_clean(campaign.get("angle") or angle or track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or "")
