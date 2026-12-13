@@ -308,8 +308,8 @@ function platformRule(p){
  const a=line.indexOf("**"),b=line.indexOf("**",a+2);
  const limitLine=lines.find(x=>x.startsWith("- "+p.ruleName+": maximum "));
  const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;
- const shortsTitleLine=lines.find(x=>x.toLowerCase().startsWith("- **youtube shorts:**"));
- const shortsTitleMatch=shortsTitleLine?.match(/SHORTS TITLE:\s*`?\s*\(maximum\s+([0-9,]+)\s+characters\)/i);
+ const shortsTitleLine=lines.find(x=>x.toLowerCase().startsWith("- youtube shorts title: maximum "));
+ const shortsTitleMatch=shortsTitleLine?.match(/maximum\s+([0-9,]+)\s+characters?/i);
  const titleLine=lines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
  const titleMatch=titleLine?.match(/maximum\s+([0-9,]+)\s+characters?/i);
  const titleLimit=p.id==="shorts"&&shortsTitleMatch?Number(shortsTitleMatch[1].replace(/,/g,"")):p.id==="youtube"&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null;
@@ -602,8 +602,8 @@ function campaignRequest(){
   const titleMatch=titleLine?.match(/maximum\s+([\d,]+)\s+characters?/i);
   const youtubeLawLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube video: **"));
   const titleRequired=id==="youtube"&&/use a clear title/i.test(youtubeLawLine||"");
-  const shortsTitleLine=limitLines.find(x=>x.toLowerCase().startsWith("- **youtube shorts:**"));
-  const shortsTitleMatch=shortsTitleLine?.match(/SHORTS TITLE:\s*`?\s*\(maximum\s+([\d,]+)\s+characters\)/i);
+  const shortsTitleLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube shorts title: maximum "));
+  const shortsTitleMatch=shortsTitleLine?.match(/maximum\s+([\d,]+)\s+characters?/i);
   const titleCharacterLimit=titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):id==="shorts"&&shortsTitleMatch?Number(shortsTitleMatch[1].replace(/,/g,"")):null;
   const characterLimitScope=id==="reels"?"PUBLISHABLE CAPTION section only":id==="shorts"?"PUBLISHABLE DESCRIPTION section only":"complete platform copy";
   return {id,name,objective:law.objective,...limits,character_limit_scope:characterLimitScope,title_required:titleRequired||(id==="shorts"&&!!shortsTitleMatch),title_character_limit:titleCharacterLimit};
