@@ -401,13 +401,15 @@ jobs:
                       result[match.group(1).strip()] = match.group(2).strip()
               return result
 
-          # Load the canonical manifest before any profile/link paths are read.
-          manifest = json.loads(pathlib.Path("home-data/strayd/campaign-manifest.json").read_text(encoding="utf-8"))
-
-          profile_path = pathlib.Path("home-data") / (manifest.get("artistProfileFile") or "")
-          rights_path = pathlib.Path("home-data") / (manifest.get("linksAndRightsFile") or "")
+          # Social-owned config maps the two Bibles and local factual references; it is not a third rulebook.
+          manifest_path = pathlib.Path("data/social-config.json")
+          if not manifest_path.is_file():
+              raise RuntimeError("The Social-owned workflow configuration is missing.")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          profile_path = pathlib.Path(manifest.get("artistProfileFile") or "")
+          rights_path = pathlib.Path(manifest.get("linksAndRightsFile") or "")
           if not profile_path.is_file() or not rights_path.is_file():
-              raise RuntimeError("Canonical artist profile or STRAYD links-and-rights reference is missing.")
+              raise RuntimeError("Social-owned artist profile or links-and-rights data is missing.")
           press_destinations = read_markdown_links(rights_path, "Press release destinations")
           support_cta = campaign.get("support_cta") is True
           if not support_cta:
@@ -421,9 +423,9 @@ jobs:
           radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
           artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("DVS RADIO / STRAYD SCENE") or "")
           if not artist_context or not radio_reach or not artist_hub:
-              raise RuntimeError("Campaign is missing verified artist biography, radio reach or official DVS RADIO / STRAYD SCENE destination.")
+              raise RuntimeError("Campaign is missing verified artist biography, radio reach or the Social-owned DVS RADIO destination.")
 
-          canonical_laws = load_laws_corpus(manifest)
+          canonical_laws = load_laws_corpus()
           social_bible_text = canonical_laws["social_bible"]
           press_standard_text = canonical_laws["press_standard"]
           voice_standard_text = canonical_laws["voice_standard"]
@@ -467,12 +469,12 @@ jobs:
               if not active:
                   raise RuntimeError("A required Social Media Bible subsection is missing: " + subsection_heading)
               return "\n".join(found).strip()
-          section_names = manifest.get("campaignSections", {}).get(manifest.get("platformPsychologyFile"), [])
+          section_names = manifest.get("campaignSections", {}).get("BIBLE.md", [])
           if not isinstance(section_names, list) or not section_names:
-              raise RuntimeError("Home manifest has no campaignSections map for the Social Media Bible.")
+              raise RuntimeError("Social config has no campaignSections map for BIBLE.md.")
           section_names = [name for name in section_names if name not in ("1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity")]
           social_sections = [extract_social_section(name) for name in section_names]
-          subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
+          subsection_map = manifest.get("campaignSubsections", {}).get("BIBLE.md", {})
           purpose_heading = "1. Purpose: one song, a coordinated media campaign"
           for subsection_heading in subsection_map.get(purpose_heading, []):
               social_sections.append(extract_social_subsection(purpose_heading, subsection_heading))
