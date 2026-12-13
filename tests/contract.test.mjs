@@ -239,6 +239,7 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
 
 test("MP3 bundle purchase CTA is opt-in and never a default press destination", () => {
   assert.match(html, /id="outBundle"/);
+  assert.doesNotMatch(html, /id="outBundle" checked/);
   assert.match(html, /support_cta:outputEnabled\("bundle"\)/);
   assert.match(html, /pressDestinations\(rights,outputEnabled\("bundle"\)\)/);
   const start = html.indexOf("function pressDestinations(rights,includeBundle=false){");
@@ -257,4 +258,6 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
   assert.match(groqWorkflow, /if not support_cta:/);
   assert.match(groqWorkflow, /If support_cta is false, do not mention the bundle or any payment ask/);
+  assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
+  assert.match(groqWorkflow, /support_destination/);
 });
