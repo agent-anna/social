@@ -1571,14 +1571,14 @@ jobs:
                           raise RuntimeError("Missing Bible-bound Shorts title character limit.")
                       if title_limit and len(shorts_title) > title_limit:
                           issues.append(field + " / " + field + " (Shorts title length " + str(len(shorts_title)) + " exceeds " + str(title_limit) + " characters)")
-                      if spec.get("title_hashtags_allowed") is False and re.search(r"(?<!\\w)#[\\w]+", shorts_title, flags=re.UNICODE):
+                      if spec.get("title_hashtags_allowed") is False and re.search(r"(?<!\w)#[\w]+", shorts_title, flags=re.UNICODE):
                           issues.append(field + " / " + field + " (Shorts title must not contain hashtags)")
                   elif field == "ytTitle":
                       if spec.get("title_required") and not title_limit:
                           raise RuntimeError("Missing Bible-bound YouTube title character limit.")
                       if title_limit and len(checked_text) > title_limit:
                           issues.append(field + " / " + field + " (title length " + str(len(checked_text)) + " exceeds " + str(title_limit) + " characters)")
-                      if spec.get("title_hashtags_allowed") is False and re.search(r"(?<!\\w)#[\\w]+", checked_text, flags=re.UNICODE):
+                      if spec.get("title_hashtags_allowed") is False and re.search(r"(?<!\w)#[\w]+", checked_text, flags=re.UNICODE):
                           issues.append(field + " / " + field + " (YouTube title must not contain hashtags)")
                       continue
 
