@@ -28,7 +28,12 @@ test("the app reads the new Social Bible and canonical home data", () => {
   assert.ok(html.includes('/contents/campaign-output/manual-dahl-preview.json'));
   assert.ok(!html.includes('sources["bible/SOCIAL-BIBLE.md"]'));
   assert.ok(!html.includes('sources["bible/standards/PRESS-RELEASE-STANDARD.md"]'));
-  assert.ok(bible.length > 10000);
+  assert.ok(bible.length > 50000);
+  assert.ok(bible.includes("CORE LAW 1 - MEDIA COMPANY FIRST"));
+  assert.ok(bible.includes("LAW #19"));
+  assert.ok(bible.includes("PART 0A — ANNA OPERATING PROTOCOL"));
+  assert.ok(bible.includes("PART II — PRESS RELEASE STANDARD"));
+  assert.ok(bible.includes("PART III — PRESENTER AND SPOKEN AUDIO STANDARD"));
 });
 
 test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", () => {
@@ -39,6 +44,7 @@ test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", ()
   assert.ok(groqWorkflow.includes("campaign-output/manual-dahl-preview.json"));
   assert.ok(!groqWorkflow.includes("schedule_path.write_text"));
   assert.ok(!groqWorkflow.includes("git add strayd/"));
+  assert.ok(!groqWorkflow.includes("schedule:"));
 });
 
 test("the campaign contains seven platform outputs, mandatory press and presenter copy", () => {
