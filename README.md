@@ -38,7 +38,7 @@ The workflow writes only to `campaign-output/`. It is manual; it has no schedule
 
 - The full international voice list is `voice-data/edge-tts-voices.json`.
 - TEST VOICE is a direct hosted browser audition. It must not dispatch an MP3 workflow or create a file.
-- The current live Neural audition requires Microsoft Edge and a supported online connection.
+- The current browser-side Microsoft Edge Neural WebSocket preview requires Microsoft Edge and a supported online connection.
 - Optional single and batch MP3 creation is a separate, user-initiated GitHub Actions workflow using free `edge-tts`.
 - No paid TTS service, Cloudflare worker or local server is required.
 
