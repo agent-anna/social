@@ -289,5 +289,5 @@ test("preview deployment is manual-only and ships no duplicate Bible or voice ca
   assert.match(previewWorkflow, /cp main-site\/index\.html _site\/index\.html/);
   assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js _site\/preview\//);
   assert.doesNotMatch(previewWorkflow, /app-source\/BIBLE\.md|voice-data/);
-  assert.match(previewWorkflow, /Disallow: \/);
+  assert.ok(previewWorkflow.includes("Disallow: /"));
 });
