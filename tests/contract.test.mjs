@@ -276,7 +276,7 @@ test("the Groq workflow rejects unsupported run modes instead of silently fallin
 
 test("the service worker refreshes the app shell from network before using offline cache", () => {
   assert.doesNotThrow(() => new vm.Script(serviceWorker));
-  assert.match(serviceWorker, /strayd-stage1-shell-v2/);
+  assert.match(serviceWorker, /strayd-stage1-shell-v3/);
   assert.match(serviceWorker, /self\.skipWaiting\(\)/);
   assert.match(serviceWorker, /self\.clients\.claim\(\)/);
   assert.match(serviceWorker, /fetch\(request, \{ cache: isAppShell \? "no-cache" : "default" \}\)/);
