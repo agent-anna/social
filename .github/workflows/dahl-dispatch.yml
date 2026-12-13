@@ -361,6 +361,13 @@ jobs:
           if not profile_path.is_file() or not rights_path.is_file():
               raise RuntimeError("Canonical artist profile or STRAYD links-and-rights reference is missing.")
           press_destinations = read_markdown_links(rights_path, "Press release destinations")
+          support_cta = campaign.get("support_cta") is True
+          if not support_cta:
+              press_destinations = {
+                  label: url for label, url in press_destinations.items()
+                  if label.strip().casefold() != "mp3 + cover art bundle"
+              }
+          support_destination = press_destinations.get("MP3 + cover art bundle", "") if support_cta else ""
           artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
           confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
           radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
@@ -760,13 +767,15 @@ jobs:
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
               "objective": objective, "audience": audience, "theme_or_angle": topic,
+              "support_cta": support_cta,
+              "support_destination": support_destination,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
               "official_song_source": official_song_source,
               "title_integrity_rule": "The complete catalogue title is one song identity. Preserve it exactly. Never split, contrast or compare title and subtitle/parenthetical segments, and never call a segment a second thought. Punctuation does not establish meaning. Use confirmed context for a specific angle; otherwise leave interpretation open.",
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the DJ intro as a separate mandatory asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. YouTube Video must include its exact-title field and separate description. Do not write the press release in this request. Return the required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the DJ intro as a separate mandatory asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. YouTube Video must include its exact-title field and separate description. Include a paid MP3 + cover-art bundle CTA only when support_cta is true, use only support_destination, and never imply that purchase grants redistribution rights. If support_cta is false, do not mention the bundle or any payment ask. Do not write the press release in this request. Return the required JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
