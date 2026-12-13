@@ -1,5 +1,5 @@
-const CACHE = "strayd-stage1-shell-v2";
-const SHELL = ["./", "./index.html"];
+const CACHE = "strayd-stage1-shell-v3";
+const SHELL = ["./", "./index.html", "./social-maker.css"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
