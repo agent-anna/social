@@ -1,13 +1,13 @@
 # DVS RADIO / STRAYD SOCIAL MEDIA BIBLE
 
-**The single authoritative Social Media Bible for the dedicated Social repository.** The Social app and Groq workflow read this file. The separate Songs Bible is maintained in `agent-anna/home/bible/song-bible/`. Do not create duplicate or competing versions of either authority.
+**The authoritative Social Media Bible for this independent Social repository.** Social Maker and Groq read this file directly. The separate `SONGS-BIBLE.md` governs the master catalogue and additive song knowledge. There are exactly two Bibles; do not create duplicates or competing rulebooks.
 
 ## Source and data boundaries
 
 - This Social Media Bible contains the shared DVS operating laws, platform-specific campaign rules, SINGLE OF THE DAY press rules, and presenter voice/broadcast rules.
-- The separate Songs Bible lives in `agent-anna/home/bible/song-bible/`. It stores additive song knowledge by stable catalogue ID; it does not duplicate titles, artwork, release dates or other master metadata.
-- `agent-anna/home/strayd/core-catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's Songs Bible record alongside the master JSON and this Social Media Bible.
-- The artist profile, verified links and rights, Radio schedule, controls and approved-video allowlist remain canonical in `agent-anna/home`. Social reads them; it does not copy or write them.
+- The separate Songs Bible lives in `data/song-knowledge/`. It stores additive song knowledge by stable catalogue ID; it does not duplicate titles, artwork, release dates or other master metadata.
+- `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's Songs Bible record alongside the master JSON and this Social Media Bible.
+- The artist profile, verified links and rights, Radio schedule, controls and approved-video allowlist remain canonical in `this Social repository`. Social reads them; it does not copy or write them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
 
@@ -22,7 +22,7 @@
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
-- The master JSON in `agent-anna/home` is the only source of song identity and structured catalogue metadata. The Songs Bible adds researched knowledge only; it never becomes a second song list.
+- The master JSON in `this Social repository` is the only source of song identity and structured catalogue metadata. The Songs Bible adds researched knowledge only; it never becomes a second song list.
 
 ---
 
@@ -86,43 +86,46 @@ The legacy `martinstrayd/artist` static store is a separate sales system, not a 
 
 The network is collective: each channel contributes its own useful piece, and all pieces point back to the same verified artist, featured song and wider scene.
 
-## PROJECT ARCHITECTURE LAW - THREE AREAS, ONE CATALOGUE, TWO BIBLES
+## SOCIAL REPOSITORY ARCHITECTURE LAW - ONE REPOSITORY, ONE CATALOGUE, TWO BIBLES
 
-**Three areas. One master catalogue. Two connected Bibles. No duplicated song lists.**
+**One independent Social repository. One master catalogue. Two Bibles. No external runtime dependency.**
 
-This is the governing architecture rule for the entire STRAYD / DVS RADIO project. It takes priority over convenience-driven additions, duplicate data stores, and competing implementations.
+Social Maker is built and maintained inside `agent-anna/social`; Home and Radio are not required to run the app or Groq.
 
-### The three areas
+### The two Bibles and one catalogue
 
-1. **Two distinct Bibles** - the Social Media Bible is `agent-anna/social/BIBLE.md`; it governs campaign rules, platform psychology, press releases and presenter/broadcast content. The Songs Bible is `agent-anna/home/bible/song-bible/`; its A-Z index reads the master JSON and its per-song records hold additive researched knowledge. Keep their jobs separate. Do not merge them into one file or create duplicates.
-2. **Social Media** - one maintained Social Maker that reads the Social Media Bible, the selected song's Songs Bible record and the one master catalogue. Keep the workflow simple and accessible. Do not maintain a second song list or copy catalogue records into app-specific data files.
-3. **Catalogue** - one master JSON catalogue and its visual interface. The JSON is the source of truth for song identity and structured metadata. The Songs Bible adds verified knowledge without duplicating those fields. The visual interface reads the JSON; it is not another manually maintained catalogue.
+1. **Social Media Bible - `BIBLE.md`:** identity, 19 operating laws, platform psychology, campaign sequence, press-release standard, presenter and spoken-audio standard.
+2. **Songs Bible - `SONGS-BIBLE.md`:** catalogue schema and maintenance law, stable-ID rules, source classifications, artwork requirements, evidence and verification rules, and the one-song-add procedure.
+3. **Master catalogue - `data/catalog.json`:** the sole structured song list and source for song IDs, exact titles, artwork, source classification and catalogue metadata.
+4. **Additive song knowledge - `data/song-knowledge/<stable-id>.json`:** verified research and artist-supplied knowledge only. It is not another catalogue.
 
-### Consolidation means preserve, reconcile and verify
+### Supporting data is not another authority
 
-- **Consolidate, do not ditch.** Before changing or retiring anything, inventory it and identify useful records, code, rules, links, artwork, metadata, research, approvals, decisions and history.
-- Preserve originals and establish rollback points during migration. Retain legacy files as clearly identified archives or migration backups until their useful content has been reconciled and validation has passed.
-- Merge song records by stable song ID, never by title alone. Preserve every unique record and all useful metadata; document conflicts and unresolved matches rather than silently choosing or deleting data.
-- Preserve the distinction between licensed releases and social-only bonus songs. Social-only bonus songs are real songs, not demos by default.
-- Preserve separate states for discovery, review, user approval, content verification, test approval, production approval and radio selection. One state must never be silently treated as another.
-- A catalogue SONG candidate must have a verified duration from 1:10 through 8:00 inclusive. Items shorter than 1:10 are short-form/social assets, not song records; items longer than 8:00 are live concert/performance assets, not required song-catalogue entries. Keep discovered out-of-range items visible in a review list so the artist can tick them off; do not silently delete them or count them as songs. Duration must come from verified media/platform metadata, never a guess.
-- Song duration classification is not a playback approval. Only released songs that the artist selects or adds to the master JSON are eligible for catalogue playback consideration; Radio additionally requires its separate verified video/source and approval controls. Never auto-add or auto-play a clip, Reel, Short or concert item because of its duration or platform label.
-- Create promotional content for Instagram Reels and YouTube Shorts as well as the five core campaign outputs: TikTok, Instagram feed, X, Facebook and YouTube Video. Reels and Shorts are promotional adaptations of an artist-selected/released song, not catalogue entries or playback selections. The selected song's approved audio/video source and artist-approved excerpt must be used; never treat the promotional cut as a new song.
-- A social-only YouTube release between 1:10 and 8:00 can still be a real song, not a demo by default. It still requires artist selection or addition to the master JSON before it is considered for playback.
-- Video is optional. Missing video must not remove a song from the catalogue or block its visual display; use its artwork where video is unavailable. A recording may be selected for radio only when its actual playback source is verified.
-- The catalogue must support multiple platform references and multiple recordings or versions without creating duplicate song lists.
-- Follow the Catalogue Reconciliation and Migration Map in agent-anna/home/bible/catalogue for stable-ID reconciliation, source-field preservation, conflict handling and no-loss acceptance gates. Do not merge source JSON until those gates pass.
+- `data/artist-profile.md` stores approved artist biography and radio-reach facts.
+- `data/links-and-rights.md` stores approved destinations, contact details and permissions.
+- `data/social-config.json` maps workflow section names and local data paths. It contains no independent campaign laws.
+- `voice-data/edge-tts-voices.json` and the Edge TTS workflow support voice selection, live audition and optional MP3 export.
 
-### Required workflow and migration order
+### Non-negotiable boundaries
 
-1. Audit all relevant repositories, files, data sources, dependencies and live behaviour. Record counts, IDs, links, status fields and known discrepancies before editing.
-2. Protect the current working state and preserve originals so every migration step can be rolled back.
-3. Maintain exactly two connected authorities: the Social Media Bible in the Social repository and the Songs Bible in Home. Reconcile useful rules and research, but do not merge the two Bibles or create parallel copies.
-4. Reconcile the catalogue into one master JSON by stable ID. Validate record counts, unique IDs, metadata retention, classifications and approval history before switching readers.
-5. Clean and validate Social first. It must read the Bibles and the one master catalogue.
-6. Only after Social and the consolidated catalogue pass validation, migrate Radio to read the same catalogue and its explicit radio-selection data.
-7. Do not disturb, replace, disable or redirect the existing live Radio during Social cleanup or catalogue consolidation. Keep it running until a replacement has been tested and a deliberate cutover is approved.
-8. GitBook is a later publishing step. Markdown is the source format now; do not add GitBook complexity to the current build.
+- No Social runtime checkout, fetch, import or API dependency on Home or Radio.
+- No Home manifest, Home catalogue, Radio schedule, Radio controls, Radio allowlist or Radio runtime dependency.
+- No duplicate catalogue list in HTML, JavaScript, workflow inputs or campaign output.
+- No fuzzy title merge, silent record deletion, guessed metadata or unverified rights claims.
+- Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `data/catalog.json`. Radio eligibility is outside this application.
+- Reels and Shorts are promotional outputs, never song records or playback selections.
+- Social campaigns are drafts. Nothing is automatically posted or published.
+- Preserve every imported record and document unresolved data issues; the current 124-record operational snapshot does not prove that the public 150+ catalogue has been fully reconciled.
+
+### Build and acceptance order
+
+1. Validate `data/catalog.json` against `data/catalog.schema.json`; confirm total, unique IDs, exact titles and required fields.
+2. Confirm the artwork grid reads the JSON and presents every record with its cover and complete title.
+3. Confirm the Songs Bible record lookup uses the stable ID and never duplicates master metadata.
+4. Confirm Social Maker reads this Social Media Bible and Songs Bible directly from this repository.
+5. Confirm Groq reads the same two Bibles, local catalogue and local factual references - no external repository checkout.
+6. Confirm all voice audition is direct browser playback and optional MP3 export is a separate GitHub Actions action.
+7. Run the contract suite and workflow Python compile. Report browser, Groq API and audio tests separately; never claim static checks prove those live behaviours.
 
 ### Architecture acceptance test
 
@@ -190,32 +193,32 @@ Order is always Attention -> Trust -> Engagement -> Streaming -> Direct Support/
 Keep every release active, searchable, and ready to dispatch around the clock.
 
 ## LAW #19 - THE STRAYD SCENE IS THE DESTINATION
-The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub listed in the canonical STRAYD Links and Rights reference in agent-anna/home without inventing features or claiming availability that has not been confirmed.
+The daily Single of the Day is the launch hook and today's featured story - it is not the whole campaign. Every campaign promotes the continuing STRAYD scene: its radio experience, independent artist world, growing catalogue, daily discovery ritual and listener community. Treat each single as an invitation into that wider scene. Build anticipation for the launch and give people a reason to return, participate, explore the catalogue and support the artist. The song is the entry point; the STRAYD scene is the destination. Use the verified scene hub listed in the canonical STRAYD Links and Rights reference in this Social repository without inventing features or claiming availability that has not been confirmed.
 
 ## PRESS RELEASE & RIGHTS STANDARD
 - Write a substantial, publication-ready Single of the Day release using the dedicated Part II - Press Release Standard.
 - Use only confirmed song, artist and radio facts supplied to the campaign. Never invent reach, achievements, release details or credits.
-- Use verified destinations and the current licensing language in the canonical STRAYD Links and Rights reference in agent-anna/home. Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
+- Use verified destinations and the current licensing language in the canonical STRAYD Links and Rights reference in this Social repository. Do not describe the catalogue as free to use or royalty-free, and do not grant listener, commercial, advertising or redistribution rights that have not been explicitly approved.
 - The song is the entry point; the STRAYD scene is the destination.
 
 ## Detailed rules and references
 - Part 0A - ANNA Operating Protocol
 - Part III - Presenter and Spoken Audio Standard
 - Part II - Press Release Standard
-- the canonical Verified Links and Catalogue Rights reference in agent-anna/home
+- the canonical Verified Links and Catalogue Rights reference in this Social repository
 - Part I - Social Campaign Rules
-- the canonical master catalogue JSON in agent-anna/home
+- the canonical master catalogue JSON in this Social repository
 
 
 ## SONG BIBLE LAW - ONE MASTER CATALOGUE, GROWING KNOWLEDGE
 
-The Songs Bible is a live knowledge layer joined to the master catalogue, never a second catalogue. Its A-Z interface is in `bible/song-bible/`; per-song JSON records live in `bible/song-bible/records/` and are keyed by the stable song ID. The exact title, artwork, artist identity and structured catalogue facts always come from `strayd/core-catalog.json`. Song knowledge is additive.
+The Songs Bible is a live knowledge layer joined to the master catalogue, never a second catalogue. Its A-Z interface is in `SONGS-BIBLE.md`; per-song JSON records live in `data/song-knowledge/` and are keyed by the stable song ID. The exact title, artwork, artist identity and structured catalogue facts always come from `data/catalog.json`. Song knowledge is additive.
 
 The Song Bible interface must generate its A-Z table of contents and title search from the current master JSON. It must show every master song automatically, including an empty placeholder when no research exists. The operator searches by title; IDs remain internal join keys. Adding a song to the master JSON must make it appear without a second entry or manually maintained index.
 
 Per-song knowledge records may add lyrics and their provenance, song story, recording history, touring cities and venues, dated radio plays, chart entries, press coverage and discovery keywords. Each factual update requires a source and verification state. These records must not duplicate title, artist, artwork, release date or other master-catalogue fields. Radio-play history is evidence only and never grants playback approval.
 
-Follow the Song Bible Architecture document in agent-anna/home/bible/catalogue for the data model, A-Z interface, agent evidence rules and completeness tests. Follow the Catalogue Reader Audit in agent-anna/home/bible/catalogue for the current inventory of maintained and legacy readers. Do not redirect or retire legacy Radio pages until their status is confirmed and a no-loss migration is approved.
+Follow the Song Bible Architecture document in SONGS-BIBLE.md for the data model, A-Z interface, agent evidence rules and completeness tests. Follow the Catalogue Reader Audit in SONGS-BIBLE.md for the current inventory of maintained and legacy readers. Do not redirect or retire legacy Radio pages until their status is confirmed and a no-loss migration is approved.
 
 ---
 
@@ -256,7 +259,7 @@ This file is the Social Media Bible. The app and Groq workflow read it for campa
 
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
-Shared DVS laws and operating protocol are included in Part 0 of this Social Media Bible. Press and presenter standards are included in Parts II and III. The selected song's additive knowledge comes from the Songs Bible; verified artist profile, links and rights, and master catalogue remain canonical read-only data sources in `agent-anna/home`.
+Shared DVS laws and operating protocol are included in Part 0 of this Social Media Bible. Press and presenter standards are included in Parts II and III. The selected song's additive knowledge comes from the Songs Bible; verified artist profile, links and rights, and master catalogue remain canonical read-only data sources in `this Social repository`.
 
 ## 1. Purpose: one song, a coordinated media campaign
 
@@ -311,9 +314,9 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 - Part 0 of this file controls shared DVS identity, mission and the 19 operating laws.
 - Part II of this file controls press copy.
 - Part III of this file controls presenter and spoken-audio rules.
-- The verified artist profile and Links and Rights reference in `agent-anna/home` control approved artist facts and destinations.
-- The master catalogue JSON in `agent-anna/home` controls song metadata and artwork references.
-- The campaign manifest in `strayd/campaign-manifest.json` tells applications which sources to load.
+- The verified artist profile and Links and Rights reference in `this Social repository` control approved artist facts and destinations.
+- The master catalogue JSON in `this Social repository` controls song metadata and artwork references.
+- The campaign manifest in `data/social-config.json` tells applications which sources to load.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
 ## 2A. Verified international radio reach
@@ -453,7 +456,7 @@ Prefer a concrete intriguing premise over empty hype. A strong post makes a pers
 - Never invent lyrics, sound, instruments, arrangement, recording details, collaborators, story origins, rights, statistics, radio stations, countries, events or listener reactions. A title or video URL does not prove what is heard in the recording.
 - Preserve the exact catalogue title and the artist identity **Martin Strayd**. Use both naturally in search-led placements; do not keyword-stuff.
 - Connect song, artist, Single of the Day and official destination with clear natural sentences. The song is the entry point; the STRAYD scene is the destination.
-- Use destinations only from the canonical Links and Rights reference in `agent-anna/home`. Give each post one primary listening or participation route. Never invent song-specific URLs or claim an unverified "link in bio".
+- Use destinations only from the canonical Links and Rights reference in `this Social repository`. Give each post one primary listening or participation route. Never invent song-specific URLs or claim an unverified "link in bio".
 - Use a small number of relevant hashtags within platform limits. Support or bundle links are optional, selected intentionally, never forced into every post.
 
 ## 8. Spoken-readiness and later radio dialogue
@@ -493,7 +496,7 @@ STRAYD visual identity is black and hot pink (#FF1E9C), with the STRAYD wordmark
 
 - Never say the catalogue is free to use or royalty-free. A paid MP3 + cover art bundle is a purchase product, not a grant of redistribution or sharing rights. Do not describe a purchase as permission for noncommercial redistribution.
 - Never grant listener, commercial, advertising, redistribution or AI-training rights.
-- Follow the exact approved rights wording in the canonical Verified Links and Rights reference in agent-anna/home.
+- Follow the exact approved rights wording in the canonical Verified Links and Rights reference in this Social repository.
 - Every card remains editable. Social Maker creates drafts only. Never publish automatically.
 - Before dispatch, verify factual accuracy, unique psychology, links, character count, hashtag count and spoken-readiness.
 
@@ -520,9 +523,9 @@ The complete song title and its official CD-cover artwork lead. Verified artist 
 
 ## Sources of truth
 
-- Artist biography and verified radio reach: `bible/references/ARTIST-AND-RADIO-PROFILE.md`.
-- Exact song title and official artwork: `strayd/core-catalog.json`.
-- Official destinations and contact details: `bible/references/STRAYD-LINKS-AND-RIGHTS.md`.
+- Artist biography and verified radio reach: `data/artist-profile.md`.
+- Exact song title and official artwork: `data/catalog.json`.
+- Official destinations and contact details: `data/links-and-rights.md`.
 - This standard governs the release. Applications and offline fallbacks must load and follow it; they must not maintain competing press rules.
 
 Use the artist-confirmed **150+ songs** figure in the recurring headline. Do not recalculate the public figure from operational JSON records.
@@ -645,7 +648,7 @@ The Bible is the authority. Screen preview, HTML export, PDF export, generated c
 
 # ANNA Voice and Broadcast Standard
 
-Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved links and rights remain in the canonical reference in `agent-anna/home`.
+Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved links and rights remain in the canonical reference in `this Social repository`.
 
 ## Presenter identity
 - The programme is **The Daily Very Show with Veg Anna**.
@@ -669,4 +672,4 @@ Shared DVS laws are in Part 0; Social campaign rules are in Part I; approved lin
 - Keep voice-preview, TTS and MP3-generation implementations separate from editorial rule changes. Do not change working audio systems unless the task explicitly requires it.
 
 ## Rights
-Use the current canonical Verified Links and Catalogue Rights reference in `agent-anna/home`. A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions.
+Use the current canonical Verified Links and Catalogue Rights reference in `this Social repository`. A purchase or download does not itself grant listener, sharing, commercial, advertising or redistribution permissions.
