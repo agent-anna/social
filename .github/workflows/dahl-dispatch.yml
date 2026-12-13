@@ -970,6 +970,7 @@ jobs:
           press_only_user = (
               "Write the song_story field only. The workflow inserts the standfirst, verified artist biography, verified international radio fact, campaign headline, destinations and sign-off. "
               "Do not write about masters, publishing, ownership, licensing, royalties, permissions or rights. "
+              "Do not mention a paid MP3 bundle or payment unless campaign.support_cta is true; if true, use only the supplied canonical support_destination and never imply redistribution rights. "
               "The song is an existing catalogue work featured today, not a new release. Do not mention its original releaseDate or imply a premiere, debut or release today. "
               "Do not invent song history, lyrics, sound, recording details, achievements, countries, stations or listener reactions. "
               "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
