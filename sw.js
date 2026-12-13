@@ -33,7 +33,7 @@ self.addEventListener("fetch", event => {
     url.pathname.endsWith("/");
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: isAppShell ? "no-cache" : "default" })
       .then(response => {
         if (!response.ok) return response;
         return caches.open(CACHE).then(cache =>
