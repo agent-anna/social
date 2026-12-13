@@ -496,11 +496,11 @@ const sessionToken=()=>$("ghPat").value.trim();
 const apiHeaders=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+sessionToken(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"});
 function voiceChoiceName(v){
  const name=String(v.ShortName||"").split("-").pop().replace(/Neural$/i,"");
- return name||String(v.FriendlyName||"").replace(/^Microsoft\\s+/i,"").split(/\\s+Online/i)[0];
+ return name||String(v.FriendlyName||"").replace(/^Microsoft\s+/i,"").split(/\s+Online/i)[0];
 }
 function voiceChoiceCountry(v){
  const label=String(v.LocaleName||v.Locale||"");
- const match=label.match(/\\(([^()]*)\\)\\s*$/);
+ const match=label.match(/\(([^()]*)\)\s*$/);
  return match?match[1]:label||"Country unavailable";
 }
 function voiceSearchRender(){
