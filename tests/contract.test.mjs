@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
+const previewWorkflow = await readFile(new URL("../.github/workflows/social-maker-preview.yml", import.meta.url), "utf8");
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/dahl-dispatch.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
@@ -279,4 +280,14 @@ test("the service worker refreshes the app shell from network before using offli
   assert.match(serviceWorker, /fetch\(request\)/);
   assert.match(serviceWorker, /catch\(\(\)\s*=>\s*caches\.match\(isAppShell \? "\.\/index\.html" : request\)/);
   assert.doesNotMatch(serviceWorker, /caches\.match\(event\.request\)\.then\(hit\s*=>\s*hit\s*\|\|\s*fetch/);
+});
+
+
+test("preview deployment is manual-only and ships no duplicate Bible or voice catalogue", () => {
+  assert.match(previewWorkflow, /workflow_dispatch:/);
+  assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
+  assert.match(previewWorkflow, /cp main-site\/index\.html _site\/index\.html/);
+  assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js _site\/preview\//);
+  assert.doesNotMatch(previewWorkflow, /app-source\/BIBLE\.md|voice-data/);
+  assert.match(previewWorkflow, /Disallow: \/);
 });
