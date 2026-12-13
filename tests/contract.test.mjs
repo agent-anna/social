@@ -277,7 +277,7 @@ test("the service worker refreshes the app shell from network before using offli
   assert.match(serviceWorker, /strayd-stage1-shell-v2/);
   assert.match(serviceWorker, /self\.skipWaiting\(\)/);
   assert.match(serviceWorker, /self\.clients\.claim\(\)/);
-  assert.match(serviceWorker, /fetch\(request\)/);
+  assert.match(serviceWorker, /fetch\(request, \{ cache: isAppShell \? "no-cache" : "default" \}\)/);
   assert.match(serviceWorker, /catch\(\(\)\s*=>\s*caches\.match\(isAppShell \? "\.\/index\.html" : request\)/);
   assert.doesNotMatch(serviceWorker, /caches\.match\(event\.request\)\.then\(hit\s*=>\s*hit\s*\|\|\s*fetch/);
 });
