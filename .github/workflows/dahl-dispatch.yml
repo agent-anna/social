@@ -413,6 +413,8 @@ jobs:
           print("Groq Social Bible context extracted from authoritative BIBLE.md:", social_context_bytes, "bytes.")
           print("Selected platform psychology is supplied from the same Bible in platform_requirements.")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
+          if run_mode not in {"text_only", "press_fit_revision"}:
+              raise RuntimeError("Unsupported Groq workflow mode: " + run_mode)
           if run_mode == "press_fit_revision":
               _revision_bible = pathlib.Path("BIBLE.md").read_text(encoding="utf-8")
               _revision_start = _revision_bible.find("# PART II — PRESS RELEASE STANDARD")
