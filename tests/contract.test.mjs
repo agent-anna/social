@@ -402,3 +402,11 @@ test("GitHub Actions use Node 24-compatible action releases", () => {
   assert.match(previewWorkflow, /actions\/upload-pages-artifact@v5/);
   assert.match(previewWorkflow, /actions\/deploy-pages@v5/);
 });
+
+
+test("Bible keeps the legacy public sales store out of Social and Radio authority", () => {
+  assert.match(bible, /legacy `martinstrayd\/artist` static store is a separate sales system/);
+  assert.match(bible, /public buyer ZIP paths/);
+  assert.match(bible, /browser-only unlock is never proof of payment/);
+  assert.match(bible, /Paid audio must not be exposed through public repository paths/);
+});
