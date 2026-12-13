@@ -367,6 +367,7 @@ test("Shorts title limit is read from the authoritative Bible", () => {
   vm.runInContext(html.slice(start, end), context);
   const rule = vm.runInContext('platformRule({id:"shorts",ruleName:"YouTube Shorts"})', context);
   assert.equal(rule.titleLimit, 100);
+  assert.equal(rule.titleHashtagsAllowed, false);
   assert.ok(rule.limit > 0);
   assert.ok(rule.hashtags >= 0);
 });
@@ -380,6 +381,9 @@ test("Groq enforces platform character, hashtag and title limits from BIBLE.md",
   assert.match(groqWorkflow, /shorts_title_line = next/);
   assert.match(groqWorkflow, /character_limit_scope/);
   assert.match(groqWorkflow, /hashtag_count = len\(re\.findall/);
-  assert.match(bible, /YouTube Shorts title: maximum 100 characters/);
+  assert.match(groqWorkflow, /title_hashtags_allowed/);
+  assert.match(groqWorkflow, /Shorts title must not contain hashtags/);
+  assert.match(groqWorkflow, /YouTube title must not contain hashtags/);
+  assert.match(bible, /YouTube Shorts title: maximum 100 characters; no hashtags/);
   assert.match(bible, /YouTube title: maximum 100 characters/);
 });
