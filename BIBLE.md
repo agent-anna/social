@@ -80,6 +80,8 @@ Connect each daily single to the wider catalogue, themes, moods and artist story
 6. The **Artist and Radio Profile** supplies approved artist biography and verified reach facts. Use only its approved claims; never infer chart positions or additional achievements.
 7. The **master catalogue JSON** remains the single source of song facts. Campaigns must not invent or duplicate song records.
 
+The legacy `martinstrayd/artist` static store is a separate sales system, not a Social or DVS RADIO source. Its hard-coded 74-song list, public buyer ZIP paths, client-side unlock flow and historical sharing language are not authoritative for current catalogue facts, rights or payment verification. Do not import its list, rights wording or payment logic into Social or Radio. Use only the current master catalogue JSON and canonical links-and-rights reference for song identity and rights. Paid audio must not be exposed through public repository paths, and a browser-only unlock is never proof of payment; any future paid delivery requires independently verified server-side payment authorization.
+
 The network is collective: each channel contributes its own useful piece, and all pieces point back to the same verified artist, featured song and wider scene.
 
 ## PROJECT ARCHITECTURE LAW - THREE AREAS, ONE SOURCE OF TRUTH
