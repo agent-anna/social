@@ -246,7 +246,12 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.ok(start >= 0 && end > start, "optional destination filter exists");
   const context = vm.createContext({});
   vm.runInContext(html.slice(start, end), context);
-  const rights = "## Press release destinations\\n- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/\\n- MP3 + cover art bundle: https://tinyurl.com/martinstrayd\\n- Official website: https://strayd.com";
+  const rights = [
+    "## Press release destinations",
+    "- DVS RADIO / STRAYD SCENE: https://radio.strayd.com/",
+    "- MP3 + cover art bundle: https://tinyurl.com/martinstrayd",
+    "- Official website: https://strayd.com"
+  ].join(String.fromCharCode(10));
   assert.doesNotMatch(context.pressDestinations(rights), /MP3 \+ cover art bundle/);
   assert.match(context.pressDestinations(rights, true), /MP3 \+ cover art bundle: https:\/\/tinyurl\.com\/martinstrayd/);
   assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
