@@ -301,3 +301,12 @@ test("the Bible matches selected-platform output and short DJ-intro scope", () =
   assert.match(bible, /When selected, TikTok, Instagram feed, X, Facebook, Reels, YouTube Shorts and YouTube Video each contribute a distinct angle/);
   assert.match(bible, /Stage A also produces a short DJ intro/);
 });
+
+
+test("press release and short DJ intro are mandatory, not misleading toggles", () => {
+  assert.match(html, /PRESS RELEASE - REQUIRED/);
+  assert.match(html, /SHORT DJ INTRO - REQUIRED/);
+  assert.doesNotMatch(html, /id="outPress"|id="outDj"/);
+  assert.match(html, /const outputCheckboxes=\{bundle:'outBundle'/);
+  assert.match(html, /function outputEnabled\(id\)\{const key=outputCheckboxes\[id\];return !key\|\|/);
+});
