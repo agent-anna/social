@@ -749,7 +749,7 @@ jobs:
                   raise RuntimeError("Duplicate selected platform: " + pid)
               item = {
                   field: platform.get(field) for field in
-                  ("id", "name", "objective", "character_limit", "hashtag_limit", "title_required", "title_character_limit")
+                  ("id", "name", "objective", "character_limit", "hashtag_limit", "character_limit_scope", "title_required", "title_character_limit")
                   if platform.get(field) is not None
               }
               label = platform_law_labels[pid]
@@ -1514,6 +1514,9 @@ jobs:
                       "objective": spec.get("objective"),
                       "character_limit": spec.get("character_limit"),
                       "hashtag_limit": spec.get("hashtag_limit"),
+                      "character_limit_scope": spec.get("character_limit_scope"),
+                      "title_required": spec.get("title_required"),
+                      "title_character_limit": spec.get("title_character_limit"),
                       "binding_psychology_rule": spec.get("binding_psychology_rule")
                   })
               repair_properties = {field: {"type": "string"} for field in repair_targets}
