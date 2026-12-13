@@ -603,7 +603,7 @@ jobs:
           if not psychology_path.is_file():
               raise RuntimeError("Platform psychology source is missing: " + str(psychology_path))
           video_source_path = pathlib.Path("home-data") / (manifest.get("verifiedSongVideoSource") or "")
-          if not video_source_path.is_file() or ".." in video_source_path.parts or not str(video_source_path).startswith("strayd/"):
+          if not video_source_path.is_file() or ".." in video_source_path.parts or not str(video_source_path).startswith("home-data/strayd/"):
               raise RuntimeError("Verified song-video source declared by the campaign manifest is missing or invalid.")
           video_source = json.loads(video_source_path.read_text(encoding="utf-8"))
           approved_song_video = next((
