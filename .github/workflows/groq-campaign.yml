@@ -129,30 +129,30 @@ jobs:
                   return ""
               return c
 
-          def load_laws_corpus():
-              bible_path = pathlib.Path("BIBLE.md")
-              if not bible_path.is_file():
-                  raise RuntimeError("The Social Media Bible is missing from this repository.")
-              corpus = bible_path.read_text(encoding="utf-8")
-              if len(corpus.strip()) < 20000:
-                  raise RuntimeError("The Social Media Bible is unexpectedly short; refusing to generate from incomplete rules.")
-              press_start = corpus.find("# PART II — PRESS RELEASE STANDARD")
-              voice_start = corpus.find("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD")
-              if press_start < 0 or voice_start <= press_start:
-                  raise RuntimeError("BIBLE.md must contain the complete press and presenter standards.")
-              result = {
-                  "social_bible": corpus,
-                  "press_standard": corpus[press_start:voice_start].strip(),
-                  "voice_standard": corpus[voice_start:].strip(),
-                  "social_path": "BIBLE.md",
-                  "press_path": "BIBLE.md",
-                  "voice_path": "BIBLE.md"
+          def load_laws_corpus(manifest):
+              required = manifest.get("requiredFiles") or []
+              social_rel = str(manifest.get("platformPsychologyFile") or "").strip()
+              press_rel = next((p for p in required if re.search(r"(^|/)PRESS-RELEASE-STANDARD\.md$", p, re.I)), "")
+              voice_rel = next((p for p in required if re.search(r"(^|/)VOICE-AND-BROADCAST-STANDARD\.md$", p, re.I)), "")
+              if not social_rel or social_rel not in required or not press_rel or not voice_rel:
+                  raise RuntimeError("Home manifest must identify the Social Media Bible, Press Release Standard and Voice/Broadcast Standard.")
+              paths = {
+                  "social_bible": pathlib.Path("home-data") / social_rel,
+                  "press_standard": pathlib.Path("home-data") / press_rel,
+                  "voice_standard": pathlib.Path("home-data") / voice_rel
               }
-              if len(result["press_standard"]) < 4000 or len(result["voice_standard"]) < 1000:
-                  raise RuntimeError("A required Social Media Bible section is unexpectedly short.")
-              print("Social Media Bible loaded from this repository:", len(corpus.encode("utf-8")), "bytes.")
-              print("Press standard loaded from BIBLE.md:", len(result["press_standard"].encode("utf-8")), "bytes.")
-              print("Presenter standard loaded from BIBLE.md:", len(result["voice_standard"].encode("utf-8")), "bytes.")
+              for label, source_path in paths.items():
+                  if ".." in source_path.parts or not str(source_path).startswith("home-data/") or not source_path.is_file():
+                      raise RuntimeError("Canonical Home " + label.replace("_", " ") + " is missing or has an invalid path: " + str(source_path))
+              result = {label: source_path.read_text(encoding="utf-8") for label, source_path in paths.items()}
+              if len(result["social_bible"].strip()) < 10000 or len(result["press_standard"].strip()) < 5000 or len(result["voice_standard"].strip()) < 1000:
+                  raise RuntimeError("A canonical Home Bible or supporting standard is unexpectedly short; refusing to generate from incomplete rules.")
+              print("Home Social Media Bible loaded from", social_rel, ":", len(result["social_bible"].encode("utf-8")), "bytes.")
+              print("Home Press Release Standard loaded from", press_rel, ":", len(result["press_standard"].encode("utf-8")), "bytes.")
+              print("Home Voice/Broadcast Standard loaded from", voice_rel, ":", len(result["voice_standard"].encode("utf-8")), "bytes.")
+              result["social_path"] = str(paths["social_bible"])
+              result["press_path"] = str(paths["press_standard"])
+              result["voice_path"] = str(paths["voice_standard"])
               return result
 
           def extract_bible_limits(corpus_text):
@@ -434,7 +434,7 @@ jobs:
           if not artist_context or not radio_reach or not artist_hub:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or the canonical Home DVS RADIO destination.")
 
-          canonical_laws = load_laws_corpus()
+          canonical_laws = load_laws_corpus(manifest)
           social_bible_text = canonical_laws["social_bible"]
           press_standard_text = canonical_laws["press_standard"]
           voice_standard_text = canonical_laws["voice_standard"]
@@ -478,12 +478,12 @@ jobs:
               if not active:
                   raise RuntimeError("A required Social Media Bible subsection is missing: " + subsection_heading)
               return "\n".join(found).strip()
-          section_names = manifest.get("campaignSections", {}).get("BIBLE.md", [])
+          section_names = manifest.get("campaignSections", {}).get(manifest.get("platformPsychologyFile"), [])
           if not isinstance(section_names, list) or not section_names:
-              raise RuntimeError("Social config has no campaignSections map for BIBLE.md.")
+              raise RuntimeError("Home manifest has no campaignSections map for the Social Media Bible.")
           section_names = [name for name in section_names if name not in ("1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity")]
           social_sections = [extract_social_section(name) for name in section_names]
-          subsection_map = manifest.get("campaignSubsections", {}).get("BIBLE.md", {})
+          subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           purpose_heading = "1. Purpose: one song, a coordinated media campaign"
           for subsection_heading in subsection_map.get(purpose_heading, []):
               social_sections.append(extract_social_subsection(purpose_heading, subsection_heading))
@@ -492,7 +492,7 @@ jobs:
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
           if social_context_bytes > 26000:
               raise RuntimeError("Selected Social Media Bible and presenter-standard sections exceed the safe prompt budget; refine the Social config section map before calling Groq.")
-          print("Groq Social Media Bible context extracted from BIBLE.md:", social_context_bytes, "bytes.")
+          print("Groq Social Media Bible context extracted from Home manifest:", social_context_bytes, "bytes.")
           print("Selected platform psychology is supplied separately from the same Social Media Bible in platform_requirements.")
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode not in {"text_only", "press_fit_revision"}:
@@ -500,7 +500,7 @@ jobs:
           if run_mode == "press_fit_revision":
               _revision_standard = press_standard_text
               if "## Approved recurring copy" not in _revision_standard:
-                  raise RuntimeError("The Press Release Standard section in BIBLE.md is incomplete.")
+                  raise RuntimeError("The canonical Home Press Release Standard is incomplete.")
               _revision_story_range = re.search(
                   r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
                   _revision_standard, re.I
@@ -735,11 +735,11 @@ jobs:
               "facebook": "Facebook", "reels": "Instagram Reels",
               "shorts": "YouTube Shorts", "youtube": "YouTube Video"
           }
-                    # Read platform labels and limits from the Social Media Bible in this repository.
+                    # Read platform labels and limits from the canonical Home Social Media Bible.
           # Do not depend on the cleaned prompt corpus preserving Markdown syntax.
-          psychology_path = pathlib.Path("BIBLE.md")
+          psychology_path = pathlib.Path("home-data") / manifest.get("platformPsychologyFile", "")
           if not psychology_path.is_file():
-              raise RuntimeError("Social Media Bible is missing: " + str(psychology_path))
+              raise RuntimeError("Home Social Media Bible is missing: " + str(psychology_path))
           catalogue_video_url = str(track.get("youtube") or "").strip()
           def fetch_public_video_context(video_url):
               # Read public metadata from a catalogue-linked YouTube page; never download audio/video.
@@ -1011,7 +1011,7 @@ jobs:
           # Generate the world-media press release separately so selected social channels
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
           if "## Approved recurring copy" not in press_standard_text:
-              raise RuntimeError("The Press Release Standard section in BIBLE.md is incomplete.")
+              raise RuntimeError("The canonical Home Press Release Standard is incomplete.")
           _story_range_match = re.search(
               r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
               press_standard_text, re.I
