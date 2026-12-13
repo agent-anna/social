@@ -14,7 +14,7 @@
 </nav>
 <section class="tab-panel active" data-tab-panel="select" id="tabSelect" role="tabpanel" aria-labelledby="tabButtonSelect" tabindex="-1">
 <div class="section-kicker">STAGE 01 / SOURCE MATERIAL</div><div class="section-heading"><div><h2>Choose your record</h2><p>Browse the Home master catalogue. Artwork and song identity come directly from the one canonical JSON source.</p></div></div>
-<div class="catalogue-sourcebar"><div><strong>ONE MASTER CATALOGUE / TWO HOME BIBLES</strong><span>Social Maker reads the Home Social Media Bible and the selected song's Home Songs Bible record. The master JSON remains the only song list; Radio permissions stay separate.</span></div><div class="catalogue-source-links"><a href="https://github.com/agent-anna/home/blob/cleanup/consolidate-social-bible/bible/SOCIAL-BIBLE.md" target="_blank" rel="noopener noreferrer">SOCIAL MEDIA BIBLE ↗</a><a href="https://github.com/agent-anna/home/blob/cleanup/consolidate-social-bible/bible/song-bible/index.html" target="_blank" rel="noopener noreferrer">SONGS BIBLE ↗</a><a href="https://github.com/agent-anna/home/blob/cleanup/consolidate-social-bible/strayd/core-catalog.json" target="_blank" rel="noopener noreferrer">MASTER SONG JSON ↗</a></div></div><div class="record-booth"><section class="record-browser" aria-label="Visual STRAYD record catalogue"><div class="catalogue-search"><label for="songSearch">SEARCH YOUR STRAYD RECORDS</label><input id="songSearch" type="search" placeholder="Find a song by title or catalogue ID…" autocomplete="off"><span class="small" id="songHelp">Select the original CD artwork or complete title. The large preview shows the exact master-catalogue record.</span><div class="catalogue-filters"><div><label for="catalogueFilter">RECORD SOURCE</label><select id="catalogueFilter"><option value="all">ALL MASTER RECORDS</option><option value="licensed">LICENSED RELEASES</option><option value="youtube_only">YOUTUBE-ONLY BONUS</option><option value="official-release">OFFICIAL RELEASES</option></select></div></div><p class="small" id="catalogueResults" role="status" aria-live="polite">Loading the master catalogue…</p></div><div id="songGrid" class="record-grid" role="group" aria-label="Song artwork and title choices" tabindex="0"><p class="small">Loading STRAYD record artwork…</p></div><select id="songSelect" class="visually-hidden-select" tabindex="-1" aria-hidden="true"></select></section><aside class="record-feature"><div class="feature-label">NOW SELECTED</div><div id="songDetails" class="song hero-song" aria-live="polite"><div class="meta">Original artwork appears here.</div><div><h3>No song selected</h3><p class="meta">Choose a record from the artwork gallery.</p></div></div><p id="songBibleStatus" class="small" role="status" aria-live="polite">Song Bible knowledge will appear for the selected song.</p></aside></div>
+<div class="catalogue-sourcebar"><div><strong>ONE SOCIAL CATALOGUE / TWO BIBLES</strong><span>This Social repository owns the master song JSON, Songs Bible and Social Media Bible. No Home or Radio repository is required to run this studio.</span></div><div class="catalogue-source-links"><a href="https://github.com/agent-anna/social/blob/migration/real-social-maker/BIBLE.md" target="_blank" rel="noopener noreferrer">SOCIAL MEDIA BIBLE ↗</a><a href="https://github.com/agent-anna/social/blob/migration/real-social-maker/SONGS-BIBLE.md" target="_blank" rel="noopener noreferrer">SONGS BIBLE ↗</a><a href="https://github.com/agent-anna/social/blob/migration/real-social-maker/data/catalog.json" target="_blank" rel="noopener noreferrer">MASTER SONG JSON ↗</a></div></div><div class="record-booth"><section class="record-browser" aria-label="Visual STRAYD record catalogue"><div class="catalogue-search"><label for="songSearch">SEARCH YOUR STRAYD RECORDS</label><input id="songSearch" type="search" placeholder="Find a song by title or catalogue ID…" autocomplete="off"><span class="small" id="songHelp">Select the original CD artwork or complete title. The large preview shows the exact master-catalogue record.</span><div class="catalogue-filters"><div><label for="catalogueFilter">RECORD SOURCE</label><select id="catalogueFilter"><option value="all">ALL MASTER RECORDS</option><option value="licensed">LICENSED RELEASES</option><option value="youtube_only">YOUTUBE-ONLY BONUS</option><option value="official-release">OFFICIAL RELEASES</option></select></div></div><p class="small" id="catalogueResults" role="status" aria-live="polite">Loading the master catalogue…</p></div><div id="songGrid" class="record-grid" role="group" aria-label="Song artwork and title choices" tabindex="0"><p class="small">Loading STRAYD record artwork…</p></div><select id="songSelect" class="visually-hidden-select" tabindex="-1" aria-hidden="true"></select></section><aside class="record-feature"><div class="feature-label">NOW SELECTED</div><div id="songDetails" class="song hero-song" aria-live="polite"><div class="meta">Original artwork appears here.</div><div><h3>No song selected</h3><p class="meta">Choose a record from the artwork gallery.</p></div></div><p id="songBibleStatus" class="small" role="status" aria-live="polite">Song Bible knowledge will appear for the selected song.</p></aside></div>
 <div class="brief-strip"><div><label for="objective">CAMPAIGN OBJECTIVE</label><select id="objective"><option value="discovery">Discover the song and STRAYD scene</option><option value="conversation">Start a real conversation</option><option value="identity">Build listener identity and connection</option><option value="return">Encourage listeners to return</option></select></div><div><label for="angle">CONFIRMED EDITORIAL ANGLE (OPTIONAL)</label><input id="angle" type="text" placeholder="Only add a fact or angle you know is true"></div></div>
 <div class="tab-footer"><span class="small">01 / 03 · Select the exact song before moving on.</span><button type="button" data-go-tab="configure">NEXT: VOICE & CHANNELS →</button></div>
 </section>
@@ -69,40 +69,30 @@ const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
 function cached(path){try{const raw=localStorage.getItem(CACHE_PREFIX+path);if(!raw)return null;const item=JSON.parse(raw);if(item.version!==2||typeof item.text!=="string"||!Number.isFinite(item.savedAt))return null;return{text:item.text,stale:Date.now()-item.savedAt>CACHE_MAX_AGE_MS}}catch(e){return null}}
 function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.stringify({version:2,savedAt:Date.now(),text:value}))}catch(e){}}
-async function loadText(path,base=HOME_RAW,cacheKey="home:"+path){try{const response=await fetch(base+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(cacheKey,text);return{text,source:"online"}}catch(error){const old=cached(cacheKey);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
-function pressStandardText(){return PRESS_PATH?sources[PRESS_PATH]?.text||"":""}
-function socialBibleText(){return manifest?.platformPsychologyFile?sources[manifest.platformPsychologyFile]?.text||"":""}
+async function loadText(path,base=SOCIAL_RAW,cacheKey="social:"+path){try{const response=await fetch(base+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(cacheKey,text);return{text,source:"online"}}catch(error){const old=cached(cacheKey);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
+function pressStandardText(){return sources["BIBLE.md"]?.text||""}
+function socialBibleText(){return sources["BIBLE.md"]?.text||""}
 async function loadSources(){try{
- const manifestItem=await loadText(MANIFEST_PATH,HOME_RAW,"home:"+MANIFEST_PATH);manifest=JSON.parse(manifestItem.text);sources[MANIFEST_PATH]=manifestItem;
- const required=manifest.requiredFiles||[];
- if(!Array.isArray(required)||!required.length)throw Error("The Home campaign manifest has no requiredFiles list.");
- if(!manifest.masterCatalogueFile)throw Error("The Home manifest does not declare the one master catalogue.");
- CATALOG_PATH=manifest.masterCatalogueFile;
- if(!manifest.platformPsychologyFile||!required.includes(manifest.platformPsychologyFile))throw Error("The Home manifest does not declare the Social Media Bible.");
- if(!manifest.songsBible?.recordsPath||!manifest.songsBible?.schemaFile||!manifest.songsBible?.indexFile)throw Error("The Home manifest does not define the Songs Bible index, record path and schema.");
- PRESS_PATH=required.find(path=>/(^|\/)PRESS-RELEASE-STANDARD\.md$/i.test(path))||"";
- VOICE_PATH=required.find(path=>/(^|\/)VOICE-AND-BROADCAST-STANDARD\.md$/i.test(path))||"";
- PROFILE_PATH=manifest.artistProfileFile||"";LINKS_PATH=manifest.linksAndRightsFile||"";SONG_BIBLE_SCHEMA_PATH=manifest.songsBible.schemaFile;
- if(!PRESS_PATH||!VOICE_PATH||!PROFILE_PATH||!LINKS_PATH)throw Error("The Home manifest is missing a required Press, Voice, Profile or Rights source.");
- for(const sourcePath of [manifest.platformPsychologyFile,PRESS_PATH,VOICE_PATH,PROFILE_PATH,LINKS_PATH,SONG_BIBLE_SCHEMA_PATH])if(!required.includes(sourcePath))throw Error("The Home manifest requiredFiles list is missing "+sourcePath+".");
- const requiredPaths=[...new Set([CATALOG_PATH,manifest.platformPsychologyFile,PRESS_PATH,VOICE_PATH,PROFILE_PATH,LINKS_PATH,SONG_BIBLE_SCHEMA_PATH])];
- const loaded=await Promise.all(requiredPaths.map(async sourcePath=>{const item=await loadText(sourcePath,HOME_RAW,"home:"+sourcePath);sources[sourcePath]=item;return{path:sourcePath,source:item.source}}));
- if(!socialBibleText()||!pressStandardText()||!sources[VOICE_PATH]?.text)throw Error("The Home Social Media Bible or supporting standards did not load.");
+ const requiredPaths=[CATALOG_PATH,"BIBLE.md","SONGS-BIBLE.md",PROFILE_PATH,LINKS_PATH,SONG_BIBLE_SCHEMA_PATH,"data/catalog.schema.json","data/social-config.json"];
+ const loaded=await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
+ const campaignBible=socialBibleText();
+ if(!campaignBible.includes("# PART II — PRESS RELEASE STANDARD")||!campaignBible.includes("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD"))throw Error("The Social Media Bible is missing its press or presenter standards.");
+ if(!sources["SONGS-BIBLE.md"].text.includes("data/catalog.json")||!sources["SONGS-BIBLE.md"].text.includes("stable ID"))throw Error("The Songs Bible does not define the Social catalogue contract.");
  catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
  songBibleSchema=JSON.parse(sources[SONG_BIBLE_SCHEMA_PATH].text);
- if(!songBibleSchema.properties?.songId)throw Error("The canonical Songs Bible schema is missing its stable songId field.");
+ if(!songBibleSchema.properties?.songId)throw Error("The Social Songs Bible schema is missing its stable songId field.");
  const rights=sources[LINKS_PATH].text,radioLine=rights.split("\n").find(line=>line.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
- if(!radioLine)throw Error("The canonical Home Links and Rights reference is missing the DVS RADIO destination.");
+ if(!radioLine)throw Error("The Social-owned links data is missing the DVS RADIO destination.");
  radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
- if(!/^https:\/\//i.test(radioUrl))throw Error("The canonical DVS RADIO destination is not a valid HTTPS URL.");
+ if(!/^https:\/\//i.test(radioUrl))throw Error("The Social-owned DVS RADIO destination is not a valid HTTPS URL.");
  $("artistFooter").textContent=approvedOwnershipFooter();
- renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" records";$("videoCount").textContent="2 HOME BIBLES";
- const offline=loaded.some(x=>x.source.startsWith("saved offline"))||manifestItem.source.startsWith("saved offline");
- const stale=loaded.some(x=>x.source.includes("older than 7 days"))||manifestItem.source.includes("older than 7 days");
- setStatus("Home master catalogue, Social Media Bible, Songs Bible schema and supporting standards loaded. The selected song's knowledge record is joined by stable ID. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved Home source copies are being used where needed.":"Fresh Home sources are saved for offline use after this visit."),stale?"warn":"good");
- $("referenceStatus").innerHTML=[{path:MANIFEST_PATH,source:manifestItem.source},...loaded].map(x=>"<div>✓ "+safe(x.path)+" <span class='count'>("+safe(x.source)+")</span></div>").join("");
+ renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" records";$("videoCount").textContent="2 BIBLES · SOCIAL-OWNED";
+ const offline=loaded.some(item=>item.source.startsWith("saved offline"));
+ const stale=loaded.some(item=>item.source.includes("older than 7 days"));
+ setStatus("Social-owned master catalogue, Songs Bible, Social Media Bible and factual references loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved Social source copies are being used where needed.":"All production sources are inside this Social repository."),stale?"warn":"good");
+ $("referenceStatus").innerHTML=loaded.map(item=>"<div>✓ "+safe(item.path)+" <span class='count'>("+safe(item.source)+")</span></div>").join("");
  const restored=restoreDraft();if(!restored&&catalogue.songs.length){selectSong(catalogue.songs[0].id);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
-}catch(error){setStatus("Home source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The Social Maker will not create a second catalogue or use a Social-owned copy. Reconnect to the Home sources and reload."}}
+}catch(error){setStatus("Social repository source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The Social Maker will not fall back to Home or Radio. Check the Social-owned files and reload."}}
 function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
 function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artwork prefix","Canonical artwork base"],["Legacy artist portal prefix","Canonical artist portal base"]];
 for(const pair of pairs){const old=getSourceValue(rights,pair[0]),fresh=getSourceValue(rights,pair[1]);if(old&&fresh&&out.startsWith(old))out=fresh+out.slice(old.length)}return out}
@@ -147,17 +137,17 @@ async function loadSongBibleKnowledge(song){
  if(!id||!panel)return;
  panel.textContent="Songs Bible: checking the selected song's knowledge record…";
  try{
-  const path=manifest.songsBible.recordsPath+encodeURIComponent(id)+".json";
+  const path="data/song-knowledge/"+encodeURIComponent(id)+".json";
   let record=songBibleCache[id];
   if(!record){
-   const response=await fetch(HOME_RAW+path,{cache:"no-store"});
+   const response=await fetch(SOCIAL_RAW+path,{cache:"no-store"});
    if(response.status===404)throw Object.assign(new Error("No Song Bible record exists yet."),{notFound:true});
    if(!response.ok)throw new Error("HTTP "+response.status);
    record=await response.json();
-   if(!record||record.songId!==id)throw new Error("The Home Songs Bible record ID does not match the selected Home master-catalogue song.");
+   if(!record||record.songId!==id)throw new Error("The Social Songs Bible record ID does not match the selected Social catalogue song.");
    const forbidden=["id","catalogCode","title","artist","art","artwork","releaseDate","portal","youtube","liveAlbum","audio"];
    const duplicate=forbidden.find(key=>Object.prototype.hasOwnProperty.call(record,key));
-   if(duplicate)throw new Error("The Home Songs Bible record duplicates Home master-catalogue field "+duplicate+".");
+   if(duplicate)throw new Error("The Social Songs Bible record duplicates Social master-catalogue field "+duplicate+".");
    songBibleCache[id]=record;
   }
   if(request!==songBibleRequest)return;
@@ -180,7 +170,7 @@ function titlePrompt(title){
 function catalogueArtist(){const value=String(catalogue?.artist||"").trim();if(!value)throw Error("The master catalogue has no artist name. The campaign was stopped rather than inventing one.");return value;}
 function approvedCampaignHeadline(){const standard=pressStandardText();const value=readPressAnchor(standard,"Campaign headline");if(!value)throw Error("The Press Release Standard has no approved campaign headline.");return value;}
 function approvedDiscoveryHeading(){const standard=pressStandardText();const value=readPressAnchor(standard,"Discovery heading");if(!value)throw Error("The Press Release Standard has no approved discovery heading.");return value;}
-function approvedOwnershipFooter(){const rights=sources[LINKS_PATH]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The canonical Home ownership footer is missing from Links and Rights.");return value;}
+function approvedOwnershipFooter(){const rights=sources[LINKS_PATH]?.text||"";const value=readProfileSection(rights,"Ownership footer");if(!value)throw Error("The Social-owned ownership footer is missing from Links and Rights.");return value;}
 function isArtistSubhead(line){const value=String(line||"").trim();const artist=catalogueArtist();return (value.startsWith(artist+"'s ")||value.startsWith(artist+"’s "))&&/spotlight|discovery/i.test(value);}
 function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Social master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Social master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(song.catalogCode!==id)throw Error("Catalogue code must equal stable ID for "+id);if(!String(song.title||"").trim())throw Error("Social master catalogue record "+id+" has no title.");if(!["licensed","youtube_only","official-release"].includes(song.sourceType))throw Error("Unknown sourceType for "+id);}return data;}
 function readProfileSection(text,heading){
