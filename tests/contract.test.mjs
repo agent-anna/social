@@ -310,3 +310,26 @@ test("press release and short DJ intro are mandatory, not misleading toggles", (
   assert.match(html, /const outputCheckboxes=\{bundle:'outBundle'/);
   assert.match(html, /function outputEnabled\(id\)\{const key=outputCheckboxes\[id\];return !key\|\|/);
 });
+
+
+test("video READ, Neural preview and MP3 use only the explicit voiceover section", () => {
+  const start = html.indexOf("function speechText(text){");
+  const end = html.indexOf("function campaignAudioIdentity()", start);
+  assert.ok(start >= 0 && end > start, "spoken text helpers exist");
+  const context = vm.createContext({});
+  vm.runInContext(html.slice(start, end), context);
+  const brief = [
+    "VIDEO CONCEPT: A title-led vertical clip.",
+    "VOICEOVER SCRIPT:",
+    "The title makes you curious. This is ADHD by STRAYD.",
+    "ARTIST-APPROVED SONG EXCERPT: Insert the approved music excerpt.",
+    "END CARD: DVS RADIO."
+  ].join(String.fromCharCode(10));
+  assert.equal(context.spokenAssetText("reels", brief), "The title makes you curious. This is ADHD by Strayed.");
+  assert.equal(context.spokenAssetText("shorts", "VOICEOVER SCRIPT: NONE\\nSHOT LIST: no narration"), "");
+  assert.equal(context.spokenAssetText("tiktok", "A platform post #STRAYD"), "A platform post");
+  assert.match(html, /spokenAssetText\(id,\$\("asset_"\+id\)\.value\)/);
+  assert.match(html, /text:spoken\}/);
+  assert.match(groqWorkflow, /VOICEOVER SCRIPT: section/);
+  assert.match(bible, /VOICEOVER SCRIPT:\\` section/);
+});
