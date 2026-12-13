@@ -5,7 +5,7 @@ Dedicated Social Campaign Studio repository. The production app, campaign engine
 ## Operating architecture
 
 - Social rules: BIBLE.md is the single authoritative rulebook. It contains the DVS Master Bible and 19 operating laws, ANNA Operating Protocol, Social Campaign Bible, Press Release Standard and Voice/Broadcast Standard. Both the app and Groq workflow read this file. Old Social and press Bible copies in home are no longer loaded by the app or Groq writer.
-- Groq: .github/workflows/dahl-dispatch.yml runs in this repository. It reads BIBLE.md, generates seven platform-native promotional outputs, the mandatory SINGLE OF THE DAY press release and a separate DJ spoken adaptation, then validates originality and required fields.
+- Groq: .github/workflows/dahl-dispatch.yml runs in this repository. It reads BIBLE.md, generates the selected platform-native promotional outputs (up to seven), the mandatory SINGLE OF THE DAY press release and a separate DJ spoken adaptation, then validates originality and required fields.
 - Canonical song facts: agent-anna/home/strayd/core-catalog.json remains the only master catalogue. The workflow checks out home read-only under home-data/; it does not copy catalogue data into this repository.
 - Other canonical references: artist profile, links/rights, Radio schedule, controls, allowlist and verified-video data remain in home and are read-only inputs.
 - Results: manual Groq output and usage records are stored under campaign-output/ in this repository. The Social workflow has no schedule trigger and no Radio write path.
