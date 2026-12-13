@@ -8,7 +8,7 @@ const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8
 const contractWorkflow = await readFile(new URL("../.github/workflows/social-contract.yml", import.meta.url), "utf8");
 const previewWorkflow = await readFile(new URL("../.github/workflows/social-maker-preview.yml", import.meta.url), "utf8");
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
-const groqWorkflow = await readFile(new URL("../.github/workflows/dahl-dispatch.yml", import.meta.url), "utf8");
+const groqWorkflow = await readFile(new URL("../.github/workflows/groq-campaign.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
 const bible = await readFile(new URL("../BIBLE.md", import.meta.url), "utf8");
 
@@ -28,7 +28,7 @@ test("the app reads the new Social Bible and canonical home data", () => {
   assert.ok(html.includes("verifiedSongVideoSource"));
   assert.ok(html.includes('REPO_API="https://api.github.com/repos/agent-anna/social"'));
   assert.ok(html.includes('SOCIAL_BRANCH="migration/real-social-maker"'));
-  assert.ok(html.includes('/contents/campaign-output/manual-dahl-preview.json'));
+  assert.ok(html.includes('/contents/campaign-output/manual-groq-preview.json'));
   assert.ok(!html.includes('sources["bible/SOCIAL-BIBLE.md"]'));
   assert.ok(!html.includes('sources["bible/standards/PRESS-RELEASE-STANDARD.md"]'));
   assert.ok(bible.length > 50000);
@@ -44,7 +44,7 @@ test("Groq runs in the new repo, reads BIBLE.md and cannot write Radio data", ()
   assert.ok(groqWorkflow.includes('pathlib.Path("BIBLE.md")'));
   assert.ok(groqWorkflow.includes("Authoritative Social Bible loaded from BIBLE.md"));
   assert.ok(groqWorkflow.includes("home-data/strayd/core-catalog.json"));
-  assert.ok(groqWorkflow.includes("campaign-output/manual-dahl-preview.json"));
+  assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.ok(!groqWorkflow.includes("schedule_path.write_text"));
   assert.ok(!groqWorkflow.includes("git add strayd/"));
   assert.ok(!groqWorkflow.includes("schedule:"));
