@@ -316,9 +316,11 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 
 ## 2A. Verified international radio reach
 
-Use the exact current **Verified world radio reach** wording from `agent-anna/home/bible/references/ARTIST-AND-RADIO-PROFILE.md` when it adds genuine value to a campaign. This profile is the single authority for the current claim.
+The approved international radio milestone is **11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS**.
 
-Do not maintain or infer a separate country, station, spin or audience count in this Bible. Do not derive broadcast reach from radio-player country presets, station lists, schedules or a presumed station-to-country mapping. If the profile does not verify a detail, omit it.
+The 11 artist-confirmed countries are Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨.
+
+Keep the measures distinct: **12 radio spins is not 12 radio stations.** Use the figures selectively where they strengthen a campaign; do not force them into every post. Never invent station names, audience figures, broadcast schedules or a one-to-one station-to-country mapping.
 
 ## 3. The campaign's psychological sequence
 
@@ -523,7 +525,7 @@ The complete song title and its official CD-cover artwork lead. Verified artist 
 
 Use the artist-confirmed **150+ songs** figure in the recurring headline. Do not recalculate the public figure from operational JSON records.
 
-Verified world radio reach is read verbatim from `agent-anna/home/bible/references/ARTIST-AND-RADIO-PROFILE.md`. Do not maintain a duplicate statement or infer country, station, spin, audience, schedule, syndication, premiere or exclusivity claims.
+Use the artist-confirmed statement **11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS**, with the verified country list in this Bible and the canonical artist profile. Do not convert spins into stations or infer station names, audiences, schedules, syndication, premieres or exclusivity.
 
 The written presenter name is **Veg Anna**. **Vegch Anna** is pronunciation guidance for speech only.
 
@@ -565,7 +567,7 @@ Do not add an ownership paragraph, legal footer or rights statement.
 
 Target a polished half-to-three-quarter A4 page, including the CD artwork and destination block. The complete release should contain approximately 220-320 words of editorial copy before destinations. Do not pad to reach a word count. A shorter release with a compelling, properly developed story is better than a longer release full of repeated slogans.
 
-Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved international radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Use the exact current radio-reach wording from the canonical artist profile. Do not add country lists, station counts or spin figures unless that profile explicitly verifies them. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
+Every paragraph must contribute a new fact, a meaningful angle or a useful invitation. Lead with the song and the news, not a long artist biography. State the approved international radio-reach fact once, in the combined artist-and-radio context paragraph; do not repeat it in the standfirst. Use the 11-country, six-continent and 12-spin figures accurately. The full country list may be included when useful, but must not overwhelm the song story. Never describe 12 spins as 12 stations. Avoid repeating the headline, explaining the daily concept several times, stacking generic calls to action, or using empty phrases such as "remarkable independent catalogue" without evidence or context.
 
 The song-specific story should normally contain approximately 70-100 words in two substantial paragraphs. It is the editorial centre of the release, not a token insert. Use verified details where available. If only the title and catalogue facts are known, make the interpretation engaging but clearly interpretive; never invent a backstory, lyrics or recording details.
 
@@ -591,7 +593,7 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 **Campaign headline**
 
-"ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY."
+"ONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY."
 
 **Approved standfirst**
 
@@ -601,9 +603,13 @@ Never invent lyrics, instruments, vocals, tempo, arrangement, production, record
 
 "Martin Strayd's [exact complete song title] takes the spotlight as today's SINGLE OF THE DAY."
 
-**Verified radio reach source**
+**Approved international radio fact**
 
-Read the exact current **Verified world radio reach** section from `agent-anna/home/bible/references/ARTIST-AND-RADIO-PROFILE.md`. This is the only approved source; do not copy a separate country or station list into this Bible.
+"11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS"
+
+Countries: Montenegro 🇲🇪 · Nigeria 🇳🇬 · Philippines 🇵🇭 · Australia 🇦🇺 · Chile 🇨🇱 · Canada 🇨🇦 · Indonesia 🇮🇩 · France 🇫🇷 · Thailand 🇹🇭 · USA 🇺🇸 · Ecuador 🇪🇨
+
+Use this artist-confirmed milestone accurately. Twelve spins are not twelve stations. The canonical artist profile remains the factual reference.
 
 **Presenter sign-off**
 
