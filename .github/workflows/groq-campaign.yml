@@ -49,13 +49,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: true
-      - name: Checkout canonical Home sources
-        uses: actions/checkout@v7
-        with:
-          repository: agent-anna/home
-          ref: cleanup/consolidate-social-bible
-          path: home-data
-          persist-credentials: false
       - name: Generate campaign copy with Groq
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_KEY }}
@@ -87,12 +80,12 @@ jobs:
           tts_voice = (os.environ.get("TTS_VOICE") or "en-US-LunaNeural").strip() or "en-US-LunaNeural"
           local_today = datetime.datetime.now(ZoneInfo("Asia/Bangkok")).date()
           today = local_today.strftime("%B %d, %Y")
-          home_manifest_path = pathlib.Path("home-data/strayd/campaign-manifest.json")
-          if not home_manifest_path.is_file():
-              raise RuntimeError("The canonical Home campaign manifest is missing.")
-          manifest = json.loads(home_manifest_path.read_text(encoding="utf-8"))
-          if not isinstance(manifest, dict) or not manifest.get("masterCatalogueFile") or not manifest.get("songsBible"):
-              raise RuntimeError("The Home campaign manifest does not define the master catalogue and Songs Bible.")
+          social_config_path = pathlib.Path("data/social-config.json")
+          if not social_config_path.is_file():
+              raise RuntimeError("The Social-owned workflow configuration is missing.")
+          manifest = json.loads(social_config_path.read_text(encoding="utf-8"))
+          if not isinstance(manifest, dict) or manifest.get("platformPsychologyFile") != "BIBLE.md":
+              raise RuntimeError("Social config must point campaign rules to this repository's BIBLE.md.")
 
           def dash_clean(s):
               txt = str(s or "")
@@ -130,29 +123,29 @@ jobs:
               return c
 
           def load_laws_corpus(manifest):
-              required = manifest.get("requiredFiles") or []
-              social_rel = str(manifest.get("platformPsychologyFile") or "").strip()
-              press_rel = next((p for p in required if re.search(r"(^|/)PRESS-RELEASE-STANDARD\.md$", p, re.I)), "")
-              voice_rel = next((p for p in required if re.search(r"(^|/)VOICE-AND-BROADCAST-STANDARD\.md$", p, re.I)), "")
-              if not social_rel or social_rel not in required or not press_rel or not voice_rel:
-                  raise RuntimeError("Home manifest must identify the Social Media Bible, Press Release Standard and Voice/Broadcast Standard.")
-              paths = {
-                  "social_bible": pathlib.Path("home-data") / social_rel,
-                  "press_standard": pathlib.Path("home-data") / press_rel,
-                  "voice_standard": pathlib.Path("home-data") / voice_rel
+              bible_path = pathlib.Path("BIBLE.md")
+              if not bible_path.is_file():
+                  raise RuntimeError("The Social Media Bible is missing from this repository.")
+              corpus = bible_path.read_text(encoding="utf-8")
+              if len(corpus.strip()) < 20000:
+                  raise RuntimeError("The Social Media Bible is unexpectedly short; refusing to generate from incomplete rules.")
+              press_start = corpus.find("# PART II — PRESS RELEASE STANDARD")
+              voice_start = corpus.find("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD")
+              if press_start < 0 or voice_start <= press_start:
+                  raise RuntimeError("BIBLE.md must contain the complete press and presenter standards.")
+              result = {
+                  "social_bible": corpus,
+                  "press_standard": corpus[press_start:voice_start].strip(),
+                  "voice_standard": corpus[voice_start:].strip(),
+                  "social_path": "BIBLE.md",
+                  "press_path": "BIBLE.md",
+                  "voice_path": "BIBLE.md"
               }
-              for label, source_path in paths.items():
-                  if ".." in source_path.parts or not str(source_path).startswith("home-data/") or not source_path.is_file():
-                      raise RuntimeError("Canonical Home " + label.replace("_", " ") + " is missing or has an invalid path: " + str(source_path))
-              result = {label: source_path.read_text(encoding="utf-8") for label, source_path in paths.items()}
-              if len(result["social_bible"].strip()) < 10000 or len(result["press_standard"].strip()) < 5000 or len(result["voice_standard"].strip()) < 1000:
-                  raise RuntimeError("A canonical Home Bible or supporting standard is unexpectedly short; refusing to generate from incomplete rules.")
-              print("Home Social Media Bible loaded from", social_rel, ":", len(result["social_bible"].encode("utf-8")), "bytes.")
-              print("Home Press Release Standard loaded from", press_rel, ":", len(result["press_standard"].encode("utf-8")), "bytes.")
-              print("Home Voice/Broadcast Standard loaded from", voice_rel, ":", len(result["voice_standard"].encode("utf-8")), "bytes.")
-              result["social_path"] = str(paths["social_bible"])
-              result["press_path"] = str(paths["press_standard"])
-              result["voice_path"] = str(paths["voice_standard"])
+              if len(result["press_standard"]) < 4000 or len(result["voice_standard"]) < 1000:
+                  raise RuntimeError("A required Social Media Bible section is unexpectedly short.")
+              print("Social Media Bible loaded from this repository:", len(corpus.encode("utf-8")), "bytes.")
+              print("Press standard loaded from BIBLE.md:", len(result["press_standard"].encode("utf-8")), "bytes.")
+              print("Presenter standard loaded from BIBLE.md:", len(result["voice_standard"].encode("utf-8")), "bytes.")
               return result
 
           def extract_bible_limits(corpus_text):
