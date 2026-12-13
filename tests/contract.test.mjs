@@ -94,6 +94,21 @@ test("all voices can be auditioned live without an MP3 export; MP3 is optional",
   assert.ok(!/cloudflare|azure|elevenlabs/i.test(ttsWorkflow));
 });
 
+test("README accurately separates live browser audition from optional MP3 export", async () => {
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /browser-side Microsoft Edge Neural WebSocket preview/i);
+  assert.match(readme, /does not dispatch an Actions job or create\/download an MP3/i);
+  assert.match(readme, /Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs/i);
+  assert.doesNotMatch(readme, /Voice preview, single MP3 and batch MP3 generation all run server-side through Actions/i);
+});
+
+test("press artwork uses the workflow's 60mm A4 layout standard", () => {
+  assert.match(html, /\.pr-hero\\{display:grid;grid-template-columns:60mm minmax\\(0,1fr\\);/);
+  assert.match(html, /\.pr-art\\{display:block;width:60mm;height:60mm;/);
+  assert.match(html, /\.pr-art-missing\\{display:flex;width:60mm;height:60mm;/);
+  assert.match(groqWorkflow, /60mm cover artwork/);
+});
+
 test("drafts remain editable and manual approval is preserved", () => {
   assert.ok(html.includes("function saveDraft"));
   assert.ok(html.includes('publishing:"manual only"'));
