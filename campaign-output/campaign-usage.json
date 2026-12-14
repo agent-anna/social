@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "date": "2026-12-15",
+      "run_id": "49421825248",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5419,
+      "completion_tokens": 1329,
+      "total_tokens": 6748,
+      "generation_ms": 3492
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49421825248",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4369,
+      "completion_tokens": 146,
+      "total_tokens": 4515,
+      "generation_ms": 658,
+      "task": "press_release_generation"
+    }
+  ]
+}
