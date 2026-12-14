@@ -1,0 +1,98 @@
+name: Social Maker isolated test preview
+
+# Manual only. This workflow never runs on a push and never replaces the root site.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: social-maker-isolated-test
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the current Pages site
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main-site
+          persist-credentials: false
+
+      - name: Check out the independent Social Maker build
+        uses: actions/checkout@v7
+        with:
+          ref: build/independent-social
+          path: social-maker
+          persist-credentials: false
+
+      - name: Verify the complete Social Maker package
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            index.html
+            social-maker.css
+            sw.js
+            BIBLE.md
+            SONGS-BIBLE.md
+            data/catalog.json
+            data/catalog.schema.json
+            data/song-record.schema.json
+            data/social-config.json
+            data/artist-profile.md
+            data/links-and-rights.md
+            voice-data/edge-tts-voices.json
+            .github/workflows/groq-campaign.yml
+            .github/workflows/strayd-edge-tts.yml
+          )
+          for file in "${required[@]}"; do
+            test -s "social-maker/$file" || { echo "::error::Missing required Social Maker file: $file"; exit 1; }
+          done
+          node -e "const c=require('./social-maker/data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Catalogue records:',c.songs.length)"
+          node -e "const v=require('./social-maker/voice-data/edge-tts-voices.json'); if(!Array.isArray(v)||v.length<300) process.exit(1); console.log('Voice records:',v.length)"
+          grep -q 'const BRANCH_NAME="build/independent-social"' social-maker/index.html
+          grep -q 'const TTS_BRANCH_NAME="build/independent-social"' social-maker/index.html
+          echo "Complete independent Social Maker package verified."
+
+      - name: Assemble isolated preview without changing the root site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site/social-preview
+          cp main-site/index.html _site/index.html
+          cp -a social-maker/index.html social-maker/social-maker.css social-maker/sw.js \
+            social-maker/BIBLE.md social-maker/SONGS-BIBLE.md social-maker/data social-maker/voice-data \
+            _site/social-preview/
+          touch _site/.nojekyll _site/social-preview/.nojekyll
+          cat > _site/social-preview/robots.txt <<'EOF'
+          User-agent: *
+          Disallow: /
+          EOF
+          test -s _site/social-preview/index.html
+          test -s _site/social-preview/data/catalog.json
+          test -s _site/social-preview/voice-data/edge-tts-voices.json
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload isolated test site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}social-preview/
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish isolated test path only
+        id: deployment
+        uses: actions/deploy-pages@v5
