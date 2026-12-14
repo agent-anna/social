@@ -979,7 +979,8 @@ jobs:
                       "estimated_input_tokens=", estimated_input_tokens,
                       "max_output_tokens=", max_output_tokens,
                       "estimated_total_tokens=", estimated_input_tokens + max_output_tokens,
-                      "model_context_window_tokens=131072",\n                      "groq_on_demand_tpm_limit=8000"
+                      "model_context_window_tokens=131072",
+                      "groq_on_demand_tpm_limit=8000"
                   )
                   if request_bytes > request_budget_bytes or estimated_input_tokens + max_output_tokens > prompt_and_output_budget_tokens:
                       raise RuntimeError(
