@@ -287,7 +287,7 @@ test("Social Maker and Groq read the selected song's Social Songs Bible record b
   assert.match(groqWorkflow, /pathlib\.Path\("data\/song-knowledge"\)/);
   assert.match(groqWorkflow, /verificationStatus/);
   assert.match(groqWorkflow, /discovery_suggestions/);
-  assert.match(groqWorkflow, /extract_songs_section\\("4\\. Song knowledge and evidence"\\)/);
+  assert.ok(groqWorkflow.includes('extract_songs_section("4. Song knowledge and evidence")'));
   assert.match(songBibleSchema, /"songId"/);
 });
 
@@ -415,7 +415,7 @@ test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 sha
   assert.match(socialBible, /DVS RADIO purchase\/share call to action/i);
   assert.match(groqWorkflow, /campaignParagraphs/);
   assert.match(groqWorkflow, /social_cta_context = extract_social_paragraph/);
-  assert.match(groqWorkflow, /independent of campaign\.support_cta/);
+  assert.match(socialBible, /not controlled by the optional social-post bundle CTA/i);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
   assert.match(groqWorkflow, /share your purchased copy for noncommercial purposes/i);
   assert.match(html, /function buildFallbackDjIntro[\s\S]*?share your purchased copy for noncommercial purposes/i);
