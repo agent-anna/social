@@ -487,7 +487,7 @@ jobs:
           # One pass through the manifest, one copy of each full source section.
           social_sections = [extract_social_section(name) for name in section_names]
           paragraph_names = manifest.get("campaignParagraphs", {}).get(manifest.get("platformPsychologyFile"), [])
-          if paragraph_names != ["Stage A also produces a short DJ intro (`djIntro`)."]:
+          if paragraph_names != ["Stage A also produces a short DJ intro"]:
               raise RuntimeError("Social config must select the exact mandatory DJ-intro source paragraph once.")
           def extract_social_paragraph(anchor_text):
               for row in social_bible_text.splitlines():
