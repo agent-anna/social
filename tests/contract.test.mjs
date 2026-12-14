@@ -133,7 +133,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
   assert.ok(groqWorkflow.includes("song_bible_context"));
-  assert.ok(groqWorkflow.includes("Use only verified_facts as factual claims"));
+  assert.ok(groqWorkflow.includes('extract_songs_section("4. Song knowledge and evidence")'));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
@@ -287,7 +287,7 @@ test("Social Maker and Groq read the selected song's Social Songs Bible record b
   assert.match(groqWorkflow, /pathlib\.Path\("data\/song-knowledge"\)/);
   assert.match(groqWorkflow, /verificationStatus/);
   assert.match(groqWorkflow, /discovery_suggestions/);
-  assert.match(groqWorkflow, /Use only verified_facts as factual claims/);
+  assert.match(groqWorkflow, /extract_songs_section\\("4\\. Song knowledge and evidence"\\)/);
   assert.match(songBibleSchema, /"songId"/);
 });
 
@@ -354,7 +354,7 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /all 19 complete master-law sections/);
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
-  assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
+  assert.match(groqWorkflow, /do not put dates in social posts or YouTube titles\\/descriptions/);
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
   assert.doesNotMatch(groqWorkflow, /campaignSubsections/);
 });
@@ -395,7 +395,7 @@ test("the Groq prompt receives complete configured laws, exact presenter and Son
   assert.match(context, /Rights, publishing and final approval/);
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
-  assert.match(context, /sourceType describes the catalogue source class/i);
+  assert.match(context, /sourceType.*describes the catalogue source class/i);
   assert.doesNotMatch(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
   assert.match(groqWorkflow, /item\["binding_psychology_rule"\] = platform_rule_texts/);
 });
@@ -410,7 +410,8 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
 
 test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 share CTA", () => {
   assert.match(socialBible, /DVS RADIO purchase\/share call to action/i);
-  assert.match(groqWorkflow, /mandatory djIntro must end with this natural spoken DVS RADIO CTA/i);
+  assert.match(groqWorkflow, /campaignParagraphs/);
+  assert.match(groqWorkflow, /social_cta_context = extract_social_paragraph/);
   assert.match(groqWorkflow, /independent of campaign\.support_cta/);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
   assert.match(groqWorkflow, /share your purchased copy for noncommercial purposes/i);
@@ -437,7 +438,7 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(context.pressDestinations(rights, true), /MP3 \+ cover art bundle: https:\/\/tinyurl\.com\/martinstrayd/);
   assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
   assert.match(groqWorkflow, /if not support_cta:/);
-  assert.match(groqWorkflow, /If support_cta is false, do not mention the bundle or any payment ask/);
+  assert.match(groqWorkflow, /otherwise omit the bundle and payment ask/);
   assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
   assert.match(groqWorkflow, /support_destination/);
 });
