@@ -1912,7 +1912,7 @@ jobs:
                   "Use only confirmed_song_facts and supplied approved campaign data; do not invent facts. "
                   "Respect support_cta: include a bundle/payment ask only when true and use only support_destination. "
                   "For Reels and Shorts, include every exact required_labels and required_components entry; never replace the full brief with only a caption or voiceover. "
-                  "Return only the exact requested JSON keys. Every value must be one plain-text string."
+                  "Return one JSON object with only the exact requested keys. Every value must be one plain-text string. No Markdown fences or prose outside JSON; escape quotes and line breaks correctly."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
               repair_max_tokens = 1600
@@ -1972,6 +1972,18 @@ jobs:
                           print("Targeted originality repair received HTTP 429; one bounded retry in", round(retry_seconds, 1), "seconds.")
                           time.sleep(retry_seconds)
                           continue
+                      if repair_error.code == 400 and "Failed to generate JSON" in str(repair_detail) and repair_attempt == 0:
+                          repair_payload = json.loads(repair_body.decode("utf-8"))
+                          repair_payload["response_format"] = {"type": "json_object"}
+                          repair_body = json.dumps(repair_payload, ensure_ascii=False).encode("utf-8")
+                          repair_req = urllib.request.Request(
+                              api_url,
+                              data=repair_body,
+                              headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "Agent-Anna-GH"},
+                              method="POST"
+                          )
+                          print("Targeted repair strict JSON generation failed; one bounded retry using JSON-object mode.")
+                          continue
                       raise RuntimeError("Targeted originality repair failed: HTTP " + str(repair_error.code) + ": " + str(repair_detail or repair_error.reason)[:500])
               repair_ms = int((time.perf_counter() - repair_started) * 1000)
               repair_choices = (repair_response or {}).get("choices") or []
@@ -1982,8 +1994,12 @@ jobs:
                   repair_result = json.loads(dash_clean(repair_raw))
               except Exception as repair_parse_error:
                   raise RuntimeError("Targeted originality repair returned invalid JSON: " + str(repair_parse_error)[:220])
-              if not isinstance(repair_result, dict) or any(not str(repair_result.get(field) or "").strip() for field in repair_targets):
-                  raise RuntimeError("Targeted originality repair omitted one or more requested platform assets.")
+              if (
+                  not isinstance(repair_result, dict)
+                  or set(repair_result.keys()) != set(repair_targets)
+                  or any(not isinstance(repair_result.get(field), str) or not repair_result[field].strip() for field in repair_targets)
+              ):
+                  raise RuntimeError("Targeted originality repair must return exactly the requested platform keys as non-empty plain-text strings.")
               for field in repair_targets:
                   platform_id = platform_id_for_field.get(field, field)
                   spec = next(item for item in platform_brief if str(item.get("id") or "").lower() == platform_id)
