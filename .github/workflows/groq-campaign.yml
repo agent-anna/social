@@ -489,7 +489,7 @@ jobs:
               raise RuntimeError("Social config repeats a Bible section; duplicate rule injection is not allowed.")
           # The config selects exact, complete source sections. Do not replace laws with a title index
           # or hand-written summaries. Selected platform psychology is bound once per selected platform below.
-          master_law_names = [name for name in section_names if re.match(r"^LAW #\\d+\\s+-", str(name))]
+          master_law_names = [name for name in section_names if re.match(r"^LAW #\d+\s+-", str(name))]
           if len(master_law_names) != 19:
               raise RuntimeError("The Social config must select all 19 complete master-law sections.")
           required_prompt_sections = (
@@ -527,7 +527,7 @@ jobs:
               active = False
               found = []
               for row in rows:
-                  heading = re.match(r"^\\s*##\\s+(.+?)\\s*$", row)
+                  heading = re.match(r"^\s*##\s+(.+?)\s*$", row)
                   if heading:
                       if active:
                           break
@@ -539,9 +539,9 @@ jobs:
                       found.append(row)
               if not active:
                   raise RuntimeError("A required Songs Bible section is missing: " + heading_name)
-              return "\\n".join(found).strip()
+              return "\n".join(found).strip()
           songs_bible_rules_context = extract_songs_section("5. Classification boundaries")
-          social_laws_corpus = "\\n\\n".join(
+          social_laws_corpus = "\n\n".join(
               social_sections + [voice_standard_context, songs_bible_rules_context]
           )
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
@@ -765,8 +765,8 @@ jobs:
               "The exact selected-platform psychology and platform limits are attached once to each selected platform. "
               "Use ASCII hyphens only; do not put dates in social posts or YouTube titles/descriptions. Keep URLs and hashtags out of djIntro. "
               "The dedicated press stage handles Part II; return an empty press field here. "
-              "Return only the required complete JSON object.\\n\\n"
-              "CANONICAL SOCIAL BIBLE RULES - FULL SOURCE SECTIONS:\\n" + social_laws_corpus
+              "Return only the required complete JSON object.\n\n"
+              "CANONICAL SOCIAL BIBLE RULES - FULL SOURCE SECTIONS:\n" + social_laws_corpus
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
