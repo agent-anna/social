@@ -382,7 +382,10 @@ test("the Groq prompt receives complete configured laws, exact presenter and Son
     .find(line => line.includes("Stage A also produces a short DJ intro"));
   assert.ok(cta, "the exact mandatory DJ-intro paragraph is sourced from the Social Bible");
   const voiceContext = ["Presenter identity", "Spoken audio"].map(name => extractSection(voiceStandard, name));
-  const songsContext = extractSection(songsBible, "5. Classification boundaries");
+  const songsContext = [
+    extractSection(songsBible, "4. Song knowledge and evidence"),
+    extractSection(songsBible, "5. Classification boundaries")
+  ].join(String.fromCharCode(10)+String.fromCharCode(10));
   const context = [...socialSections, cta, ...voiceContext, songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
