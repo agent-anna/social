@@ -496,7 +496,7 @@ jobs:
               active = False
               found = []
               for row in section_text.splitlines():
-                  heading = re.match(r"^\\s*###+\\s+(.+?)\\s*$", row)
+                  heading = re.match(r"^\s*###+\s+(.+?)\s*$", row)
                   if heading:
                       if active:
                           break
@@ -508,7 +508,7 @@ jobs:
                       found.append(row)
               if not active:
                   raise RuntimeError("A required Social Bible subsection is missing: " + subsection_heading)
-              return "## " + section_heading + "\\n\\n" + "\\n".join(found).strip()
+              return "## " + section_heading + "\n\n" + "\n".join(found).strip()
           video_brief_context = extract_social_subsection(video_heading, video_subsections[0])
 
           paragraph_names = manifest.get("campaignParagraphs", {}).get(manifest.get("platformPsychologyFile"), [])
