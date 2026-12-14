@@ -325,7 +325,7 @@ test("the full master-catalogue title is preserved as one complete song identity
 test("Groq runs only on main or its explicitly approved draft review branch; Edge TTS remains main-only", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
-  assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\\/groq-prompt-budget/);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\/groq-prompt-budget/);
   assert.match(groqWorkflow, /explicitly approved draft review branch/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
@@ -347,9 +347,9 @@ test("platform selection has one implementation and no unused selector helper", 
 
 
 test("Groq compiles full Bible sections once and binds selected platform laws separately", () => {
-  assert.match(groqWorkflow, /def extract_social_section\\(heading_name\\)/);
-  assert.match(groqWorkflow, /manifest\\.get\\("campaignSections"/);
-  assert.match(groqWorkflow, /manifest\\.get\\("campaignParagraphs"/);
+  assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignParagraphs"/);
   assert.match(groqWorkflow, /social_context_bytes > 26000/);
   assert.match(groqWorkflow, /all 19 complete master-law sections/);
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
@@ -364,7 +364,7 @@ test("the Groq prompt receives complete configured laws, exact presenter and Son
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\\s*##\\s+(.+?)\\s*$/);
+      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === headingName;
@@ -386,7 +386,7 @@ test("the Groq prompt receives complete configured laws, exact presenter and Son
   const context = [...socialSections, cta, ...voiceContext, songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
-  assert.equal(names.filter(name => /^LAW #\\d+\\s+-/.test(name)).length, 19);
+  assert.equal(names.filter(name => /^LAW #\d+\s+-/.test(name)).length, 19);
   for (let i = 1; i <= 19; i++) assert.ok(context.includes("LAW #" + i + " -"), "missing complete master law " + i);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
@@ -396,8 +396,8 @@ test("the Groq prompt receives complete configured laws, exact presenter and Son
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
   assert.match(context, /sourceType describes the catalogue source class/i);
-  assert.doesNotMatch(context, /## 4\\. Seven supported platform laws - distinct audience psychology/);
-  assert.match(groqWorkflow, /item\\["binding_psychology_rule"\\] = platform_rule_texts/);
+  assert.doesNotMatch(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(groqWorkflow, /item\["binding_psychology_rule"\] = platform_rule_texts/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
