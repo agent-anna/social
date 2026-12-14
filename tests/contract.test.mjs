@@ -470,7 +470,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /current_assets_to_rewrite/);
   assert.match(groqWorkflow, /reference_drafts/);
   assert.doesNotMatch(groqWorkflow, /all_current_platform_drafts/);
-  assert.match(groqWorkflow, /repair_max_tokens = 1600/);
+  assert.match(groqWorkflow, /repair_max_tokens = 1500/);
   assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 4000/);
   assert.match(groqWorkflow, /required_video_labels/);
   assert.match(groqWorkflow, /video_label_instruction/);
