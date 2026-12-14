@@ -1479,7 +1479,7 @@ jobs:
           _unverified_sound_pattern = re.compile(
               r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
               r"violin|strings|horn section|horns|percussion|backing vocals?|lead vocals?|"
-              r"vocals?|singing|melody|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
+              r"vocals?|singing|melody|lyricism|lyrical|cadence|chord progression|harmonies|instrumentation|vocal delivery|melodic|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
               r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
               r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem)\b",
               re.I
