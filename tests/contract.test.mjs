@@ -484,6 +484,9 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /songsBibleParagraphs/);
   assert.match(groqWorkflow, /strict JSON generation failed; one bounded retry using JSON-object mode/);
   assert.match(groqWorkflow, /set\(repair_result\.keys\(\)\) != set\(repair_targets\)/);
+  assert.match(groqWorkflow, /def _ensure_pending_excerpt_approval/);
+  assert.match(groqWorkflow, /def _video_editorial_text/);
+  assert.match(groqWorkflow, /closing_source = _video_editorial_text/);
   assert.match(groqWorkflow, /distinctness_pairs/);
   assert.match(groqWorkflow, /first eight editorial words/);
   assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE when no approved excerpt range is supplied/);
