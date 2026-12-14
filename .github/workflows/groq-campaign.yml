@@ -941,7 +941,7 @@ jobs:
           if key:
               api_error = ""
               try:
-                  max_output_tokens = 2800
+                  max_output_tokens = 2400
                   request_body = json.dumps({
                       "model": "openai/gpt-oss-120b",
                       "messages": [
@@ -969,22 +969,22 @@ jobs:
                   # Keep a conservative operational ceiling well below that capacity while
                   # allowing the complete canonical Social + Songs Bible prompt to run.
                   prompt_bytes = len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8"))
-                  estimated_input_tokens = (prompt_bytes + 2) // 3
+                  estimated_input_tokens = (prompt_bytes + 3) // 4
                   request_bytes = len(request_body)
-                  prompt_and_output_budget_tokens = 24000
-                  request_budget_bytes = 60000
+                  prompt_and_output_budget_tokens = 7800
+                  request_budget_bytes = 32000
                   print(
                       "Groq preflight:",
                       "request_bytes=", request_bytes,
                       "estimated_input_tokens=", estimated_input_tokens,
                       "max_output_tokens=", max_output_tokens,
                       "estimated_total_tokens=", estimated_input_tokens + max_output_tokens,
-                      "model_context_window_tokens=131072"
+                      "model_context_window_tokens=131072",\n                      "groq_on_demand_tpm_limit=8000"
                   )
                   if request_bytes > request_budget_bytes or estimated_input_tokens + max_output_tokens > prompt_and_output_budget_tokens:
                       raise RuntimeError(
                           "Campaign stopped before Groq billing: request exceeds the operational prompt budget "
-                          "(60 KB request / 24,000 estimated prompt-plus-output tokens). "
+                          "(32 KB request / 7,800 estimated prompt-plus-output tokens; Groq on-demand TPM limit is 8,000). "
                           "Actual request: " + str(request_bytes) + " bytes, " +
                           str(estimated_input_tokens) + " estimated input tokens plus " +
                           str(max_output_tokens) + " output tokens."
