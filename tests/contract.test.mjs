@@ -418,9 +418,16 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     assert.equal(matches.length, 1, "Bible paragraph anchor is unique: " + anchor);
     return matches[0].trim();
   });
-  const voiceContext = ["Presenter identity", "Spoken audio"].map(name => extractSection(voiceStandard, name));
+  const voiceContext = [extractSection(voiceStandard, "Presenter identity")];
+  const songsAnchors = campaignManifest.songsBibleParagraphs["bible/SONGS-BIBLE.md"];
+  const songsRows = songsBible.split(String.fromCharCode(10));
+  const songsParagraphs = songsAnchors.map(anchor => {
+    const matches = songsRows.filter(line => line.includes(anchor));
+    assert.equal(matches.length, 1, "Songs Bible paragraph anchor is unique: " + anchor);
+    return matches[0].trim();
+  });
   const songsContext = [
-    extractSection(songsBible, "4. Song knowledge and evidence"),
+    ...songsParagraphs,
     extractSection(songsBible, "5. Classification boundaries")
   ];
   const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
@@ -440,6 +447,12 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(context, /A subtitle or parenthetical phrase is metadata attached/);
   assert.match(context, /Never invent lyrics, sound, instruments, arrangement/);
   assert.match(context, /Rights, publishing and final approval/);
+  assert.match(context, /Every publishable social caption must include relevant, searchable hashtags/);
+  assert.match(context, /Prefer a useful mix of artist identity, the daily Single of the Day campaign/);
+  assert.match(context, /Place hashtags at the end of the publishable caption or description/);
+  assert.match(context, /Groq may use only `verified` entries as factual claims/);
+  assert.match(context, /Discovery suggestions .* are creative prompts, not proof/);
+  assert.doesNotMatch(context, /## 4B\. Hashtag requirement/);
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
   assert.match(context, /sourceType.*describes the catalogue source class/i);
@@ -452,12 +465,18 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /current_assets_to_rewrite/);
   assert.match(groqWorkflow, /reference_drafts/);
   assert.doesNotMatch(groqWorkflow, /all_current_platform_drafts/);
-  assert.match(groqWorkflow, /repair_max_tokens = 1200/);
+  assert.match(groqWorkflow, /repair_max_tokens = 1600/);
   assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 4000/);
   assert.match(groqWorkflow, /required_video_labels/);
   assert.match(groqWorkflow, /video_label_instruction/);
   assert.match(groqWorkflow, /video_brief_rule/);
   assert.match(groqWorkflow, /required_labels/);
+  assert.match(groqWorkflow, /video_component_instruction/);
+  assert.match(groqWorkflow, /video_required_components/);
+  assert.match(groqWorkflow, /_find_video_brief_issues/);
+  assert.match(groqWorkflow, /missing full video brief components/);
+  assert.match(groqWorkflow, /required_video_components/);
+  assert.match(groqWorkflow, /songsBibleParagraphs/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
