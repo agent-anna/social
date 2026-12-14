@@ -421,6 +421,10 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.equal(names.length, new Set(names).size, "no configured Bible section is duplicated");
   for (let i = 1; i <= 19; i++) assert.ok(context.includes("LAW #" + i + " -"), "missing complete master law " + i);
   assert.match(context, /Required video-production brief structure/);
+  assert.match(context, /PUBLISHABLE CAPTION:/);
+  assert.match(context, /PUBLISHABLE DESCRIPTION:/);
+  assert.match(context, /SHORTS TITLE:/);
+  assert.match(context, /VOICEOVER SCRIPT:/);
   assert.match(context, /Originality law - mandatory, measurable/);
   assert.match(context, /Daily originality across campaign dates/);
   assert.match(context, /Treat the catalogue `title` field as the exact identity/);
@@ -441,6 +445,10 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.doesNotMatch(groqWorkflow, /all_current_platform_drafts/);
   assert.match(groqWorkflow, /repair_max_tokens = 1200/);
   assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 4000/);
+  assert.match(groqWorkflow, /required_video_labels/);
+  assert.match(groqWorkflow, /video_label_instruction/);
+  assert.match(groqWorkflow, /video_brief_rule/);
+  assert.match(groqWorkflow, /required_labels/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
