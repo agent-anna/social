@@ -25,7 +25,6 @@
       "LAW #17 - REVENUE FOLLOWS ATTENTION",
       "LAW #18 - ANNA NEVER SLEEPS",
       "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
-      "4B. Hashtag requirement - mandatory for publishable social copy",
       "5. Originality law - mandatory, measurable",
       "5A. Daily originality across campaign dates - mandatory",
       "11. Rights, publishing and final approval"
@@ -39,7 +38,10 @@
       "- Do not mechanically parse titles on parentheses, colons",
       "- Never invent lyrics, sound, instruments, arrangement",
       "- Preserve the exact catalogue title and the artist identity",
-      "- Use destinations only from this repository's `data/links-and-rights.md`"
+      "- Use destinations only from this repository's `data/links-and-rights.md`",
+      "Every publishable social caption must include relevant, searchable hashtags",
+      "- Prefer a useful mix of artist identity, the daily Single of the Day campaign",
+      "- Place hashtags at the end of the publishable caption or description"
     ]
   },
   "campaignSubsections": {
@@ -48,5 +50,42 @@
         "Required video-production brief structure"
       ]
     }
+  },
+  "songsBibleParagraphs": {
+    "bible/SONGS-BIBLE.md": [
+      "- Groq may use only `verified` entries as factual claims.",
+      "- Discovery suggestions (themes, moods, genres, keywords and editorial angles) are creative prompts, not proof."
+    ]
+  },
+  "videoBriefRequirements": {
+    "reels": [
+      "FORMAT:",
+      "9:16",
+      "SOURCE SONG ID:",
+      "SOURCE SONG TITLE:",
+      "OPENING FRAME:",
+      "FIRST-SECOND HOOK:",
+      "SHOT-BY-SHOT VISUAL SEQUENCE:",
+      "ON-SCREEN TEXT:",
+      "ARTIST-APPROVED SONG EXCERPT:",
+      "END CARD:",
+      "VOICEOVER SCRIPT:",
+      "PUBLISHABLE CAPTION:"
+    ],
+    "shorts": [
+      "FORMAT:",
+      "9:16",
+      "SOURCE SONG ID:",
+      "SOURCE SONG TITLE:",
+      "OPENING FRAME:",
+      "FIRST-SECOND HOOK:",
+      "SHOT-BY-SHOT VISUAL SEQUENCE:",
+      "ON-SCREEN TEXT:",
+      "ARTIST-APPROVED SONG EXCERPT:",
+      "END CARD:",
+      "VOICEOVER SCRIPT:",
+      "SHORTS TITLE:",
+      "PUBLISHABLE DESCRIPTION:"
+    ]
   }
 }
