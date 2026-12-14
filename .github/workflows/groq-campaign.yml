@@ -1004,7 +1004,7 @@ jobs:
           if key:
               api_error = ""
               try:
-                  max_output_tokens = 1700
+                  max_output_tokens = 1680
                   request_body = json.dumps({
                       "model": "openai/gpt-oss-120b",
                       "messages": [
