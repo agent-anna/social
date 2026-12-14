@@ -354,7 +354,7 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /all 19 complete master-law sections/);
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
-  assert.match(groqWorkflow, /do not put dates in social posts or YouTube titles\\/descriptions/);
+  assert.ok(groqWorkflow.includes("do not put dates in social posts or YouTube titles/descriptions"));
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
   assert.doesNotMatch(groqWorkflow, /campaignSubsections/);
 });
