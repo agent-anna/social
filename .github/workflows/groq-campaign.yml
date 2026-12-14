@@ -2224,7 +2224,7 @@ jobs:
               "hashtag_policy_version": "required-platform-tags-v1",
               "platform_editorial_roles": platform_brief,
               "dispatch": final_d,
-              "clean_text": dash_clean(raw_txt)
+              "clean_text": json.dumps(final_d, ensure_ascii=False)
           }
 
           is_scheduled_run = False
