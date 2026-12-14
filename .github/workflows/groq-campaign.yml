@@ -1905,14 +1905,14 @@ jobs:
                           ]
                       })
               repair_context = {
-                  "song": song_brief,
-                  "artist": artist,
-                  "campaign_objective": objective,
-                  "audience": audience,
-                  "confirmed_angle": topic,
+                  "song_identity": {
+                      "catalogue_id": str(song_brief.get("id") or song_brief.get("catalogCode") or ""),
+                      "exact_title": str(song_brief.get("title") or title or ""),
+                      "artist": artist
+                  },
                   "confirmed_song_facts": confirmed_facts,
                   "support_cta": support_cta,
-                  "support_destination": support_destination,
+                  "support_destination": support_destination if support_cta else None,
                   "platforms_to_rewrite": repair_platforms,
                   "video_brief_rule": video_brief_context if any(field in required_video_labels for field in repair_targets) else None,
                   "required_video_components": {field: video_required_components[field] for field in repair_targets if field in video_required_components},
@@ -1933,7 +1933,7 @@ jobs:
                   "Return one JSON object with only the exact requested keys. Every value must be one plain-text string. No Markdown fences or prose outside JSON; escape quotes and line breaks correctly."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
-              repair_max_tokens = 1600
+              repair_max_tokens = 1500
               repair_prompt_bytes = len(repair_system.encode("utf-8")) + len(repair_user.encode("utf-8"))
               repair_estimated_input_tokens = (repair_prompt_bytes + 3) // 4
               print(
