@@ -133,7 +133,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
   assert.ok(groqWorkflow.includes("song_bible_context"));
-  assert.ok(groqWorkflow.includes('extract_songs_section("4. Song knowledge and evidence")'));
+  assert.ok(groqWorkflow.includes('manifest.get("songsBibleParagraphs"'));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
@@ -296,7 +296,7 @@ test("Social Maker and Groq read the selected song's Social Songs Bible record b
   assert.match(groqWorkflow, /pathlib\.Path\("data\/song-knowledge"\)/);
   assert.match(groqWorkflow, /verificationStatus/);
   assert.match(groqWorkflow, /discovery_suggestions/);
-  assert.ok(groqWorkflow.includes('extract_songs_section("4. Song knowledge and evidence")'));
+  assert.ok(groqWorkflow.includes('manifest.get("songsBibleParagraphs"'));
   assert.match(songBibleSchema, /"songId"/);
 });
 
