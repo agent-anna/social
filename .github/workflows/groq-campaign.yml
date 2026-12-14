@@ -539,7 +539,10 @@ jobs:
               if not active:
                   raise RuntimeError("A required Songs Bible section is missing: " + heading_name)
               return "\n".join(found).strip()
-          songs_bible_rules_context = extract_songs_section("5. Classification boundaries")
+          songs_bible_rules_context = "\n\n".join([
+              extract_songs_section("4. Song knowledge and evidence"),
+              extract_songs_section("5. Classification boundaries")
+          ])
           social_laws_corpus = "\n\n".join(
               social_sections + [social_cta_context, voice_standard_context, songs_bible_rules_context]
           )
@@ -922,7 +925,7 @@ jobs:
           if key:
               api_error = ""
               try:
-                  max_output_tokens = 1800
+                  max_output_tokens = 1600
                   request_body = json.dumps({
                       "model": "openai/gpt-oss-120b",
                       "messages": [
@@ -1112,6 +1115,7 @@ jobs:
               "The workflow inserts the approved standfirst; do not generate or rewrite it. "
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
+              "The final A4 layout reserves 60mm cover artwork and a destination block; keep the story within the supplied editorial word range. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
               "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
           )
