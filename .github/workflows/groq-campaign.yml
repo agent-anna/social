@@ -528,7 +528,8 @@ jobs:
               "Include every exact heading from the supplied videoBriefRequirements list and fill each with usable production detail. "
               "Use the exact catalogue ID and complete song title. "
               "For the song-excerpt section, if no approved time range is supplied, write PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE. "
-              "Use official artwork and approved typography only; do not invent performance footage, locations, lyrics or song timecodes. "
+              "Use official artwork and approved typography only; do not invent performance footage, locations, props, lyrics or song timecodes. "
+              "If no song-specific official video URL is supplied, use the official CD artwork only. "
               "Reels and Shorts must have different first-eight-word hooks, opening frames, visual concepts, shot sequences and publishable copy. "
           )
 
@@ -1693,6 +1694,102 @@ jobs:
                   final_d[_video_platform] = final_d[_video_platform].rstrip() + "\n\nVOICEOVER SCRIPT: NONE"
                   print("Added explicit VOICEOVER SCRIPT: NONE to", _video_platform, "because no narration was supplied.")
 
+          def _replace_video_section(value, field, label, replacement_lines):
+              lines = str(value or "").splitlines()
+              label_name = label.rstrip(":").upper()
+              required_headings = {
+                  component.rstrip(":").upper()
+                  for component in video_required_components.get(field, [])
+                  if component.endswith(":")
+              }
+              heading_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?([A-Z][A-Z0-9 /-]+)\\s*:")
+              start_index = next(
+                  (i for i, line in enumerate(lines)
+                   if (match := heading_pattern.match(line.strip())) and match.group(1).upper() == label_name),
+                  None
+              )
+              if start_index is None:
+                  return "\\n".join(lines + [label] + replacement_lines)
+              end_index = len(lines)
+              for i in range(start_index + 1, len(lines)):
+                  match = heading_pattern.match(lines[i].strip())
+                  if match and match.group(1).upper() in required_headings:
+                      end_index = i
+                      break
+              return "\\n".join(lines[:start_index] + [label] + replacement_lines + lines[end_index:])
+
+          def _normalize_video_visuals(value, field):
+              song_id = str(song_brief.get("id") or song_brief.get("catalogCode") or "").strip()
+              exact_title = str(song_brief.get("title") or title or "").strip()
+              video_url = str((catalogue_video_source or {}).get("url") or "").strip()
+              if video_url:
+                  visual_source = (
+                      "Use only artist-supplied footage from this exact catalogue video source: " + video_url +
+                      ". Select only scenes actually present in that source. Official CD artwork may be used for title and end cards. "
+                      "No additional footage, people, locations or props may be invented."
+                  )
+                  opening_reels = "Begin on an actual approved frame from the supplied catalogue video; overlay the exact title and artist name."
+                  opening_shorts = "Open on a real approved frame from the supplied catalogue video, then reveal the exact song title."
+                  sequence_reels = [
+                      "0-3s: Select a real approved opening frame from the supplied catalogue video.",
+                      "3-6s: Continue with another actual clip from that same source; do not invent a scene.",
+                      "6-9s: Overlay the exact song title and artist name in approved typography.",
+                      "9-12s: Transition to the official CD artwork and SINGLE OF THE DAY label.",
+                      "12-15s: Hold the artwork and move to the end card."
+                  ]
+                  sequence_shorts = [
+                      "0-4s: Select a real approved frame from the supplied catalogue video.",
+                      "4-9s: Continue with a different actual clip from that same source.",
+                      "9-14s: Reveal the exact title and artist name in approved typography.",
+                      "14-20s: Transition to official CD artwork and the SINGLE OF THE DAY label.",
+                      "20-25s: Hold the artwork and move to the end card."
+                  ]
+              else:
+                  visual_source = (
+                      "Official CD cover artwork and approved typography only. No song-specific official video URL is supplied. "
+                      "No additional footage, people, locations, props or performance scenes may be invented."
+                  )
+                  opening_reels = "Full-screen official CD artwork; reveal the exact song title and artist name in clean kinetic typography."
+                  opening_shorts = "Begin with the exact song title over the official CD artwork; hold long enough for a clear read."
+                  sequence_reels = [
+                      "0-3s: Official CD artwork fills the vertical frame.",
+                      "3-6s: Exact song title animates in; keep every word readable.",
+                      "6-9s: Artist name and SINGLE OF THE DAY appear in approved typography.",
+                      "9-12s: Typography shifts over the same approved artwork; no new footage or objects.",
+                      "12-15s: Hold the artwork and move to the end card."
+                  ]
+                  sequence_shorts = [
+                      "0-4s: Official CD artwork and exact song title.",
+                      "4-9s: Slow typography reveal of Martin Strayd.",
+                      "9-14s: SINGLE OF THE DAY label appears over the same artwork.",
+                      "14-20s: A title-led question invites the viewer's own interpretation.",
+                      "20-25s: Hold the cover art and move to the end card."
+                  ]
+              destination = str(artist_hub or "").strip()
+              end_card = "Official CD artwork; " + exact_title + "; " + artist + "; SINGLE OF THE DAY; DVS RADIO"
+              if destination:
+                  end_card += "; verified destination: " + destination
+              if field == "reels":
+                  opening_hook = "The title snaps into focus over the approved artwork - a fast, legible visual reveal."
+                  on_screen = exact_title + " | " + artist + " | SINGLE OF THE DAY"
+                  sequence = sequence_reels
+                  duration = "9:16 vertical; 15 seconds."
+              else:
+                  opening_hook = "What does " + exact_title + " bring to mind? The question appears over approved artwork."
+                  on_screen = exact_title + " | " + artist + " | What does this title bring to mind?"
+                  sequence = sequence_shorts
+                  duration = "9:16 vertical; 25 seconds."
+              value = _replace_video_section(value, field, "FORMAT:", [duration])
+              value = _replace_video_section(value, field, "VISUAL SOURCE:", [visual_source])
+              value = _replace_video_section(value, field, "SOURCE SONG ID:", [song_id])
+              value = _replace_video_section(value, field, "SOURCE SONG TITLE:", [exact_title])
+              value = _replace_video_section(value, field, "OPENING FRAME:", [opening_reels if field == "reels" else opening_shorts])
+              value = _replace_video_section(value, field, "FIRST-SECOND HOOK:", [opening_hook])
+              value = _replace_video_section(value, field, "SHOT-BY-SHOT VISUAL SEQUENCE:", sequence)
+              value = _replace_video_section(value, field, "ON-SCREEN TEXT:", [on_screen])
+              value = _replace_video_section(value, field, "END CARD:", [end_card])
+              return _ensure_pending_excerpt_approval(value, field)
+
           def _ensure_pending_excerpt_approval(value, field):
               lines = str(value or "").splitlines()
               label_pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?ARTIST-APPROVED SONG EXCERPT\s*:")
@@ -1721,7 +1818,7 @@ jobs:
 
           for _video_field in ("reels", "shorts"):
               if _video_field in selected_platform_ids:
-                  final_d[_video_field] = _ensure_pending_excerpt_approval(final_d.get(_video_field, ""), _video_field)
+                  final_d[_video_field] = _normalize_video_visuals(final_d.get(_video_field, ""), _video_field)
 
           def _editorial_core(value):
               text = str(value or "").casefold()
@@ -2081,7 +2178,7 @@ jobs:
                   field_keys = [platform_id, str(spec.get("name") or "").lower()]
                   final_d[field] = apply_platform_field(repair_result[field], field_keys, field != "x")
                   if field in video_required_components:
-                      final_d[field] = _ensure_pending_excerpt_approval(final_d[field], field)
+                      final_d[field] = _normalize_video_visuals(final_d[field], field)
               repair_usage = (repair_response or {}).get("usage") or {}
               _repair_usage_record = {
                   "date": local_today.isoformat(),
