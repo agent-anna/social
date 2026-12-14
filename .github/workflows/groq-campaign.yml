@@ -1702,21 +1702,21 @@ jobs:
                   for component in video_required_components.get(field, [])
                   if component.endswith(":")
               }
-              heading_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?([A-Z][A-Z0-9 /-]+)\\s*:")
+              heading_pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?([A-Z][A-Z0-9 /-]+)\s*:")
               start_index = next(
                   (i for i, line in enumerate(lines)
                    if (match := heading_pattern.match(line.strip())) and match.group(1).upper() == label_name),
                   None
               )
               if start_index is None:
-                  return "\\n".join(lines + [label] + replacement_lines)
+                  return "\n".join(lines + [label] + replacement_lines)
               end_index = len(lines)
               for i in range(start_index + 1, len(lines)):
                   match = heading_pattern.match(lines[i].strip())
                   if match and match.group(1).upper() in required_headings:
                       end_index = i
                       break
-              return "\\n".join(lines[:start_index] + [label] + replacement_lines + lines[end_index:])
+              return "\n".join(lines[:start_index] + [label] + replacement_lines + lines[end_index:])
 
           def _normalize_video_visuals(value, field):
               song_id = str(song_brief.get("id") or song_brief.get("catalogCode") or "").strip()
