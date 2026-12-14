@@ -356,15 +356,15 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
   assert.ok(groqWorkflow.includes("do not put dates in social posts or YouTube titles/descriptions"));
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
-  assert.doesNotMatch(groqWorkflow, /campaignSubsections/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
 });
-test("the Groq prompt receives complete configured laws, exact presenter and Songs Bible rules within budget", () => {
+test("the Groq prompt receives full laws and only the exact operational Bible excerpts within budget", () => {
   const extractSection = (source, headingName) => {
     const rows = source.split(String.fromCharCode(10));
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
+      const heading = row.match(/^\\s*##\\s+(.+?)\\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === headingName;
@@ -376,31 +376,62 @@ test("the Groq prompt receives complete configured laws, exact presenter and Son
     assert.ok(active, "required Bible section exists: " + headingName);
     return found.join(String.fromCharCode(10)).trim();
   };
+  const extractSubsection = (source, sectionHeading, subsectionHeading) => {
+    const section = extractSection(source, sectionHeading);
+    const rows = section.split(String.fromCharCode(10));
+    let active = false;
+    const found = [];
+    for (const row of rows) {
+      const heading = row.match(/^\\s*###+\\s+(.+?)\\s*$/);
+      if (heading) {
+        if (active) break;
+        active = heading[1].trim() === subsectionHeading;
+        if (active) found.push(row);
+        continue;
+      }
+      if (active) found.push(row);
+    }
+    assert.ok(active, "required Bible subsection exists: " + subsectionHeading);
+    return "## " + sectionHeading + String.fromCharCode(10) + String.fromCharCode(10) +
+      found.join(String.fromCharCode(10)).trim();
+  };
   const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const cta = socialBible.split(String.fromCharCode(10))
-    .find(line => line.includes("Stage A also produces a short DJ intro"));
-  assert.ok(cta, "the exact mandatory DJ-intro paragraph is sourced from the Social Bible");
+  const videoSubsection = extractSubsection(
+    socialBible,
+    "4A. Reels and Shorts - promotional video, not playback selection",
+    "Required video-production brief structure"
+  );
+  const paragraphAnchors = campaignManifest.campaignParagraphs[campaignManifest.platformPsychologyFile];
+  const sourceRows = socialBible.split(String.fromCharCode(10));
+  const selectedParagraphs = paragraphAnchors.map(anchor => {
+    const matches = sourceRows.filter(line => line.includes(anchor));
+    assert.equal(matches.length, 1, "Bible paragraph anchor is unique: " + anchor);
+    return matches[0].trim();
+  });
   const voiceContext = ["Presenter identity", "Spoken audio"].map(name => extractSection(voiceStandard, name));
   const songsContext = [
     extractSection(songsBible, "4. Song knowledge and evidence"),
     extractSection(songsBible, "5. Classification boundaries")
-  ].join(String.fromCharCode(10)+String.fromCharCode(10));
-  const context = [...socialSections, cta, ...voiceContext, songsContext]
+  ];
+  const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
-  assert.equal(names.filter(name => /^LAW #\d+\s+-/.test(name)).length, 19);
+  assert.equal(names.filter(name => /^LAW #\\d+\\s+-/.test(name)).length, 19);
+  assert.equal(names.length, new Set(names).size, "no configured Bible section is duplicated");
   for (let i = 1; i <= 19; i++) assert.ok(context.includes("LAW #" + i + " -"), "missing complete master law " + i);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
   assert.match(context, /Daily originality across campaign dates/);
-  assert.match(context, /Catalogue title integrity - mandatory/);
+  assert.match(context, /Treat the catalogue `title` field as the exact identity/);
+  assert.match(context, /A subtitle or parenthetical phrase is metadata attached/);
+  assert.match(context, /Never invent lyrics, sound, instruments, arrangement/);
   assert.match(context, /Rights, publishing and final approval/);
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
   assert.match(context, /sourceType.*describes the catalogue source class/i);
-  assert.doesNotMatch(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
-  assert.match(groqWorkflow, /item\["binding_psychology_rule"\] = platform_rule_texts/);
+  assert.doesNotMatch(context, /## 4\\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(groqWorkflow, /item\\["binding_psychology_rule"\\] = platform_rule_texts/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
