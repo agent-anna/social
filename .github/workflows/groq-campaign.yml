@@ -1285,7 +1285,7 @@ jobs:
                   "The SINGLE OF THE DAY gives one catalogue selection focused attention while opening a path into the wider STRAYD collection. "
                   "Presented through The Daily Very Show on DVS RADIO, the daily feature makes room for another discovery and another listener's point of view."
               )
-              _story_words = len(re.findall(r"\\b[\\w’'-]+\\b", _press_story))
+              _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
               if not _story_word_min <= _story_words <= _story_word_max:
                   raise RuntimeError("Bible-approved offline press story fallback failed the required word range; fallback contained " + str(_story_words) + " words.")
           if not _press_standfirst or "\n" in _press_standfirst:
