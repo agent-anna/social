@@ -432,6 +432,15 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(context, /sourceType.*describes the catalogue source class/i);
   assert.doesNotMatch(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
   assert.match(groqWorkflow, /item\["binding_psychology_rule"\] = platform_rule_texts/);
+  assert.match(groqWorkflow, /Return each output field as one plain-text string/);
+  assert.match(groqWorkflow, /response_properties\[field\]\["description"\]/);
+  assert.match(groqWorkflow, /repair_system = \(/);
+  assert.doesNotMatch(groqWorkflow, /repair_system = sys_msg/);
+  assert.match(groqWorkflow, /current_assets_to_rewrite/);
+  assert.match(groqWorkflow, /reference_drafts/);
+  assert.doesNotMatch(groqWorkflow, /all_current_platform_drafts/);
+  assert.match(groqWorkflow, /repair_max_tokens = 1200/);
+  assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 4000/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
