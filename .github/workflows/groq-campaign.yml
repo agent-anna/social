@@ -990,7 +990,7 @@ jobs:
               "support_destination": support_destination,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
               "song_bible_context": song_bible_context,
-              "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
+              "artist_hub": artist_hub,
               "catalogue_video_source": catalogue_video_source,
               "platform_requirements": platform_brief
           }
