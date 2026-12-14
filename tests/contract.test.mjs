@@ -478,7 +478,8 @@ test("preview deployment is manual-only and carries the complete Social Maker pa
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
   assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
   assert.match(previewWorkflow, /cp -a social-home\/bible social-home\/data social-home\/voice-data/);
-  assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/);\n  assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
+  assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/ );
+  assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
 });
 
