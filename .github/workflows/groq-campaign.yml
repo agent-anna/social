@@ -890,6 +890,7 @@ jobs:
           if key:
               api_error = ""
               try:
+                  max_output_tokens = 2800
                   request_body = json.dumps({
                       "model": "openai/gpt-oss-120b",
                       "messages": [
@@ -916,7 +917,6 @@ jobs:
                   # GPT-OSS 120B on Groq has a documented 131,072-token context window.
                   # Keep a conservative operational ceiling well below that capacity while
                   # allowing the complete canonical Social + Songs Bible prompt to run.
-                  max_output_tokens = 2800
                   prompt_bytes = len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8"))
                   estimated_input_tokens = (prompt_bytes + 2) // 3
                   request_bytes = len(request_body)
