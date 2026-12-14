@@ -322,15 +322,15 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
-test("Groq and Edge TTS workflows run only from the single Social home branch", () => {
+test("Groq runs only on main or its explicitly approved draft review branch; Edge TTS remains main-only", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
-  assert.match(groqWorkflow, /Production branches are protected/);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\\/groq-prompt-budget/);
+  assert.match(groqWorkflow, /explicitly approved draft review branch/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
   assert.match(ttsWorkflow, /Production branches are protected/);
 });
-
 test("app workflow dispatch targets main and voice labels omit provider branding", () => {
   assert.match(html, /const BRANCH_NAME="main"/);
   assert.match(html, /const TTS_BRANCH_NAME="main"/);
@@ -346,23 +346,25 @@ test("platform selection has one implementation and no unused selector helper", 
 });
 
 
-test("Groq extracts selected Social Media Bible sections using the Social config", () => {
-  assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
-  assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
-  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
-  assert.match(groqWorkflow, /social_context_bytes > 40000/);
-  assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
+test("Groq compiles full Bible sections once and binds selected platform laws separately", () => {
+  assert.match(groqWorkflow, /def extract_social_section\\(heading_name\\)/);
+  assert.match(groqWorkflow, /manifest\\.get\\("campaignSections"/);
+  assert.match(groqWorkflow, /manifest\\.get\\("campaignParagraphs"/);
+  assert.match(groqWorkflow, /social_context_bytes > 26000/);
+  assert.match(groqWorkflow, /all 19 complete master-law sections/);
+  assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
+  assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
   assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
-  assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
+  assert.match(groqWorkflow, /respect those limits and never silently truncate/);
+  assert.doesNotMatch(groqWorkflow, /campaignSubsections/);
 });
-
-test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
+test("the Groq prompt receives complete configured laws, exact presenter and Songs Bible rules within budget", () => {
   const extractSection = (source, headingName) => {
     const rows = source.split(String.fromCharCode(10));
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
+      const heading = row.match(/^\\s*##\\s+(.+?)\\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === headingName;
@@ -371,40 +373,32 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       }
       if (active) found.push(row);
     }
-    assert.ok(active, "required Social Bible section exists: " + headingName);
+    assert.ok(active, "required Bible section exists: " + headingName);
     return found.join(String.fromCharCode(10)).trim();
   };
-  const extractSubsection = (source, sectionName, subsectionName) => {
-    const section = extractSection(source, sectionName).split(String.fromCharCode(10));
-    let active = false;
-    const found = [];
-    for (const row of section) {
-      const heading = row.match(/^\s*###+\s+(.+?)\s*$/);
-      if (heading) {
-        if (active) break;
-        active = heading[1].trim() === subsectionName;
-        if (active) found.push(row);
-        continue;
-      }
-      if (active) found.push(row);
-    }
-    assert.ok(active, "required Social Bible subsection exists: " + subsectionName);
-    return found.join(String.fromCharCode(10)).trim();
-  };
-  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile]
-    .filter(name => !["1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity"].includes(name));
+  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
-  const voiceNames = ["Presenter identity", "Presenter identity", "Spoken audio", "Broadcast workflow"];
-  const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
-  const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10))]
+  const cta = socialBible.split(String.fromCharCode(10))
+    .find(line => line.includes("Stage A also produces a short DJ intro"));
+  assert.ok(cta, "the exact mandatory DJ-intro paragraph is sourced from the Social Bible");
+  const voiceContext = ["Presenter identity", "Spoken audio"].map(name => extractSection(voiceStandard, name));
+  const songsContext = extractSection(songsBible, "5. Classification boundaries");
+  const context = [...socialSections, cta, ...voiceContext, songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 40000, "selected Social Bible context must fit its dedicated budget");
-  assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
+  assert.equal(names.filter(name => /^LAW #\\d+\\s+-/.test(name)).length, 19);
+  for (let i = 1; i <= 19; i++) assert.ok(context.includes("LAW #" + i + " -"), "missing complete master law " + i);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
+  assert.match(context, /Daily originality across campaign dates/);
+  assert.match(context, /Catalogue title integrity - mandatory/);
+  assert.match(context, /Rights, publishing and final approval/);
+  assert.match(context, /share your purchased copy for noncommercial purposes/i);
+  assert.match(context, /Vegch Anna/);
+  assert.match(context, /sourceType describes the catalogue source class/i);
+  assert.doesNotMatch(context, /## 4\\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(groqWorkflow, /item\\["binding_psychology_rule"\\] = platform_rule_texts/);
 });
-
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
   assert.match(html, /if\(!pressMode\)ctx\.fillText\(approvedOwnershipFooter\(\)/);
