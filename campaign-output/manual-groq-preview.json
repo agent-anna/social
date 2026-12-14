@@ -1,0 +1,105 @@
+{
+  "date": "December 14, 2026",
+  "generated_at": "2026-12-14T09:00:13Z",
+  "run_id": "49249533762",
+  "dispatch_seed": "",
+  "track": "Hit Song for You (Demo Tape)",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "catalogue_discovery",
+  "audience": "Music listeners discovering independent rock and anti-pop songwriting",
+  "catalog_id": "STRAYD-ID-090",
+  "variant": 2,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-14",
+    "run_id": "49249533762",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4272,
+    "completion_tokens": 1290,
+    "total_tokens": 5562,
+    "generation_ms": 11348
+  },
+  "voice": "en-US-LunaNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "editorial_fact_guard": "sound-claims-v2",
+  "press_template_version": "daily-template-v9",
+  "hashtag_policy_version": "required-platform-tags-v1",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "TikTok: PATTERN INTERRUPT / CURIOSITY / REPLAY. The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook."
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram feed",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "Instagram: IDENTITY / AESTHETIC / SAVING / SHARING. Create a compact, saveable point of view, mood or identity signal. Let the official artwork and exact complete song title establish the visual identity; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block."
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "X: IDEA / TENSION / REPLY. Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Use the exact complete song title as the premise or tension point when it adds force. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform."
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "Facebook: BELONGING / MEMORY / CONVERSATION. Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use the exact complete song title as a conversation starter, then connect it to a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements."
+    },
+    {
+      "id": "reels",
+      "name": "Instagram Reels",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE CAPTION section only",
+      "binding_psychology_rule": "Instagram Reels: VISUAL STORY / INSTANT HOOK / REWATCH / SHARE. Build a vertical, visual-first edit with a distinct opening frame, a song-specific approved excerpt, readable on-screen text and a clear route to the full song. The caption adds context; it does not repeat the on-screen hook."
+    },
+    {
+      "id": "shorts",
+      "name": "YouTube Shorts",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE DESCRIPTION section only",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "binding_psychology_rule": "YouTube Shorts: FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE. Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video."
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "binding_psychology_rule": "YouTube Video: CONTEXT / TRUST / SEARCH DEPTH. Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short."
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Hey Strayd scene! It’s Veg Anna here with today’s Single of the Day - “Hit Song for You (Demo Tape)” by Martin Strayd. Dive in, feel the vibe, and remember: Buy the MP3, keep it, share your purchased copy for non‑commercial purposes. We have the exact song title; now let the song tell its own story.",
+    "press": "FOR IMMEDIATE RELEASE\n\nDecember 14, 2026\n\nONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.\n\nMartin Strayd's “Hit Song for You (Demo Tape)” takes the spotlight as today's SINGLE OF THE DAY.\n\nThe SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO.\n\nMartin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. Artist-confirmed international radio activity: **11 countries across six continents, with 12 radio spins.**\n\nCountries: Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨.\n\nKeep the figures distinct: 12 radio spins does not mean 12 radio stations. Do not infer station names, a one-to-one station-to-country mapping, audience figures or broadcast schedules.\n\n“Hit Song for You (Demo Tape)” is today's selected STRAYD work, drawn from Martin Strayd's wider catalogue. Its place in the daily spotlight is an invitation to encounter the song on its own terms, rather than assume a story from its title alone. Listeners can bring their experience to the work and decide what stays with them.\n\nThe SINGLE OF THE DAY gives one catalogue selection focused attention while opening a path into the wider STRAYD collection. Presented through The Daily Very Show on DVS RADIO, the daily feature makes room for another discovery and another listener's point of view.\n\nThe Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.\n\nPresented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned.\n\nDISCOVER DVS RADIO\n\nToday's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.",
+    "x": "A demo tape that feels like a confession - \"Hit Song for You (Demo Tape)\" by Martin Strayd. Does it echo a memory you’ve tucked away? Share your thought.\n\n#MartinStrayd #STRAYD",
+    "tiktok": "What if a demo tape could feel like a live secret? 🎧 \"Hit Song for You (Demo Tape)\" drops a raw pulse you won’t expect. Comment the first word that pops in your head! #MartinStrayd #SingleOfTheDay\n\n#STRAYD",
+    "instagram": "A demo can be a diary. 🎶 \"Hit Song for You (Demo Tape)\" captures Martin Strayd’s unfiltered moment - raw, honest, unforgettable. Save this vibe for those days you need a fresh spark. #MartinStrayd #HitSongForYou\n\n#STRAYD",
+    "facebook": "Veg Anna here, sharing a slice of Martin Strayd’s journey. \"Hit Song for You (Demo Tape)\" feels like a handwritten note slipped into a pocket - raw, honest, and oddly familiar. Listen on the link below and let’s talk about those hidden gems that shape our soundtrack of life. A song can mean something different to everyone who hears it. What did this one bring to mind?\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "reels": "Opening visual: a close‑up of a dusty cassette tape rolling onto a vintage turntable, the needle dropping. The screen flashes the title: \"Hit Song for You (Demo Tape)\" in bold, grainy lettering.\n\nShot‑by‑shot: 0‑3 s - tape rolling, 3‑6 s - needle drop, 6‑9 s - quick cut to a blurred studio window, 9‑12 s - a hand reaching for a guitar pick, 12‑15 s - a quick glimpse of the artist’s face in silhouette.\n\nOn‑screen text: “Raw. Real. Unfiltered.” appears at 6 s, fades at 9 s.\n\nArtist‑approved excerpt: 12‑18 s of the demo’s opening riff.\n\nEnd card: Strayd Radio Hub logo, “Listen now” button.\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE CAPTION:\n\nA demo tape that feels like a confession - “Hit Song for You (Demo Tape)” by Martin Strayd.\n\nLet the raw groove take you on a quick trip.\n\n#MartinStrayd #HitSongForYou #DemoTape #StraydScene #MusicDiscovery",
+    "shorts": "Opening visual: a quick zoom on a hand flipping a cassette tape, the label reading \"Hit Song for You (Demo Tape)\".\n\nShot‑by‑shot: 0‑3 s - tape flip, 3‑6 s - needle drop, 6‑9 s - a rapid montage of guitar strings, 9‑12 s - a close‑up of the artist’s face, 12‑15 s - a quick fade to the Strayd Radio Hub logo.\n\nOn‑screen text: “Raw. Real. Unfiltered.” at 6 s.\n\nArtist‑approved excerpt: 12‑18 s of the demo’s opening riff.\n\nEnd card: Strayd Radio Hub logo, “Listen now” button.\n\nVOICEOVER SCRIPT: NONE\n\nSHORTS TITLE:\n\nHit Song for You (Demo Tape) - Raw Demo by Martin Strayd\n\nPUBLISHABLE DESCRIPTION:\n\nA demo tape that feels like a confession - “Hit Song for You (Demo Tape)” by Martin Strayd.\n\nLet the raw groove take you on a quick trip.\n\n#MartinStrayd #HitSongForYou #DemoTape #StraydScene #MusicDiscovery",
+    "ytTitle": "Hit Song for You (Demo Tape) - Martin Strayd | The Daily Very Show",
+    "ytDesc": "Veg Anna presents today’s Single of the Day: \"Hit Song for You (Demo Tape)\" by Martin Strayd. This demo captures an unfiltered moment in the artist’s catalog - raw, honest, and compelling. Listen now on the official Strayd Radio Hub and join the conversation about discovering hidden gems in music.\n\n🔗 Official listening: https://radio.strayd.com/\n\n#MartinStrayd #HitSongForYou #DemoTape #StraydScene #MusicDiscovery"
+  },
+  "clean_text": "{\n \"djIntro\": \"Hey Strayd scene! It’s Veg Anna here with today’s Single of the Day - “Hit Song for You (Demo Tape)” by Martin Strayd. A fresh glimpse into his ever‑evolving soundscape. Dive in, feel the vibe, and remember: Buy the MP3, keep it, share your purchased copy for non‑commercial purposes.\",\n \"tiktok\": \"What if a demo tape could feel like a live secret? 🎧 \\\"Hit Song for You (Demo Tape)\\\" drops a raw pulse you won’t expect. Comment the first word that pops in your head! #MartinStrayd #SingleOfTheDay\",\n \"instagram\": \"A demo can be a diary. 🎶 \\\"Hit Song for You (Demo Tape)\\\" captures Martin Strayd’s unfiltered moment - raw, honest, unforgettable. Save this vibe for those days you need a fresh spark. #MartinStrayd #HitSongForYou\",\n \"x\": \"A demo tape that feels like a confession - \\\"Hit Song for You (Demo Tape)\\\" by Martin Strayd. Does it echo a memory you’ve tucked away? Share your thought.\",\n \"facebook\": \"Veg Anna here, sharing a slice of Martin Strayd’s journey. \\\"Hit Song for You (Demo Tape)\\\" feels like a handwritten note slipped into a pocket - raw, honest, and oddly familiar. Have you ever kept a demo or early recording that still moves you today? Listen on the link below and let’s talk about those hidden gems that shape our soundtrack of life.\",\n \"reels\": \"Instagram Reels Production Brief:\\n- Format: Vertical 9:16\\n- Opening Frame & Hook (0‑1s): Close‑up of a vintage cassette player’s reels spinning, text overlay: \\\"Demo tape discovered?\\\"\\n- Shot‑by‑Shot Sequence:\\n 1. 1‑3s: Hand pulling out a worn tape labeled \\\"Hit Song for You (Demo Tape)\\\".\\n 2. 3‑6s: Quick cut to waveform animation synced to the song’s opening guitar riff (artist‑approved excerpt).\\n 3. 6‑9s: Veg Anna’s silhouette appears, mouthing the lyric‑free hook, on‑screen text: \\\"Raw. Real. Strayd.\\\"\\n 4. 9‑12s: Flash of the official cover art with play button icon.\\n- On‑Screen Text (throughout): \\\"Hit Song for You (Demo Tape) - Martin Strayd\\\"\\n- VOICEOVER SCRIPT: NONE\\n- Artist‑Approved Excerpt Instruction: Use the first 8 seconds of the track’s intro (no vocals) for visual sync.\\n- End Card: \\\"Listen full on Strayd Radio Hub - link in bio\\\"\\n- PUBLISHABLE CAPTION: Dive into the raw energy of Martin Strayd’s demo. 🎧✨ #MartinStrayd #HitSongForYou #DemoTape #StraydScene #MusicDiscovery\",\n \"shorts\": \"YouTube Shorts Production Brief:\\n- Format: Vertical 9:16\\n- Opening Frame & Hook (0‑1s): Flash of the cover art for \\\"Hit Song for You (Demo Tape)\\\" with a burst effect, bold text: \\\"First listen?\\\"\\n- Shot‑by‑Shot Sequence:\\n 1. 1‑4s: Quick montage of analog tape reels turning, synced to the song’s opening chord.\\n 2. 4‑7s: Cut to a waveform visualizer pulsing with the same excerpt (first 7 seconds, instrumental).\\n 3. 7‑10s: Text overlay: \\\"Martin Strayd - raw demo magic\\\"\\n 4. 10‑13s: Call‑to‑action overlay: \\\"Full track on Strayd Radio Hub\\\"\\n- On‑Screen Text: \\\"Hit Song for You (Demo Tape)\\\"\\n- VOICEOVER SCRIPT: NONE\\n- Artist‑Approved Excerpt Instruction: Use the instrumental intro (first 7 seconds) of the track.\\n- End Card: Simple graphic with \\\"Listen full - link in description\\\"\\n- SHORTS TITLE: Hit Song for You (Demo Tape) - Martin Strayd (Demo Clip)\\n- PUBLISHABLE DESCRIPTION: Experience the first 7 seconds of Martin Strayd’s raw demo \\\"Hit Song for You (Demo Tape)\\\". Want the full version? Find it on the Strayd Radio Hub. #MartinStrayd #DemoTape #StraydScene #MusicDiscovery\",\n \"ytTitle\": \"Hit Song for You (Demo Tape) - Martin Strayd | The Daily Very Show\",\n \"ytDesc\": \"Veg Anna presents today’s Single of the Day: \\\"Hit Song for You (Demo Tape)\\\" by Martin Strayd. This demo captures an unfiltered moment in the artist’s catalog - raw, honest, and compelling. Listen now on the official Strayd Radio Hub and join the conversation about discovering hidden gems in music.\\n\\n🔗 Official listening: https://radio.strayd.com/\\n\\n#MartinStrayd #HitSongForYou #DemoTape #StraydScene #MusicDiscovery\"\n}"
+}
