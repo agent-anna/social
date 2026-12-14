@@ -1284,7 +1284,8 @@ jobs:
               "usage": _press_usage_record
           }, ensure_ascii=False))
 
-          bible_chars, bible_tags = extract_bible_limits(laws_corpus)
+          # Validation always reads the complete canonical Bible, not the compact model prompt.
+          bible_chars, bible_tags = extract_bible_limits(social_bible_text)
           # Platform limits travel with the selected campaign from the Social Maker.
           # This keeps limits in one place and avoids loading a separate cadence manual.
           campaign_chars = {}
