@@ -431,7 +431,26 @@ jobs:
               }
           support_destination = press_destinations.get("MP3 + cover art bundle", "") if support_cta else ""
           artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
-          confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
+          verified_song_facts = []
+          operator_confirmed_facts = dash_clean(campaign.get("confirmed_facts") or "")
+          if operator_confirmed_facts:
+              verified_song_facts.append(operator_confirmed_facts)
+          for verified_entry in song_bible_context.get("verified_facts") or []:
+              if isinstance(verified_entry, dict):
+                  verified_text = dash_clean(verified_entry.get("text") or "")
+              else:
+                  verified_text = dash_clean(verified_entry)
+              if verified_text and verified_text not in verified_song_facts:
+                  verified_song_facts.append(verified_text)
+          apple_music_genre = str(((track.get("platforms") or {}).get("appleMusic") or {}).get("genre") or "").strip()
+          if apple_music_genre:
+              verified_song_facts.append("Apple Music metadata genre: " + apple_music_genre)
+          confirmed_facts = dash_clean(" ".join(verified_song_facts))
+          song_fact_mode = (
+              "Use only the verified song-specific facts supplied. Do not add sound, mood, lyrics, instrument, arrangement, tempo, recording or production claims."
+              if verified_song_facts else
+              "TITLE-LED ONLY. No verified song-specific facts are available beyond the exact catalogue title, artist and catalogue metadata. Do not infer genre, mood, lyrics, sound, instruments, arrangement, tempo, recording, production or song meaning."
+          )
           radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
           artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("DVS RADIO / STRAYD SCENE") or "")
           if not artist_context or not radio_reach or not artist_hub:
@@ -992,6 +1011,7 @@ jobs:
               "support_destination": support_destination,
               "artist_context": artist_context, "confirmed_song_facts": confirmed_facts,
               "song_bible_context": song_bible_context,
+              "song_fact_mode": song_fact_mode,
               "artist_hub": artist_hub,
               "catalogue_video_source": catalogue_video_source,
               "platform_requirements": platform_brief
