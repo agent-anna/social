@@ -457,7 +457,7 @@ test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 sha
   assert.match(groqWorkflow, /social_paragraph_context = \[extract_social_paragraph/);
   assert.match(socialBible, /not controlled by the optional social-post bundle CTA/i);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
-  assert.match(groqWorkflow, /social_cta_context/);
+  assert.match(groqWorkflow, /Stage A also produces a short DJ intro/);
   assert.match(html, /function buildFallbackDjIntro[\s\S]*?share your purchased copy for noncommercial purposes/i);
 });
 
