@@ -128,6 +128,25 @@
         "reels",
         "shorts"
       ]
+    },
+    {
+      "date": "2026-12-14",
+      "run_id": "49249852281",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 4272,
+      "completion_tokens": 1147,
+      "total_tokens": 5419,
+      "generation_ms": 3163
+    },
+    {
+      "date": "2026-12-14",
+      "run_id": "49249852281",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4546,
+      "completion_tokens": 162,
+      "total_tokens": 4708,
+      "generation_ms": 826,
+      "task": "press_release_generation"
     }
   ]
 }
