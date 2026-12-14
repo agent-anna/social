@@ -211,6 +211,15 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
   assert.ok(html.includes('download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone'));
 });
 
+test("Groq press API and JSON failures fall back to the Bible-approved offline story", () => {
+  assert.match(groqWorkflow, /Groq press story unavailable; using the Bible-approved offline fallback/);
+  assert.match(groqWorkflow, /Groq press story transport failed; using the Bible-approved offline fallback/);
+  assert.match(groqWorkflow, /Groq press story was not valid JSON; using the Bible-approved offline fallback/);
+  assert.match(groqWorkflow, /Using Bible-approved offline press story fallback/);
+  assert.match(groqWorkflow, /if not _press_story\.strip\(\)/);
+  assert.doesNotMatch(groqWorkflow, /raise RuntimeError\("Groq press-release generation failed:/);
+});
+
 test("press artwork uses the workflow's 60mm A4 layout standard", () => {
   assert.match(stylesheet, /\.pr-hero\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*60mm minmax\(0,1fr\);/);
   assert.match(stylesheet, /\.pr-art\s*\{\s*display:\s*block;\s*width:\s*60mm;\s*height:\s*60mm;/);
