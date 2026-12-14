@@ -1274,21 +1274,21 @@ jobs:
                   print("Groq press story was not valid JSON; using the Bible-approved offline fallback:", _press_error_reason)
 
           _press_standfirst = dash_clean(press_anchor("Approved standfirst"))
-          _story_words = len(re.findall(r"\\b[\\w’'-]+\\b", _press_story))
+          _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
           if not _press_story.strip() or not _story_word_min <= _story_words <= _story_word_max:
               print("Using Bible-approved offline press story fallback; Groq story word count:", _story_words)
               _press_story = (
                   "“" + title + "” is today's selected STRAYD work, drawn from " + artist + "'s wider catalogue. "
                   "Its place in the daily spotlight is an invitation to encounter the song on its own terms, rather than assume a story from its title alone. "
                   "Listeners can bring their experience to the work and decide what stays with them."
-                  + "\\n\\n" +
+                  + "\n\n" +
                   "The SINGLE OF THE DAY gives one catalogue selection focused attention while opening a path into the wider STRAYD collection. "
                   "Presented through The Daily Very Show on DVS RADIO, the daily feature makes room for another discovery and another listener's point of view."
               )
               _story_words = len(re.findall(r"\\b[\\w’'-]+\\b", _press_story))
               if not _story_word_min <= _story_words <= _story_word_max:
                   raise RuntimeError("Bible-approved offline press story fallback failed the required word range; fallback contained " + str(_story_words) + " words.")
-          if not _press_standfirst or "\\n" in _press_standfirst:
+          if not _press_standfirst or "\n" in _press_standfirst:
               raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
           _story_paragraphs = [part.strip() for part in re.split(r"\n\s*\n", _press_story) if part.strip()]
           if len(_story_paragraphs) != 2:
