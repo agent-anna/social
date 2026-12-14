@@ -454,7 +454,7 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
 test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 share CTA", () => {
   assert.match(socialBible, /DVS RADIO purchase\/share call to action/i);
   assert.match(groqWorkflow, /campaignParagraphs/);
-  assert.match(groqWorkflow, /social_cta_context = extract_social_paragraph/);
+  assert.match(groqWorkflow, /social_paragraph_context = \[extract_social_paragraph/);
   assert.match(socialBible, /not controlled by the optional social-post bundle CTA/i);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
   assert.match(groqWorkflow, /social_cta_context/);
