@@ -1529,17 +1529,17 @@ jobs:
               return result
 
           _unverified_release_pattern = re.compile(
-              r"\\b(?:just dropped|just released|new track|fresh track|new single|latest single|brand[- ]new|out now|released today|premiered today|premieres today|debut single|available now)\\b",
+              r"\b(?:just dropped|just released|new track|fresh track|new single|latest single|brand[- ]new|out now|released today|premiered today|premieres today|debut single|available now)\b",
               re.I
           )
           _unverified_social_proof_pattern = re.compile(
-              r"\\b(?:already sparking|already generating|fans are saying|listeners are saying|everyone is talking|new audiences|fans worldwide|viral|trending|chart[- ]topping|millions of listeners|thousands of listeners|widely praised|widely celebrated)\\b",
+              r"\b(?:already sparking|already generating|fans are saying|listeners are saying|everyone is talking|new audiences|fans worldwide|viral|trending|chart[- ]topping|millions of listeners|thousands of listeners|widely praised|widely celebrated)\b",
               re.I
           )
 
           def _sanitize_claim_pattern(value, pattern, safe_replacement, label):
               text = str(value or "")
-              sentences = re.split(r"(?<=[.!?])\\s+(?=[A-Z\\\"'🚨🎧🎬])", text)
+              sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'🚨🎧🎬])", text)
               kept = []
               removed = False
               for sentence in sentences:
