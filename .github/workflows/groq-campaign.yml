@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           if [ "$GITHUB_REF_NAME" != "main" ] && [ "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" ]; then
-            echo "::error::Groq campaign generation is restricted to main or the isolated prompt-budget test branch."
+            echo "::error::Production branches are protected. Groq generation is restricted to main or the isolated prompt-budget test branch."
             exit 1
           fi
       - name: Checkout repo
@@ -747,6 +747,7 @@ jobs:
                   "task": "press_fit_revision"
               }
               usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path.parent.mkdir(parents=True, exist_ok=True)
               usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
               usage_ledger.setdefault("runs", []).append(usage_record)
               usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
@@ -1051,6 +1052,7 @@ jobs:
                   "generation_ms": generation_ms
               }
               usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path.parent.mkdir(parents=True, exist_ok=True)
               usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
               usage_ledger.setdefault("runs", []).append(usage_record)
               usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
@@ -1272,6 +1274,7 @@ jobs:
               "task": "press_release_generation"
           }
           usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path.parent.mkdir(parents=True, exist_ok=True)
           usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
           usage_ledger.setdefault("runs", []).append(_press_usage_record)
           usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
@@ -1860,6 +1863,7 @@ jobs:
                   "repaired_assets": repair_targets
               }
               usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path.parent.mkdir(parents=True, exist_ok=True)
               usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
               usage_ledger.setdefault("runs", []).append(_repair_usage_record)
               usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
