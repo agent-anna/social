@@ -529,6 +529,7 @@ jobs:
               "Use the exact catalogue ID and complete song title. "
               "For the song-excerpt section, if no approved time range is supplied, write PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE. "
               "Use official artwork and approved typography only; do not invent performance footage, locations, lyrics or song timecodes. "
+              "Reels and Shorts must have different first-eight-word hooks, opening frames, visual concepts, shot sequences and publishable copy. "
           )
 
           paragraph_names = manifest.get("campaignParagraphs", {}).get(manifest.get("platformPsychologyFile"), [])
@@ -1889,6 +1890,20 @@ jobs:
                       for candidate in pair:
                           if candidate in _platform_texts and candidate not in repair_targets and candidate not in reference_fields:
                               reference_fields.append(candidate)
+              distinctness_pairs = []
+              for issue in _similarities:
+                  pair = issue.split(" (", 1)[0].split(" / ")
+                  if len(pair) == 2 and pair[0] != pair[1] and all(field in repair_targets for field in pair):
+                      distinctness_pairs.append({
+                          "fields": pair,
+                          "must_differ_in": [
+                              "first eight editorial words",
+                              "opening hook and frame",
+                              "visual concept and shot sequence",
+                              "on-screen text",
+                              "publishable caption or description"
+                          ]
+                      })
               repair_context = {
                   "song": song_brief,
                   "artist": artist,
@@ -1901,6 +1916,8 @@ jobs:
                   "platforms_to_rewrite": repair_platforms,
                   "video_brief_rule": video_brief_context if any(field in required_video_labels for field in repair_targets) else None,
                   "required_video_components": {field: video_required_components[field] for field in repair_targets if field in video_required_components},
+                  "video_component_instruction": video_component_instruction if any(field in video_required_components for field in repair_targets) else None,
+                  "distinctness_pairs": distinctness_pairs,
                   "current_assets_to_rewrite": {field: final_d[field] for field in repair_targets},
                   "reference_drafts": {field: final_d[field] for field in reference_fields},
                   "repair_reasons": _similarities
@@ -1911,7 +1928,8 @@ jobs:
                   "Make each target genuinely distinct from its reference_drafts in hook, information order, rhythm, vocabulary and audience action. "
                   "Use only confirmed_song_facts and supplied approved campaign data; do not invent facts. "
                   "Respect support_cta: include a bundle/payment ask only when true and use only support_destination. "
-                  "For Reels and Shorts, include every exact required_labels and required_components entry; never replace the full brief with only a caption or voiceover. "
+                  "For Reels and Shorts, follow video_component_instruction, include every exact required_labels and required_components entry, and include PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE when no approved excerpt range is supplied. Never replace the full brief with only a caption or voiceover. "
+                  "When distinctness_pairs are supplied, the paired assets must differ in their first eight editorial words, opening hook/frame, visual concept, shot sequence, on-screen text and publishable copy. "
                   "Return one JSON object with only the exact requested keys. Every value must be one plain-text string. No Markdown fences or prose outside JSON; escape quotes and line breaks correctly."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
