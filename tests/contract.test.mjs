@@ -432,6 +432,11 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   ];
   const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
+  assert.ok(campaignManifest.videoBriefRequirements.reels.includes("9:16"));
+  assert.ok(campaignManifest.videoBriefRequirements.reels.includes("PUBLISHABLE CAPTION:"));
+  assert.ok(campaignManifest.videoBriefRequirements.shorts.includes("SHORTS TITLE:"));
+  assert.ok(campaignManifest.videoBriefRequirements.shorts.includes("PUBLISHABLE DESCRIPTION:"));
+  assert.ok(campaignManifest.videoBriefRequirements.reels.includes("ARTIST-APPROVED SONG EXCERPT:"));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
   assert.equal(names.filter(name => /^LAW #\d+\s+-/.test(name)).length, 19);
   assert.equal(names.length, new Set(names).size, "no configured Bible section is duplicated");
@@ -477,6 +482,8 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /missing full video brief components/);
   assert.match(groqWorkflow, /required_video_components/);
   assert.match(groqWorkflow, /songsBibleParagraphs/);
+  assert.match(groqWorkflow, /strict JSON generation failed; one bounded retry using JSON-object mode/);
+  assert.match(groqWorkflow, /set\(repair_result\.keys\(\)\) != set\(repair_targets\)/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
