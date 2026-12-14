@@ -322,18 +322,18 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
-test("Groq and Edge TTS workflows refuse to write to production branches", () => {
+test("Groq and Edge TTS workflows run only from the single Social home branch", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
-  assert.match(groqWorkflow, /GITHUB_REF_NAME.*build\/independent-social/g);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
   assert.match(groqWorkflow, /Production branches are protected/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
-  assert.match(ttsWorkflow, /GITHUB_REF_NAME.*build\/independent-social/);
+  assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
   assert.match(ttsWorkflow, /Production branches are protected/);
 });
 
-test("app workflow dispatch targets the independent branch and voice labels omit provider branding", () => {
-  assert.match(html, /const BRANCH_NAME="build\/independent-social"/);
-  assert.match(html, /const TTS_BRANCH_NAME="build\/independent-social"/);
+test("app workflow dispatch targets main and voice labels omit provider branding", () => {
+  assert.match(html, /const BRANCH_NAME="main"/);
+  assert.match(html, /const TTS_BRANCH_NAME="main"/);
   assert.match(html, /voiceChoiceName\(chosen\)/);
   assert.match(html, /voiceChoiceCountry\(chosen\)/);
   assert.doesNotMatch(html, /chosen\.FriendlyName/);
@@ -468,17 +468,17 @@ test("the service worker refreshes the app shell from network before using offli
 
 
 test("isolated preview includes the dedicated Social Maker stylesheet", () => {
-  assert.ok(previewWorkflow.includes("app-source/social-maker.css _site/preview/"));
+  assert.ok(previewWorkflow.includes("social-home/index.html social-home/social-maker.css social-home/sw.js"));
   assert.ok(html.includes('href="./social-maker.css"'));
 });
 
-test("preview deployment is manual-only and ships no duplicate Bible or voice catalogue", () => {
+test("preview deployment is manual-only and carries the complete Social Maker package", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.ok(previewWorkflow.includes("ref: main"));
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
-  assert.match(previewWorkflow, /cp main-site\/index\.html _site\//);
-  assert.match(previewWorkflow, /cp app-source\/index\.html app-source\/sw\.js app-source\/social-maker\.css _site\/preview\//);
-  assert.doesNotMatch(previewWorkflow, /BIBLE\.md|voice-data/);
+  assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
+  assert.match(previewWorkflow, /cp -a social-home\/bible social-home\/data social-home\/voice-data/);
+  assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/);\n  assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
 });
 
