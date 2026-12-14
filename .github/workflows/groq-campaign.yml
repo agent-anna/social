@@ -1812,7 +1812,32 @@ jobs:
                           issues.append(field + " / " + field + " (hashtag count " + str(hashtag_count) + " exceeds " + str(hashtag_limit) + ")")
               return issues
 
-          _similarities = _find_similarity_issues() + _find_length_issues()
+          def _find_video_brief_issues():
+              issues = []
+              expected_catalog_id = str(song_brief.get("id") or song_brief.get("catalogCode") or "").strip()
+              expected_title = str(song_brief.get("title") or title or "").strip()
+              for field in ("reels", "shorts"):
+                  if field not in selected_platform_ids:
+                      continue
+                  value = str(final_d.get(field) or "")
+                  upper = value.upper()
+                  components = [
+                      component for component in video_required_components[field]
+                      if component not in {"PUBLISHABLE CAPTION:", "PUBLISHABLE DESCRIPTION:", "SHORTS TITLE:"}
+                  ]
+                  missing = [component for component in components if component.upper() not in upper]
+                  if expected_catalog_id and expected_catalog_id.upper() not in upper:
+                      missing.append("EXACT CATALOGUE ID VALUE")
+                  if expected_title and expected_title.upper() not in upper:
+                      missing.append("EXACT COMPLETE SONG TITLE VALUE")
+                  excerpt_text = _extract_labeled_section(value, "ARTIST-APPROVED SONG EXCERPT")
+                  if excerpt_text and "PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE" not in excerpt_text.upper():
+                      missing.append("PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE")
+                  if missing:
+                      issues.append(field + " / " + field + " (missing full video brief components: " + ", ".join(missing) + ")")
+              return issues
+
+          _similarities = _find_similarity_issues() + _find_length_issues() + _find_video_brief_issues()
           _repair_usage_record = None
           if _similarities:
               # Keep the first platform in each failed pair as the approved reference;
@@ -1982,7 +2007,7 @@ jobs:
               usage_ledger.setdefault("runs", []).append(_repair_usage_record)
               usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
               print("Targeted originality repair completed:", json.dumps(_repair_usage_record, ensure_ascii=False))
-              _similarities = _find_similarity_issues() + _find_length_issues()
+              _similarities = _find_similarity_issues() + _find_length_issues() + _find_video_brief_issues()
           if _similarities:
               raise RuntimeError("Campaign rejected after targeted originality repair. Remaining near-duplicate writing, openings or closings: " + "; ".join(_similarities) + ". Only the identified failed platform assets were rewritten; the campaign must not be marked ready.");
           print("Platform originality validation passed for " + str(len(_platform_texts)) + " selected platform assets.")
