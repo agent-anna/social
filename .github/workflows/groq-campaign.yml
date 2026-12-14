@@ -3,10 +3,6 @@ run-name: Social campaign ${{ inputs.seed }}
 on:
   # Daily schedule is intentionally held until the artist confirms the launch date.
   # When activated, use 04:55 UTC (11:55 Asia/Bangkok) for the 12:00 noon boundary.
-  # TEMPORARY: one isolated Groq smoke test on this draft branch only.
-  push:
-    branches:
-      - fix/groq-prompt-budget
   workflow_dispatch:
     inputs:
       song_index:
@@ -40,7 +36,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.event_name != 'push' || (!startsWith(github.event.head_commit.message, 'feat(dispatch):') && !startsWith(github.event.head_commit.message, 'chore(usage):'))
     runs-on: ubuntu-latest
     steps:
       - name: Refuse production-branch execution
