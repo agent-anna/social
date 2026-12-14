@@ -71,6 +71,15 @@
         "reels",
         "shorts"
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49419984581",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5600,
+      "completion_tokens": 1056,
+      "total_tokens": 6656,
+      "generation_ms": 2810
     }
   ]
 }
