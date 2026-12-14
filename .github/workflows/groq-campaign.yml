@@ -1600,6 +1600,7 @@ jobs:
           _missing = [name for name in _platform_texts if not final_d.get(name, "").strip()]
           if _missing:
               raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
+          # Each video brief must contain a VOICEOVER SCRIPT: section; use NONE when narration is absent.
           for _video_platform in ("reels", "shorts"):
               if _video_platform in selected_platform_ids and not re.search(r"(?im)^\s*(?:[-*]\s*)?VOICEOVER SCRIPT\s*:", final_d.get(_video_platform, "")):
                   # An omitted optional narration is made explicit as NONE so READ,
