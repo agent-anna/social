@@ -1274,7 +1274,7 @@ jobs:
               "task": "press_release_generation"
           }
           usage_path = pathlib.Path("campaign-output/campaign-usage.json")
-              usage_path.parent.mkdir(parents=True, exist_ok=True)
+          usage_path.parent.mkdir(parents=True, exist_ok=True)
           usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
           usage_ledger.setdefault("runs", []).append(_press_usage_record)
           usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
