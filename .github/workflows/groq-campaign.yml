@@ -1528,18 +1528,52 @@ jobs:
                   print("Editorial fact guard removed unsupported sound/recording claims.")
               return result
 
+          _unverified_release_pattern = re.compile(
+              r"\\b(?:just dropped|just released|new track|fresh track|new single|latest single|brand[- ]new|out now|released today|premiered today|premieres today|debut single|available now)\\b",
+              re.I
+          )
+          _unverified_social_proof_pattern = re.compile(
+              r"\\b(?:already sparking|already generating|fans are saying|listeners are saying|everyone is talking|new audiences|fans worldwide|viral|trending|chart[- ]topping|millions of listeners|thousands of listeners|widely praised|widely celebrated)\\b",
+              re.I
+          )
+
+          def _sanitize_claim_pattern(value, pattern, safe_replacement, label):
+              text = str(value or "")
+              sentences = re.split(r"(?<=[.!?])\\s+(?=[A-Z\\\"'🚨🎧🎬])", text)
+              kept = []
+              removed = False
+              for sentence in sentences:
+                  if pattern.search(sentence):
+                      removed = True
+                  else:
+                      kept.append(sentence)
+              result = " ".join(kept).strip()
+              if removed and safe_replacement and safe_replacement.casefold() not in result.casefold():
+                  result = (result + " " + safe_replacement).strip()
+              if removed:
+                  print("Editorial fact guard removed unsupported " + label + " claims.")
+              return result
+
+          def sanitize_unverified_release_claims(value, safe_replacement):
+              return _sanitize_claim_pattern(value, _unverified_release_pattern, safe_replacement, "new-release")
+
+          def sanitize_unverified_social_proof_claims(value, safe_replacement):
+              return _sanitize_claim_pattern(value, _unverified_social_proof_pattern, safe_replacement, "social-proof")
+
           _safe_editorial_replacements = {
-              "djIntro": "We have the exact song title; now let the song tell its own story.",
-              "tiktok": "Here is the complete song title. Listen, then tell us what the song actually made you think about.",
-              "instagram": "One complete song title, one listening moment, and room for your own interpretation.",
-              "x": "A song title can start a first impression. The song gets the final word.",
-              "facebook": "A song can mean something different to everyone who hears it. What did this one bring to mind?",
-              "reels": "Show the complete song title exactly as written. Let the song and visual carry the reveal.",
-              "shorts": "Discover the song by its exact title, then decide what stays with you.",
-              "ytDesc": "Discover this song and explore Martin Strayd's wider catalogue."
+              "djIntro": "Today's SINGLE OF THE DAY is " + artist + " - " + title + ". Vegch Anna here; we have the exact title, and now the song can speak for itself.",
+              "tiktok": "Today's SINGLE OF THE DAY: " + artist + " - " + title + ". What does the title bring to mind? Tell us below.",
+              "instagram": "Today's SINGLE OF THE DAY: " + artist + " - " + title + ". Save this post for your next listen.",
+              "x": "Today's SINGLE OF THE DAY is " + artist + " - " + title + ". What does the title make you think of?",
+              "facebook": "Today's SINGLE OF THE DAY: " + artist + " - " + title + ". Listen and share what stays with you.",
+              "ytTitle": title + " | SINGLE OF THE DAY | " + artist,
+              "ytDesc": "Today's SINGLE OF THE DAY is " + title + " by " + artist + ". Explore the wider STRAYD catalogue through the official artist links."
           }
           for _asset_id, _safe_line in _safe_editorial_replacements.items():
-              final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
+              _value = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
+              _value = sanitize_unverified_release_claims(_value, _safe_line)
+              _value = sanitize_unverified_social_proof_claims(_value, _safe_line)
+              final_d[_asset_id] = _value
 
           # A successful Groq response must still include the Social Bible's required hashtags.
           _tag_specs_by_platform = {
