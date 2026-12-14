@@ -364,7 +364,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\\s*##\\s+(.+?)\\s*$/);
+      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === headingName;
@@ -382,7 +382,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\\s*###+\\s+(.+?)\\s*$/);
+      const heading = row.match(/^\s*###+\s+(.+?)\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === subsectionHeading;
@@ -417,7 +417,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
-  assert.equal(names.filter(name => /^LAW #\\d+\\s+-/.test(name)).length, 19);
+  assert.equal(names.filter(name => /^LAW #\d+\s+-/.test(name)).length, 19);
   assert.equal(names.length, new Set(names).size, "no configured Bible section is duplicated");
   for (let i = 1; i <= 19; i++) assert.ok(context.includes("LAW #" + i + " -"), "missing complete master law " + i);
   assert.match(context, /Required video-production brief structure/);
@@ -430,8 +430,8 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
   assert.match(context, /sourceType.*describes the catalogue source class/i);
-  assert.doesNotMatch(context, /## 4\\. Seven supported platform laws - distinct audience psychology/);
-  assert.match(groqWorkflow, /item\\["binding_psychology_rule"\\] = platform_rule_texts/);
+  assert.doesNotMatch(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(groqWorkflow, /item\["binding_psychology_rule"\] = platform_rule_texts/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
