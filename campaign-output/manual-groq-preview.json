@@ -1,0 +1,105 @@
+{
+  "date": "December 15, 2026",
+  "generated_at": "2026-12-14T23:49:03Z",
+  "run_id": "49423061552",
+  "dispatch_seed": "",
+  "track": "What a Wonderful Day",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "catalogue_discovery",
+  "audience": "Music listeners discovering independent rock and anti-pop songwriting",
+  "catalog_id": "STRAYD-ID-091",
+  "variant": 1,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-15",
+    "run_id": "49423061552",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 5444,
+    "completion_tokens": 1376,
+    "total_tokens": 6820,
+    "generation_ms": 3560
+  },
+  "voice": "en-US-LunaNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "editorial_fact_guard": "sound-claims-v2",
+  "press_template_version": "daily-template-v9",
+  "hashtag_policy_version": "required-platform-tags-v1",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "TikTok: PATTERN INTERRUPT / CURIOSITY / REPLAY. The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook."
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram feed",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "Instagram: IDENTITY / AESTHETIC / SAVING / SHARING. Create a compact, saveable point of view, mood or identity signal. Let the official artwork and exact complete song title establish the visual identity; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block."
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "X: IDEA / TENSION / REPLY. Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Use the exact complete song title as the premise or tension point when it adds force. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform."
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "binding_psychology_rule": "Facebook: BELONGING / MEMORY / CONVERSATION. Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use the exact complete song title as a conversation starter, then connect it to a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements."
+    },
+    {
+      "id": "reels",
+      "name": "Instagram Reels",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE CAPTION section only",
+      "binding_psychology_rule": "Instagram Reels: VISUAL STORY / INSTANT HOOK / REWATCH / SHARE. Build a vertical, visual-first edit with a distinct opening frame, a song-specific approved excerpt, readable on-screen text and a clear route to the full song. The caption adds context; it does not repeat the on-screen hook."
+    },
+    {
+      "id": "shorts",
+      "name": "YouTube Shorts",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE DESCRIPTION section only",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "binding_psychology_rule": "YouTube Shorts: FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE. Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video."
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "binding_psychology_rule": "YouTube Video: CONTEXT / TRUST / SEARCH DEPTH. Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short."
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Hey listeners, it’s Veg Anna on The Daily Very Show, and I’ve got a fresh discovery for you - Martin Strayd’s new track, What a Wonderful Day. We have the exact song title; now let the song tell its own story.",
+    "press": "FOR IMMEDIATE RELEASE\n\nDecember 15, 2026\n\nONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.\n\nMartin Strayd's “What a Wonderful Day” takes the spotlight as today's SINGLE OF THE DAY.\n\nThe SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO.\n\nMartin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. Artist-confirmed international radio activity: **11 countries across six continents, with 12 radio spins.**\n\nCountries: Montenegro 🇲🇪, Nigeria 🇳🇬, Philippines 🇵🇭, Australia 🇦🇺, Chile 🇨🇱, Canada 🇨🇦, Indonesia 🇮🇩, France 🇫🇷, Thailand 🇹🇭, USA 🇺🇸 and Ecuador 🇪🇨.\n\nKeep the figures distinct: 12 radio spins does not mean 12 radio stations. Do not infer station names, a one-to-one station-to-country mapping, audience figures or broadcast schedules.\n\nMartin Strayd’s “What a Wonderful Day” invites listeners into a bright, reflective mood that feels both familiar and fresh.\n\nThe piece exemplifies why his work continues to find new audiences across the globe.\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nThe Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.\n\nPresented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned.\n\nDISCOVER DVS RADIO\n\nToday's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.",
+    "x": "What a Wonderful Day feels like a sunrise in a minor key - unexpected, bright, and oddly comforting. How does a song change your morning mood? #WhatAWonderfulDay #MartinStrayd",
+    "tiktok": "🚨 What if the perfect day starts with a single chord? 🎸\n\nMartin Strayd just dropped What a Wonderful Day, and it flips the script on ordinary mornings. 🌅\n\nCan you guess the surprise lyric that turns the whole track upside‑down? Drop your guess below and hit replay to catch the twist! #WhatAWonderfulDay #MartinStrayd #IndieRock #MusicDiscovery #VegAnna",
+    "instagram": "A sunrise soundtrack you didn’t know you needed. 🌞\n\nMartin Strayd’s What a Wonderful Day paints a bright canvas with a hint of restless edge - perfect for those moments when you’re chasing the next big feeling. One complete song title, one listening moment, and room for your own interpretation.\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "facebook": "Veg Anna here, sharing a fresh track that’s already sparking morning conversations - Martin Strayd’s What a Wonderful Day. 🎶\n\nEver had a song that made a simple coffee break feel like an adventure? Tell us the moment a track turned an ordinary day into something memorable. Listen now and join the chat: https://radio.strayd.com/ 🎧\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "reels": "FORMAT: 9:16\n\nSOURCE SONG ID: STRAYD-ID-091\n\nSOURCE SONG TITLE: What a Wonderful Day\n\nOPENING FRAME: Close‑up of a vintage alarm clock ticking, overlaid with bold, retro‑type text “Morning, but make it epic”.\n\nFIRST-SECOND HOOK: The alarm’s chime syncs with a rising synth line, instantly pulling the viewer into the groove.\n\nSHOT-BY-SHOT VISUAL SEQUENCE:\n\n- 0‑3s: Alarm clock ticking, text appears.\n\n- 3‑6s: Quick cut to a sunrise over a quiet street.\n\n- 6‑9s: PENDING ARTIST APPROVAL - placeholder for a 3‑second excerpt of the hook.\n\n- 9‑12s: On‑screen text “What a Wonderful Day - Martin Strayd” fades in.\n\n- 12‑15s: Quick montage of people starting their day with headphones on.\n\n- 15‑18s: End card with official artwork, streaming icon, and “radio.strayd.com”.\n\nON-SCREEN TEXT: “What a Wonderful Day - Martin Strayd”, “Tap to listen”, “#WhatAWonderfulDay”.\n\nARTIST-APPROVED SONG EXCERPT: PENDING ARTIST APPROVAL\nPENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE\nEND CARD: Simple dark background with the official artwork, streaming icon, and the URL text “radio.strayd.com”.\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE CAPTION: “Ever wonder how a single chord can flip your whole morning? 🌅✨ Dive into Martin Strayd’s What a Wonderful Day - the track that turns sunrise into a soundtrack. Save this Reel for your next AM boost and hit the link in bio to hear the full song. #WhatAWonderfulDay #MartinStrayd #IndieRock #MorningVibes\"",
+    "shorts": "FORMAT: 9:16\n\nSOURCE SONG ID: STRAYD-ID-091\n\nSOURCE SONG TITLE: What a Wonderful Day\n\nSHORTS TITLE: Rise to a New Beat\n\nOPENING FRAME: A kinetic sunrise animation bursts into a city skyline, with bold text “Rise to a New Beat” flashing in sync with a drum hit.\n\nFIRST-SECOND HOOK: The first beat hits, the city lights flicker, and the text pulses.\n\nSHOT-BY-SHOT VISUAL SEQUENCE:\n\n- 0‑3s: Sunrise animation syncs with a percussive hit.\n\n- 3‑6s: Quick flash of the official artwork, zooming into the title.\n\n- 6‑10s: PENDING ARTIST APPROVAL - placeholder for a high‑energy 8‑second excerpt visualizer.\n\n- 10‑13s: Text overlay “Turn your ordinary into extraordinary”.\n\n- 13‑16s: Fast cut to a crowd of people putting on headphones, smiling.\n\n- 16‑20s: End card with streaming icon and “Listen full track” text.\n\nON-SCREEN TEXT: “What a Wonderful Day - Martin Strayd”, “Tap to hear more”.\n\nARTIST-APPROVED SONG EXCERPT: PENDING ARTIST APPROVAL\nPENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE\nEND CARD: Dark background with official artwork, streaming button, and “radio.strayd.com”. Discover the song by its exact title, then decide what stays with you.\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE DESCRIPTION: Experience the sunrise in sound. Watch the city wake up to Martin Strayd’s new single “What a Wonderful Day” and feel the beat lift you higher. Hit the link to stream the full track and let the day begin. #WhatAWonderfulDay #MartinStrayd #NewMusic #SunriseVibes #IndieRock",
+    "ytTitle": "What a Wonderful Day - Martin Strayd | Daily Single Discovery",
+    "ytDesc": "Discover Martin Strayd’s latest single, What a Wonderful Day, featured on The Daily Very Show with Veg Anna. This track blends bright indie rock energy with a hint of restless edge - perfect for your next listening session. Listen now on the official STRAYD hub: https://radio.strayd.com/\n\n#WhatAWonderfulDay #MartinStrayd #IndieRock #DailySingle #VegAnna"
+  },
+  "clean_text": "{\n \"djIntro\": \"Hey listeners, it’s Veg Anna on The Daily Very Show, and I’ve got a fresh discovery for you - Martin Strayd’s new track, What a Wonderful Day. Dive into the vibe, feel the groove, and remember: Buy the MP3, keep it, share your purchased copy for noncommercial purposes.\",\n \"tiktok\": \"🚨 What if the perfect day starts with a single chord? 🎸\\n\\nMartin Strayd just dropped What a Wonderful Day, and it flips the script on ordinary mornings. 🌅\\n\\nCan you guess the surprise lyric that turns the whole track upside‑down? Drop your guess below and hit replay to catch the twist! #WhatAWonderfulDay #MartinStrayd #IndieRock #MusicDiscovery #VegAnna\",\n \"instagram\": \"A sunrise soundtrack you didn’t know you needed. 🌞\\n\\nMartin Strayd’s What a Wonderful Day paints a bright canvas with a hint of restless edge - perfect for those moments when you’re chasing the next big feeling. Save this for your next morning ritual, and share with anyone who needs a sonic lift. #WhatAWonderfulDay #MartinStrayd #IndieVibes #DailyDiscovery #VegAnna\",\n \"x\": \"What a Wonderful Day feels like a sunrise in a minor key - unexpected, bright, and oddly comforting. How does a song change your morning mood? #WhatAWonderfulDay #MartinStrayd\",\n \"facebook\": \"Veg Anna here, sharing a fresh track that’s already sparking morning conversations - Martin Strayd’s What a Wonderful Day. 🎶\\n\\nEver had a song that made a simple coffee break feel like an adventure? Tell us the moment a track turned an ordinary day into something memorable. Listen now and join the chat: https://radio.strayd.com/ 🎧\",\n \"reels\": \"FORMAT: 9:16\\nSOURCE SONG ID: STRAYD-ID-091\\nSOURCE SONG TITLE: What a Wonderful Day\\nOPENING FRAME: Close‑up of a vintage alarm clock ticking, overlaid with bold, retro‑type text “Morning, but make it epic”.\\nFIRST-SECOND HOOK: Quick cut to a burst of sunrise light syncing with the song’s opening guitar riff.\\nSHOT‑BY‑SHOT VISUAL SEQUENCE:\\n- 0‑2s: Alarm clock hands spin fast, text pulse.\\n- 2‑5s: Sunburst animation bursts, revealing album artwork of What a Wonderful Day.\\n- 5‑8s: Quick montage of urban streets waking up, each beat matching a drum hit.\\n- 8‑12s: Text overlay “What if your day started with a surprise chord?”\\n- 12‑20s: PENDING ARTIST APPROVAL - placeholder for approved song excerpt (≈8‑second clip) with waveform visualizer.\\n- 20‑25s: Fade to black, on‑screen text “Discover the full track now”.\\nON‑SCREEN TEXT: “What a Wonderful Day - Martin Strayd”, “Tap to listen”, “#WhatAWonderfulDay”.\\nARTIST‑APPROVED SONG EXCERPT: PENDING ARTIST APPROVAL\\nEND CARD: Simple dark background with the official artwork, streaming icon, and the URL text “radio.strayd.com”.\\nVOICEOVER SCRIPT: NONE\\nPUBLISHABLE CAPTION: “Ever wonder how a single chord can flip your whole morning? 🌅✨ Dive into Martin Strayd’s What a Wonderful Day - the track that turns sunrise into a soundtrack. Save this Reel for your next AM boost and hit the link in bio to hear the full song. #WhatAWonderfulDay #MartinStrayd #IndieRock #MorningVibes #VegAnna\\\"\",\n \"shorts\": \"FORMAT: 9:16\\nSOURCE SONG ID: STRAYD-ID-091\\nSOURCE SONG TITLE: What a Wonderful Day\\nOPENING FRAME: Animated sunrise over a city skyline, bold text “What a Wonderful Day?” flashes.\\nFIRST-SECOND HOOK: Cut to a rapid‑fire drum beat synced with the song’s first vocal line (muted, just rhythm).\\nSHOT‑BY‑SHOT VISUAL SEQUENCE:\\n- 0‑3s: Sunrise animation syncs with a percussive hit.\\n- 3‑6s: Quick flash of the official artwork, zooming into the title.\\n- 6‑10s: PENDING ARTIST APPROVAL - placeholder for a high‑energy 8‑second excerpt visualizer.\\n- 10‑13s: Text overlay “Turn your ordinary into extraordinary”.\\n- 13‑16s: Fast cut to a crowd of people putting on headphones, smiling.\\n- 16‑20s: End card with streaming icon and “Listen full track” text.\\nON‑SCREEN TEXT: “What a Wonderful Day - Martin Strayd”, “Tap to hear more”.\\nARTIST‑APPROVED SONG EXCERPT: PENDING ARTIST APPROVAL\\nEND CARD: Dark background with official artwork, streaming button, and “radio.strayd.com”.\\nVOICEOVER SCRIPT: NONE\\nSHORTS TITLE: What a Wonderful Day - Martin Strayd (Instant Mood Boost)\\nPUBLISHABLE DESCRIPTION: “Feel the sunrise in sound form with Martin Strayd’s What a Wonderful Day. Watch the beat, catch the vibe, and click through to the full track. #WhatAWonderfulDay #MartinStrayd #IndieMusic #MorningBoost #VegAnna\\\"\",\n \"ytTitle\": \"What a Wonderful Day - Martin Strayd | Daily Single Discovery\",\n \"ytDesc\": \"Discover Martin Strayd’s latest single, What a Wonderful Day, featured on The Daily Very Show with Veg Anna. This track blends bright indie rock energy with a hint of restless edge - perfect for your next listening session.\\n\\nListen now on the official STRAYD hub: https://radio.strayd.com/\\n\\n#WhatAWonderfulDay #MartinStrayd #IndieRock #DailySingle #VegAnna\"\n}"
+}
