@@ -59,6 +59,7 @@
   },
   "videoBriefRequirements": {
     "reels": [
+      "VISUAL SOURCE:",
       "FORMAT:",
       "9:16",
       "SOURCE SONG ID:",
@@ -73,6 +74,7 @@
       "PUBLISHABLE CAPTION:"
     ],
     "shorts": [
+      "VISUAL SOURCE:",
       "FORMAT:",
       "9:16",
       "SOURCE SONG ID:",
