@@ -1778,7 +1778,8 @@ jobs:
                           issues.append(left + " / " + right + " (sequence=" + str(round(seq, 2)) + ", word-overlap=" + str(round(jaccard, 2)) + ")")
               closing_seen = {}
               for channel in _platform_texts:
-                  sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", final_d[channel]) if part.strip()]
+                  closing_source = _video_editorial_text(final_d[channel], channel) if channel in video_required_components else final_d[channel]
+                  sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", closing_source) if part.strip()]
                   if sentences:
                       closing = _editorial_core(sentences[-1])
                       if len(closing.split()) >= 5:
