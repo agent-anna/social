@@ -1,13 +1,6 @@
 name: Agent Anna Groq Campaign Writer
 run-name: Social campaign ${{ inputs.seed }}
 on:
-  # Temporary isolated smoke test: only this non-production branch can run on push.
-  # Generated campaign-output commits are ignored to prevent a second run.
-  push:
-    branches:
-      - fix/groq-prompt-budget
-    paths-ignore:
-      - campaign-output/**
   # Daily schedule is intentionally held until the artist confirms the launch date.
   # When activated, use 04:55 UTC (11:55 Asia/Bangkok) for the 12:00 noon boundary.
   workflow_dispatch:
@@ -48,8 +41,8 @@ jobs:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [ "$GITHUB_REF_NAME" != "main" ] && [ "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" ]; then
-            echo "::error::Production branches are protected. Groq generation is restricted to main or the isolated prompt-budget test branch."
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Groq campaign generation is restricted to main. Production branches are protected."
             exit 1
           fi
       - name: Checkout repo
