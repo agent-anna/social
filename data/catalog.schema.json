@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/agent-anna/social/blob/main/data/catalog.schema.json",
+  "title": "STRAYD Master Catalogue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "artist",
+    "minSeconds",
+    "total",
+    "updatedAt",
+    "songs"
+  ],
+  "properties": {
+    "artist": {
+      "type": "string",
+      "minLength": 1
+    },
+    "minSeconds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "updatedAt": {
+      "type": "string"
+    },
+    "songs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/song"
+      }
+    }
+  },
+  "$defs": {
+    "song": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "catalogCode",
+        "isrc",
+        "iswc",
+        "title",
+        "sourceType",
+        "promoStatus",
+        "releaseDate",
+        "doc",
+        "art",
+        "audio",
+        "portal",
+        "youtube",
+        "liveAlbum"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^STRAYD-ID-[0-9]{3,}$"
+        },
+        "catalogCode": {
+          "type": "string",
+          "pattern": "^STRAYD-ID-[0-9]{3,}$"
+        },
+        "isrc": {
+          "type": "string"
+        },
+        "iswc": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Open classification. Existing values are preserved; new artist-approved source categories can be added without changing application code."
+        },
+        "promoStatus": {
+          "type": "string"
+        },
+        "releaseDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Original release date when verified; null when unknown."
+        },
+        "doc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "art": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "audio": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "portal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "youtube": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liveAlbum": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "appleMusic": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "trackId",
+                "collectionId",
+                "url",
+                "previewUrl",
+                "artworkUrl",
+                "artworkUrlHighRes",
+                "releaseDate",
+                "genre"
+              ],
+              "properties": {
+                "trackId": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "collectionId": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                },
+                "previewUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                },
+                "artworkUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                },
+                "artworkUrlHighRes": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri"
+                },
+                "releaseDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "genre": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

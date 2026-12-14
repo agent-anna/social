@@ -1,7 +1,6 @@
 name: Social repository contract
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,8 +10,28 @@ jobs:
   contract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node --test tests/contract.test.mjs
+      - name: Run Social and Groq contract tests
+        run: node --test tests/*.test.mjs
+      - name: Compile the Social-owned Groq Python without running it
+        run: |
+          python - <<'PY'
+          import pathlib, textwrap
+          source = pathlib.Path(".github/workflows/groq-campaign.yml").read_text(encoding="utf-8")
+          marker = "          python3 - << 'PY'"
+          start = source.find(marker)
+          if start < 0:
+              raise SystemExit("Groq workflow Python heredoc is missing.")
+          start = source.find(chr(10), start) + 1
+          end = source.find("          PY", start)
+          if end < 0:
+              raise SystemExit("Groq workflow Python heredoc is not closed.")
+          code = textwrap.dedent(source[start:end])
+          compile(code, "groq-campaign.yml::<embedded-python>", "exec")
+          print("Groq workflow Python syntax is valid.")
+          PY

@@ -41,8 +41,8 @@ jobs:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [ "$GITHUB_REF_NAME" != "build/independent-social" ]; then
-            echo "::error::Groq campaign generation is restricted to build/independent-social. Production branches are protected."
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Groq campaign generation is restricted to main. Production branches are protected."
             exit 1
           fi
       - name: Checkout repo
@@ -84,8 +84,8 @@ jobs:
           if not social_config_path.is_file():
               raise RuntimeError("The Social-owned workflow configuration is missing.")
           manifest = json.loads(social_config_path.read_text(encoding="utf-8"))
-          if not isinstance(manifest, dict) or manifest.get("platformPsychologyFile") != "BIBLE.md":
-              raise RuntimeError("Social config must point campaign rules to this repository's BIBLE.md.")
+          if not isinstance(manifest, dict) or manifest.get("platformPsychologyFile") != "bible/SOCIAL-BIBLE.md":
+              raise RuntimeError("Social config must point campaign rules to this repository's bible/SOCIAL-BIBLE.md.")
 
           def dash_clean(s):
               txt = str(s or "")
@@ -123,13 +123,13 @@ jobs:
               return c
 
           def load_laws_corpus(manifest):
-              bible_path = pathlib.Path("BIBLE.md")
+              bible_path = pathlib.Path("bible/SOCIAL-BIBLE.md")
               if not bible_path.is_file():
                   raise RuntimeError("The Social Media Bible is missing from this repository.")
               corpus = bible_path.read_text(encoding="utf-8")
               if len(corpus.strip()) < 20000:
                   raise RuntimeError("The Social Media Bible is unexpectedly short; refusing to generate from incomplete rules.")
-              songs_bible_path = pathlib.Path("SONGS-BIBLE.md")
+              songs_bible_path = pathlib.Path("bible/SONGS-BIBLE.md")
               if not songs_bible_path.is_file():
                   raise RuntimeError("The Songs Bible is missing from this Social repository.")
               songs_bible = songs_bible_path.read_text(encoding="utf-8")
@@ -138,21 +138,21 @@ jobs:
               press_start = corpus.find("# PART II — PRESS RELEASE STANDARD")
               voice_start = corpus.find("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD")
               if press_start < 0 or voice_start <= press_start:
-                  raise RuntimeError("BIBLE.md must contain the complete press and presenter standards.")
+                  raise RuntimeError("bible/SOCIAL-BIBLE.md must contain the complete press and presenter standards.")
               result = {
                   "social_bible": corpus,
                   "songs_bible": songs_bible,
                   "press_standard": corpus[press_start:voice_start].strip(),
                   "voice_standard": corpus[voice_start:].strip(),
-                  "social_path": "BIBLE.md",
-                  "press_path": "BIBLE.md",
-                  "voice_path": "BIBLE.md"
+                  "social_path": "bible/SOCIAL-BIBLE.md",
+                  "press_path": "bible/SOCIAL-BIBLE.md",
+                  "voice_path": "bible/SOCIAL-BIBLE.md"
               }
               if len(result["press_standard"]) < 4000 or len(result["voice_standard"]) < 1000:
                   raise RuntimeError("A required Social Media Bible section is unexpectedly short.")
               print("Social Media Bible loaded from this repository:", len(corpus.encode("utf-8")), "bytes.")
-              print("Press standard loaded from BIBLE.md:", len(result["press_standard"].encode("utf-8")), "bytes.")
-              print("Presenter standard loaded from BIBLE.md:", len(result["voice_standard"].encode("utf-8")), "bytes.")
+              print("Press standard loaded from bible/SOCIAL-BIBLE.md:", len(result["press_standard"].encode("utf-8")), "bytes.")
+              print("Presenter standard loaded from bible/SOCIAL-BIBLE.md:", len(result["voice_standard"].encode("utf-8")), "bytes.")
               return result
 
           def extract_bible_limits(corpus_text):
@@ -480,14 +480,18 @@ jobs:
               return "\n".join(found).strip()
           section_names = manifest.get("campaignSections", {}).get(manifest.get("platformPsychologyFile"), [])
           if not isinstance(section_names, list) or not section_names:
-              raise RuntimeError("Social config has no campaignSections map for BIBLE.md.")
+              raise RuntimeError("Social config has no campaignSections map for bible/SOCIAL-BIBLE.md.")
           section_names = [name for name in section_names if name not in ("1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity")]
           social_sections = [extract_social_section(name) for name in section_names]
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           purpose_heading = "1. Purpose: one song, a coordinated media campaign"
           for subsection_heading in subsection_map.get(purpose_heading, []):
               social_sections.append(extract_social_subsection(purpose_heading, subsection_heading))
-          songs_bible_rules_context = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\\n\\n" + canonical_laws["songs_bible"]
+          # The full Songs Bible remains validated above; migration history is not campaign law and is excluded from the model prompt.
+          songs_bible_prompt = canonical_laws["songs_bible"].split("\n## 8. Current migration baseline", 1)[0].strip()
+          if len(songs_bible_prompt) < 5000:
+              raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
+          songs_bible_rules_context = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + songs_bible_prompt
           social_laws_corpus = "\\n\\n".join(social_sections + [voice_standard_context, songs_bible_rules_context])
           laws_corpus = social_laws_corpus
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
@@ -501,7 +505,7 @@ jobs:
           if run_mode == "press_fit_revision":
               _revision_standard = press_standard_text
               if "## Approved recurring copy" not in _revision_standard:
-                  raise RuntimeError("The Press Release Standard section in BIBLE.md is incomplete.")
+                  raise RuntimeError("The Press Release Standard section in bible/SOCIAL-BIBLE.md is incomplete.")
               _revision_story_range = re.search(
                   r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
                   _revision_standard, re.I
@@ -738,7 +742,7 @@ jobs:
           }
                     # Read platform labels and limits from the Social Media Bible in this repository.
           # Do not depend on the cleaned prompt corpus preserving Markdown syntax.
-          psychology_path = pathlib.Path("BIBLE.md")
+          psychology_path = pathlib.Path("bible/SOCIAL-BIBLE.md")
           if not psychology_path.is_file():
               raise RuntimeError("Social Media Bible is missing: " + str(psychology_path))
           catalogue_video_url = str(track.get("youtube") or "").strip()
@@ -1012,7 +1016,7 @@ jobs:
           # Generate the world-media press release separately so selected social channels
           # cannot crowd it out of the structured response or trigger a missing-key schema error.
           if "## Approved recurring copy" not in press_standard_text:
-              raise RuntimeError("The Press Release Standard section in BIBLE.md is incomplete.")
+              raise RuntimeError("The Press Release Standard section in bible/SOCIAL-BIBLE.md is incomplete.")
           _story_range_match = re.search(
               r"song-specific story should normally contain approximately (\d+)[–-](\d+) words",
               press_standard_text, re.I
