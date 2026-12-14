@@ -1693,6 +1693,36 @@ jobs:
                   final_d[_video_platform] = final_d[_video_platform].rstrip() + "\n\nVOICEOVER SCRIPT: NONE"
                   print("Added explicit VOICEOVER SCRIPT: NONE to", _video_platform, "because no narration was supplied.")
 
+          def _ensure_pending_excerpt_approval(value, field):
+              lines = str(value or "").splitlines()
+              label_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?ARTIST-APPROVED SONG EXCERPT\\s*:")
+              start_index = next((i for i, line in enumerate(lines) if label_pattern.match(line.strip())), None)
+              if start_index is None:
+                  return str(value or "")
+              required_headings = {
+                  component.rstrip(":").upper()
+                  for component in video_required_components.get(field, [])
+                  if component.endswith(":")
+              }
+              end_index = len(lines)
+              heading_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?([A-Z][A-Z0-9 /-]+)\\s*:")
+              for i in range(start_index + 1, len(lines)):
+                  heading = heading_pattern.match(lines[i].strip())
+                  if heading and heading.group(1).upper() in required_headings:
+                      end_index = i
+                      break
+              # No approved excerpt range exists in the selected song record, so
+              # replace any model-invented timing or lyric suggestion with the exact safe instruction.
+              return "\\n".join(
+                  lines[:start_index + 1] +
+                  ["PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE"] +
+                  lines[end_index:]
+              )
+
+          for _video_field in ("reels", "shorts"):
+              if _video_field in selected_platform_ids:
+                  final_d[_video_field] = _ensure_pending_excerpt_approval(final_d.get(_video_field, ""), _video_field)
+
           def _editorial_core(value):
               text = str(value or "").casefold()
               text = re.sub(r"https?://\S+|www\.\S+", " ", text)
@@ -1703,8 +1733,34 @@ jobs:
               text = re.sub(r"[^a-z0-9 ]+", " ", text)
               return re.sub(r"\s+", " ", text).strip()
 
+          def _video_editorial_text(value, field):
+              allowed = {
+                  "OPENING FRAME",
+                  "FIRST-SECOND HOOK",
+                  "SHOT-BY-SHOT VISUAL SEQUENCE",
+                  "ON-SCREEN TEXT",
+                  "PUBLISHABLE CAPTION",
+                  "PUBLISHABLE DESCRIPTION"
+              }
+              collected = []
+              capture = False
+              heading_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?([A-Z][A-Z0-9 /-]+)\\s*:\\s*(.*)$")
+              for line in str(value or "").splitlines():
+                  match = heading_pattern.match(line.strip())
+                  if match:
+                      label = match.group(1).upper()
+                      capture = label in allowed
+                      if capture and match.group(2).strip():
+                          collected.append(match.group(2).strip())
+                  elif capture and line.strip():
+                      collected.append(line.strip())
+              return " ".join(collected)
+
           def _find_similarity_issues():
-              editorial = {name: _editorial_core(final_d[name]) for name in _platform_texts}
+              editorial = {
+                  name: _editorial_core(_video_editorial_text(final_d[name], name) if name in video_required_components else final_d[name])
+                  for name in _platform_texts
+              }
               issues = []
               for i, left in enumerate(_platform_texts):
                   for right in _platform_texts[i + 1:]:
@@ -2023,6 +2079,8 @@ jobs:
                   spec = next(item for item in platform_brief if str(item.get("id") or "").lower() == platform_id)
                   field_keys = [platform_id, str(spec.get("name") or "").lower()]
                   final_d[field] = apply_platform_field(repair_result[field], field_keys, field != "x")
+                  if field in video_required_components:
+                      final_d[field] = _ensure_pending_excerpt_approval(final_d[field], field)
               repair_usage = (repair_response or {}).get("usage") or {}
               _repair_usage_record = {
                   "date": local_today.isoformat(),
