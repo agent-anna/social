@@ -1575,8 +1575,8 @@ jobs:
               raise RuntimeError("Campaign rejected: press release must identify The Daily Very Show.")
           if approved_artist_bio not in final_d["press"]:
               raise RuntimeError("Campaign rejected: exact approved artist biography was not reproduced verbatim.")
-          _normalized_radio_reach = re.sub(r"\\s+", " ", approved_radio_reach).strip()
-          _normalized_press = re.sub(r"\\s+", " ", final_d["press"]).strip()
+          _normalized_radio_reach = re.sub(r"\s+", " ", approved_radio_reach).strip()
+          _normalized_press = re.sub(r"\s+", " ", final_d["press"]).strip()
           if _normalized_radio_reach not in _normalized_press:
               raise RuntimeError("Campaign rejected: exact approved worldwide radio-reach wording was not reproduced verbatim.")
           if re.search(r"\b(?:masters?|publishing|ownership|licensing|royalt(?:y|ies)|permissions?|rights management)\b", final_d["press"], re.I):
