@@ -1695,7 +1695,7 @@ jobs:
 
           def _ensure_pending_excerpt_approval(value, field):
               lines = str(value or "").splitlines()
-              label_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?ARTIST-APPROVED SONG EXCERPT\\s*:")
+              label_pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?ARTIST-APPROVED SONG EXCERPT\s*:")
               start_index = next((i for i, line in enumerate(lines) if label_pattern.match(line.strip())), None)
               if start_index is None:
                   return str(value or "")
@@ -1705,7 +1705,7 @@ jobs:
                   if component.endswith(":")
               }
               end_index = len(lines)
-              heading_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?([A-Z][A-Z0-9 /-]+)\\s*:")
+              heading_pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?([A-Z][A-Z0-9 /-]+)\s*:")
               for i in range(start_index + 1, len(lines)):
                   heading = heading_pattern.match(lines[i].strip())
                   if heading and heading.group(1).upper() in required_headings:
@@ -1713,7 +1713,7 @@ jobs:
                       break
               # No approved excerpt range exists in the selected song record, so
               # replace any model-invented timing or lyric suggestion with the exact safe instruction.
-              return "\\n".join(
+              return "\n".join(
                   lines[:start_index + 1] +
                   ["PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE"] +
                   lines[end_index:]
@@ -1744,7 +1744,7 @@ jobs:
               }
               collected = []
               capture = False
-              heading_pattern = re.compile(r"(?i)^\\s*(?:[-*]\\s*)?([A-Z][A-Z0-9 /-]+)\\s*:\\s*(.*)$")
+              heading_pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?([A-Z][A-Z0-9 /-]+)\s*:\s*(.*)$")
               for line in str(value or "").splitlines():
                   match = heading_pattern.match(line.strip())
                   if match:
