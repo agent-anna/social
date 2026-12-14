@@ -938,6 +938,11 @@ jobs:
           response_required = ["djIntro"]
           for field in platform_response_fields:
               response_properties[field] = {"type": "string"}
+              if field in ("reels", "shorts"):
+                  response_properties[field]["description"] = (
+                      "One complete editable production brief as a single plain-text string. "
+                      "Use labeled headings and bullet lines inside the string; never return a nested object or array."
+                  )
               response_required.append(field)
           campaign_brief = {
               "date": today, "variant": variant, "song": song_brief, "artist": artist,
@@ -950,7 +955,7 @@ jobs:
               "catalogue_video_source": catalogue_video_source,
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the mandatory DJ intro as a separate asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. YouTube Video must include its exact-title field and separate description. Include the bundle CTA only when support_cta is true, using only support_destination; otherwise omit the bundle and payment ask. Do not write the press release in this request. Return the required JSON only.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the mandatory DJ intro as a separate asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. Return each output field as one plain-text string; write the full Reels/Shorts brief as labeled multiline text inside its string field, never as a nested object or array. YouTube Video must include its exact-title field and separate description. Include the bundle CTA only when support_cta is true, using only support_destination; otherwise omit the bundle and payment ask. Do not write the press release in this request. Return the required flat JSON object only.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
