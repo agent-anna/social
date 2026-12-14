@@ -493,6 +493,7 @@ jobs:
           if len(master_law_names) != 19:
               raise RuntimeError("The Social config must select all 19 complete master-law sections.")
           required_prompt_sections = (
+              "3. The campaign's psychological sequence",
               "4A. Reels and Shorts - promotional video, not playback selection",
               "4B. Hashtag requirement - mandatory for publishable social copy",
               "5. Originality law - mandatory, measurable",
@@ -513,6 +514,15 @@ jobs:
           social_sections.append(extract_social_subsection(
               purpose_heading, "Shared editorial umbrella: The Daily Very Show with Veg Anna"
           ))
+          paragraph_names = manifest.get("campaignParagraphs", {}).get(manifest.get("platformPsychologyFile"), [])
+          if paragraph_names != ["Stage A also produces a short DJ intro (`djIntro`)."]:
+              raise RuntimeError("Social config must select the exact mandatory DJ-intro source paragraph once.")
+          def extract_social_paragraph(anchor_text):
+              for row in social_bible_text.splitlines():
+                  if anchor_text in row:
+                      return row.strip()
+              raise RuntimeError("A required Social Bible paragraph is missing: " + anchor_text)
+          social_sections.append(extract_social_paragraph(paragraph_names[0]))
 
           # Platform-specific psychology is intentionally excluded from the shared corpus:
           # the selected platform's exact Bible paragraph is attached once in platform_requirements.
@@ -913,7 +923,7 @@ jobs:
               "catalogue_video_source": catalogue_video_source,
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the mandatory DJ intro as a separate asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. YouTube Video must include its exact-title field and separate description. Include the bundle CTA only when support_cta is true, using only support_destination; otherwise omit the bundle and payment ask. Do not write the press release in this request. Return the required JSON only.\\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the mandatory DJ intro as a separate asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. YouTube Video must include its exact-title field and separate description. Include the bundle CTA only when support_cta is true, using only support_destination; otherwise omit the bundle and payment ask. Do not write the press release in this request. Return the required JSON only.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
