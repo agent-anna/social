@@ -979,7 +979,8 @@ jobs:
                   response_properties[field]["description"] = (
                       "One complete editable production brief as a single plain-text string. "
                       "Use labeled headings and bullet lines inside the string; never return a nested object or array. "
-                      "Exact required labels: " + ", ".join(required_video_labels[field]) + "."
+                      "Exact required labels: " + ", ".join(required_video_labels[field]) + ". "
+                      "Required production headings: " + ", ".join(video_required_components[field]) + "."
                   )
               response_required.append(field)
           campaign_brief = {
@@ -993,7 +994,7 @@ jobs:
               "catalogue_video_source": catalogue_video_source,
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the mandatory DJ intro as a separate asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. " + video_label_instruction + "Return each output field as one plain-text string; write the full Reels/Shorts brief as labeled multiline text inside its string field, never as a nested object or array. YouTube Video must include its exact-title field and separate description. Include the bundle CTA only when support_cta is true, using only support_destination; otherwise omit the bundle and payment ask. Do not write the press release in this request. Return the required flat JSON object only.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write one platform-native output for each entry in platform_requirements, and no output for any platform not listed. Include the mandatory DJ intro as a separate asset. Instagram Reels and YouTube Shorts must be complete editable video-production briefs, not captions alone. " + video_label_instruction + video_component_instruction + "Return each output field as one plain-text string; write the full Reels/Shorts brief as labeled multiline text inside its string field, never as a nested object or array. YouTube Video must include its exact-title field and separate description. Include the bundle CTA only when support_cta is true, using only support_destination; otherwise omit the bundle and payment ask. Do not write the press release in this request. Return the required flat JSON object only.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
@@ -1846,7 +1847,8 @@ jobs:
                       "title_character_limit": spec.get("title_character_limit"),
                       "title_hashtags_allowed": spec.get("title_hashtags_allowed"),
                       "binding_psychology_rule": spec.get("binding_psychology_rule"),
-                      "required_labels": required_video_labels.get(field, [])
+                      "required_labels": required_video_labels.get(field, []),
+                      "required_components": video_required_components.get(field, [])
                   })
               repair_properties = {field: {"type": "string"} for field in repair_targets}
               repair_schema = {
@@ -1873,6 +1875,7 @@ jobs:
                   "support_destination": support_destination,
                   "platforms_to_rewrite": repair_platforms,
                   "video_brief_rule": video_brief_context if any(field in required_video_labels for field in repair_targets) else None,
+                  "required_video_components": {field: video_required_components[field] for field in repair_targets if field in video_required_components},
                   "current_assets_to_rewrite": {field: final_d[field] for field in repair_targets},
                   "reference_drafts": {field: final_d[field] for field in reference_fields},
                   "repair_reasons": _similarities
@@ -1883,11 +1886,11 @@ jobs:
                   "Make each target genuinely distinct from its reference_drafts in hook, information order, rhythm, vocabulary and audience action. "
                   "Use only confirmed_song_facts and supplied approved campaign data; do not invent facts. "
                   "Respect support_cta: include a bundle/payment ask only when true and use only support_destination. "
-                  "For Reels and Shorts, preserve the complete production brief and every exact required_labels entry; change only the relevant publishable caption/description or title unless the repair reason explicitly requires otherwise. "
+                  "For Reels and Shorts, include every exact required_labels and required_components entry; never replace the full brief with only a caption or voiceover. "
                   "Return only the exact requested JSON keys. Every value must be one plain-text string."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
-              repair_max_tokens = 1200
+              repair_max_tokens = 1600
               repair_prompt_bytes = len(repair_system.encode("utf-8")) + len(repair_user.encode("utf-8"))
               repair_estimated_input_tokens = (repair_prompt_bytes + 3) // 4
               print(
