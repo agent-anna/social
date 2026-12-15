@@ -181,11 +181,11 @@ function validateBibleEditor(){
 
 function selectionChanged(){return [...selectedIds].sort().join("|")!==[...publishedIds].sort().join("|")}
 function updateSelectionStatus(){
- const changed=selectionChanged(),metadataDirty=recordChanged();
+ const changed=selectionChanged(),metadataDirty=recordChanged(),bibleDirty=bibleEntryChanged();
  $("selectionStats").textContent=selectedIds.size+" selected / "+(catalogue?.songs.length||0);
  $("saveSummary").textContent=changed?"Unsaved Social eligibility changes. "+selectedIds.size+" records selected.":"Eligibility matches the saved catalogue.";
  $("saveMaster").disabled=!token()||!metadataDirty;
- $("saveSelection").disabled=!token()||!changed||metadataDirty;
+ $("saveSelection").disabled=!token()||!changed||metadataDirty||bibleDirty;
 }
 function render(){
  if(!catalogue)return;
@@ -225,7 +225,7 @@ function refreshSourceTypes(){
  if(types.includes(previous))select.value=previous;
 }
 function selectRecord(id){
- if(selectedId&&recordChanged()&&!confirm("Discard unsaved metadata edits for the current record?"))return;
+ if(selectedId&&(recordChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue or Songs Bible edits for the current record?"))return;
  selectedId=id;const song=catalogue.songs.find(item=>item.id===id);if(!song)return;
  publishedRecord=JSON.parse(JSON.stringify(song));
  const bibleBlock=selectedSongBibleBlock(id,song.title);
@@ -293,6 +293,7 @@ function replaceSongBibleBlock(text,id,title,facts,plays,artist){
 
 async function saveMaster(){
  if(!token())throw Error("Paste your GitHub PAT first.");
+ if(bibleEntryChanged())throw Error("Save or discard the selected Songs Bible edits before changing catalogue metadata.");
  if(!selectedId||!recordChanged())throw Error("Choose a record and make a metadata change first.");
  const current=catalogue.songs.find(song=>song.id===selectedId);
  const updated={...current,title:$("title").value.trim(),sourceType:$("sourceType").value.trim(),art:$("art").value.trim()||null,youtube:$("youtube").value.trim()||null};
@@ -337,7 +338,7 @@ function discardSongBible(){
 }
 async function saveSocialEligibility(){
  if(!token())throw Error("Paste your GitHub PAT first.");
- if(recordChanged())throw Error("Save or discard the selected record's metadata edits before saving Social eligibility.");
+ if(recordChanged()||bibleEntryChanged())throw Error("Save or discard the selected catalogue and Songs Bible edits before saving Social eligibility.");
  const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>({...song,socialEnabled:selectedIds.has(song.id)}))};
  next.total=next.songs.length;
  setStatus("Saving Social eligibility into the one master catalogue…");
@@ -361,9 +362,9 @@ async function init(){
  $("sourceFilter").addEventListener("change",render);
  $("selectVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.add(song.id));render()});
  $("clearVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.delete(song.id));render()});
- $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged())&&!confirm("Discard unsaved metadata and Social eligibility changes and reload?"))return;location.reload()});
+ $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue, Songs Bible and Social eligibility changes and reload?"))return;location.reload()});
  const backLink=document.querySelector('a[href="./index.html"]');
- if(backLink)backLink.addEventListener("click",event=>{if((recordChanged()||selectionChanged())&&!confirm("Leave this page and discard unsaved catalogue changes?"))event.preventDefault()});
+ if(backLink)backLink.addEventListener("click",event=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Leave this page and discard unsaved catalogue or Songs Bible changes?"))event.preventDefault()});
  $("saveMaster").addEventListener("click",()=>saveMaster().catch(error=>setStatus(error.message,true)));
  $("saveSongBible").addEventListener("click",()=>saveSongBibleEntry().catch(error=>setStatus(error.message,true)));
  $("discardSongBible").addEventListener("click",discardSongBible);
