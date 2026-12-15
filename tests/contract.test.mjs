@@ -351,7 +351,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
-  assert.match(groqWorkflow, /social_context_bytes > 48000/);
+  assert.match(groqWorkflow, /social_context_bytes > 32000/);
   assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
   assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
   assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
@@ -393,15 +393,34 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     return found.join(String.fromCharCode(10)).trim();
   };
   const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile]
-    .filter(name => !["1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity"].includes(name));
+    .filter(name => ![
+      "1. Purpose: one song, a coordinated media campaign",
+      "2. Authority and source of truth",
+      "3. The campaign's psychological sequence",
+      "2A. Verified international radio reach",
+      "10. Visual identity"
+    ].includes(name))
+    .filter(name => !name.startsWith("LAW #") || [
+      "LAW #5 - ANNA IS A RADIO DJ",
+      "LAW #8 - AI DISCOVERY OPTIMIZATION",
+      "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
+      "LAW #16 - MAXIMUM CONTENT REUSE",
+      "LAW #17 - REVENUE FOLLOWS ATTENTION",
+      "LAW #19 - THE STRAYD SCENE IS THE DESTINATION"
+    ].includes(name));
   const socialSections = names.map(name => extractSection(socialBible, name));
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
-  const voiceNames = ["Presenter identity", "Voice audition and optional MP3 export", "Spoken audio", "Broadcast workflow"];
+  const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
-  const songsRules = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + songsBible.split("\n## 8. Current migration baseline", 1)[0].trim();
+  const songsRules = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + [
+    "1. One catalogue, one structured source",
+    "4. Song facts and evidence - inside the same JSON",
+    "5. Classification boundaries",
+    "6. Optional operator campaign switch"
+  ].map(name => extractSection(songsBible, name)).join(String.fromCharCode(10)+String.fromCharCode(10));
   const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 48000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
+  assert.ok(Buffer.byteLength(context, "utf8") <= 32000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
   assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
