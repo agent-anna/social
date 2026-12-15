@@ -1,52 +1,46 @@
 # STRAYD Social Maker
 
-The independent Social campaign studio. This repository owns its application, two Bibles, one root-level master song JSON, voice catalogue and Groq workflow.
+Independent, accessible Social campaign studio. This repository owns the application, shared operating Bibles, one master catalogue JSON, the songbook presentation, editorial evidence pages, voice catalogue and Groq workflow.
 
-## One Social repository. Two Bibles. One JSON.
+## The simple architecture
 
-- **Social Media Bible** - `bible/SOCIAL-BIBLE.md`: DVS identity, operating laws, platform psychology, press rules, presenter rules, approved artist facts, links, rights and the Groq section manifest.
-- **Songs Bible rules** - `bible/SONGS-BIBLE.md`: defines evidence format and maintenance rules.
-- **Individual song pages** - `songs/<stable-id>.md`: one canonical Markdown page per catalogue record, containing verified facts, artist-approved editorial context and song-specific radio-play history. `SUMMARY.md` is the GitBook index.
-- **One master JSON** - root `catalog.json`: the only song catalogue. It stores song identity, exact title, artwork, source classification, destination metadata and Social eligibility.
+- **One master catalogue:** root `catalog.json` is the only source of truth for every recording and all structured song data.
+- **One Songbook:** `songbook.html` reads `catalog.json` directly. Artwork, titles, IDs, dates, source types and platform destinations are rendered from each exact record. It does not maintain a duplicate song list.
+- **Individual editorial pages:** `songs/<stable-id>.md` hold song-specific verified facts, artist-approved context and radio evidence. They are not a second catalogue and must not override JSON-owned fields.
+- **Two shared rule Bibles:** `bible/SOCIAL-BIBLE.md` defines campaign, platform, press, voice, rights and identity laws. `bible/SONGS-BIBLE.md` defines catalogue, songbook and evidence laws.
+- **One campaign selection:** Social Maker uses the chosen stable ID. A SINGLE OF THE DAY campaign must contain only that recording's data, not the whole catalogue.
 
-The JSON and individual song pages have distinct jobs: JSON owns identity and structured metadata; each page owns its editorial evidence. The Maker and Groq read the selected record's page. No `data/` catalogue folder, second song JSON, per-song sidecar, Home dependency or Radio dependency is used.
+## Useful links
 
-The campaign section manifest is inside the Social Media Bible. Catalogue validation is performed by the Social contract suite; no separate JSON schema or workflow-config JSON is required. The separate voice catalogue is for voice selection, not song data. Campaign usage ledgers are execution records, not song catalogues.
+- [Social Maker](https://agent-anna.github.io/social/)
+- [Songbook](https://agent-anna.github.io/social/songbook.html)
+- [Advanced Admin](https://agent-anna.github.io/social/operator-admin.html)
+- [Master catalogue JSON](catalog.json)
+- [Social Media Bible](bible/SOCIAL-BIBLE.md)
+- [Songbook and catalogue laws](bible/SONGS-BIBLE.md)
+- [GitBook song index](SUMMARY.md)
+
+## Catalogue maintenance
+
+Add and edit structured song information in `catalog.json` only. The Songbook reads the JSON directly, so artwork and metadata changes propagate on refresh. Preserve stable IDs and keep different recordings, demos, mixes and live versions distinct. Add editorial facts and sourced radio evidence to the matching song page; do not duplicate artwork, titles or destination URLs as independently maintained facts.
+
+The current JSON count is the number of records actually present in the repository, not a claim that the artist's complete 150+ catalogue has been reconciled. Preserve the existing records and IDs while completing that reconciliation.
 
 ## Social Maker
 
-- Accessible CD artwork grid with exact titles, search and source filtering.
-- Seven distinct platform outputs, mandatory SINGLE OF THE DAY press release and DJ introduction.
-- Selected-song context comes from that song's Songs Bible entry.
-- Full international voice list and direct TEST VOICE audition.
-- Optional MP3 export is separate from voice audition.
+- Artwork and exact titles load from the master JSON.
+- The operator chooses one recording before campaign configuration.
+- Seven platform outputs, SINGLE OF THE DAY press release and DJ introduction are produced as drafts.
+- The Social Media Bible supplies the campaign laws and platform-specific standards.
+- Song-specific editorial evidence belongs to the selected record only.
+- TEST VOICE auditions in the browser. MP3 export is a separate, optional, user-initiated action.
 - Offline starter drafts remain available when Groq is unavailable.
 - Human review and manual publishing only.
 
-## Song Bible and radio history
+## Advanced Admin
 
-Every record in `catalog.json` has one `SONG:` entry in `bible/SONGS-BIBLE.md`. Add verified radio plays to the selected song's entry using the evidence format defined there. The next Maker load and next manually launched Groq campaign can use the new verified information. Pending or disputed evidence is never stated as fact. A radio play is not proof of endorsement, chart status, audience size or rights.
+The separate admin edits the master catalogue and Social eligibility in the same `catalog.json`, and edits the selected song's editorial/evidence page. Social eligibility is not a rights decision and does not delete catalogue records.
 
-## Operator catalogue admin
+## Groq and tests
 
-`operator-admin.html` is the unlisted Advanced Admin page. It edits catalogue metadata and Social eligibility in the same root `catalog.json`, and provides a separate selected-song editor for its Songs Bible facts and radio-play history. Both files are in this Social repository. Saves use optimistic concurrency checks and a session-only GitHub token with Contents write permission. GitHub Pages is public hosting; unlisted does not mean private.
-
-## Voice audition and MP3 export
-
-The browser-side Microsoft Edge Neural WebSocket preview lets the operator audition the selected voice directly. It does not dispatch an Actions job or create/download an MP3. The preview runs in the browser; optional MP3 exports are separate, user-initiated Actions jobs. It does not dispatch an Actions job or create/download an MP3. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using the free open-source `edge-tts` package.
-
-## Groq
-
-`.github/workflows/groq-campaign.yml` reads the Social Media Bible, the Songs Bible, and root `catalog.json`. It has no dependency on Home or Radio. It uses only verified facts and radio plays from the selected song's Songs Bible entry.
-
-## Catalogue baseline
-
-The current Social JSON contains 125 records for the first artist. A song record may carry its own artist value; otherwise the catalogue-level artist is used. Stable IDs are the cross-Bible key, and future artists must receive unique artist-specific ID namespaces. Multi-artist biography, rights and destination profiles still require their own approved Bible sections before those artists are activated. The 125-record count is an operational snapshot, not a claim that the complete public 150+ catalogue has been reconciled. Preserve every record and stable ID. Unknown facts stay unknown. Each of the 125 current JSON records now has an individual Markdown page; the wider 150+ catalogue still requires reconciliation.
-
-## Safety and deployment
-
-- Contract tests validate the application, catalogue/Bible ID matching and embedded Groq Python without calling the Groq API.
-- `social-contract.yml` runs the Node contract suite and compiles the embedded Groq Python without calling Groq.
-- `social-maker-preview.yml` has a legacy filename: it publishes the live `/social/` website when `main` changes, and can also be started manually.
-- `groq-campaign.yml` is manual-only. Code pushes and schedules do not start Groq.
-- A passing test does not call Groq or publish social content. Social publishing and Radio changes remain separate and are never triggered by these workflows.
+Groq is manual-only and must never run because of a code push or schedule. Contract tests validate the repository without calling Groq. A passing test does not generate campaign copy or publish content.
