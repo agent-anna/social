@@ -136,12 +136,23 @@ function selectedSongBibleBlock(id,title){
  if(end<0)end=lines.length;
  return lines.slice(start,end).join("\n");
 }
+function validateSongBibleAgainstCatalogue(){
+ const headings=songsBible.split("\n").map(line=>{const m=line.match(/^### SONG: ([^|]+) \| (.+)$/);return m?{id:m[1].trim(),title:m[2].trim()}:null}).filter(Boolean);
+ if(headings.length!==catalogue.songs.length)throw Error("Songs Bible and root catalogue counts do not match.");
+ const byId=new Map();for(const entry of headings){if(byId.has(entry.id))throw Error("Duplicate Songs Bible ID: "+entry.id);byId.set(entry.id,entry.title);}
+ for(const song of catalogue.songs){if(byId.get(song.id)!==song.title)throw Error("Songs Bible ID/title mismatch: "+song.id+" / "+song.title);}
+}
+function replaceSongBibleTitle(text,id,oldTitle,newTitle){
+ const oldHeading="### SONG: "+id+" | "+oldTitle,newHeading="### SONG: "+id+" | "+newTitle;
+ if(text.split(oldHeading).length-1!==1)throw Error("Songs Bible must contain exactly one heading for "+id+".");
+ return text.replace(oldHeading,newHeading);
+}
 function bibleRows(block,heading){
  const lines=block.split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
  if(start<0)throw Error("Songs Bible section missing: "+heading);
  let end=lines.findIndex((line,index)=>index>start&&line.startsWith("#### "));
  if(end<0)end=lines.length;
- return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")).map(line=>line.slice(2)).join("\n");
+ return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")&&!line.startsWith("- [none]")).map(line=>line.slice(2)).join("\n");
 }
 function bibleEntryChanged(){
  const song=catalogue?.songs.find(item=>item.id===selectedId);if(!song)return false;
@@ -291,6 +302,11 @@ async function saveMaster(){
  const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>song.id===selectedId?updated:song)};
  next.total=next.songs.length;
  setStatus("Saving selected metadata to the Social main catalogue…");
+ if(updated.title!==current.title){
+  const renamed=replaceSongBibleTitle(songsBible,selectedId,current.title,updated.title);
+  await apiWriteText(SONGS_BIBLE_PATH,BRANCH,renamed,"Match Songs Bible heading to catalogue title",publishedSongsBible);
+  songsBible=renamed;publishedSongsBible=renamed;
+ }
  await apiWrite(CATALOG_PATH,BRANCH,JSON.stringify(next,null,2)+"\n","Update Social master catalogue metadata",publishedCatalogText);
  catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedRecord=JSON.parse(JSON.stringify(updated));
  refreshSourceTypes();selectRecord(selectedId);
@@ -333,8 +349,10 @@ async function saveSocialEligibility(){
 }
 async function init(){
  socialBible=await loadText(raw("main","bible/SOCIAL-BIBLE.md"));
+ songsBible=await loadText(raw("main",SONGS_BIBLE_PATH));publishedSongsBible=songsBible;
  if(!bibleValue("Legacy artwork prefix")||!bibleValue("Canonical artwork base"))throw Error("Social Bible is missing the canonical artwork URL rules. No artwork URLs were guessed.");
  catalogue=validate(await loadJson(raw(BRANCH,CATALOG_PATH)));
+ validateSongBibleAgainstCatalogue();
  publishedCatalogText=JSON.stringify(catalogue);
  selectedIds=new Set(catalogue.songs.filter(song=>song.socialEnabled!==false).map(song=>song.id));
  publishedIds=new Set(selectedIds);
