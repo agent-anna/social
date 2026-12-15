@@ -615,3 +615,46 @@ test("Groq result handoff is bound to the exact run and dispatch seed", () => {
   assert.match(groqWorkflow, /"run_id": os\.environ\.get\("GITHUB_RUN_ID"/);
   assert.match(groqWorkflow, /"dispatch_seed": caller_seed/);
 });
+
+
+test("operator artwork admin edits the same catalogue and can only save to the isolated draft", async () => {
+  const operator = await readFile(new URL("../operator-admin.html", import.meta.url), "utf8");
+  const start = operator.indexOf("<script>");
+  const end = operator.lastIndexOf("</script>");
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
+  assert.ok(operator.includes('/contents/data/catalog.json'));
+  assert.ok(operator.includes('const OWNER="agent-anna",REPO="social",BRANCH="cleanup/two-bibles-one-catalogue"'));
+  assert.ok(operator.includes('Authorization:"Bearer "+token()'));
+  assert.ok(operator.includes('method:"PUT"'));
+  assert.ok(operator.includes('originalEligibility=new Map'));
+  assert.ok(operator.includes("Another operator changed Social eligibility"));
+  assert.ok(!/localStorage|sessionStorage/.test(operator));
+  assert.match(operator, /noindex,nofollow,noarchive/);
+  assert.match(operator, /GitHub Pages is public hosting/);
+  assert.doesNotMatch(operator, /BRANCH="main"|branch:main/);
+});
+
+test("Social Maker and Groq both enforce the operator switch in the one catalogue", () => {
+  assert.ok(html.includes('song.socialEnabled!==false'));
+  assert.ok(html.includes('song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean"'));
+  assert.ok(html.includes('const SOCIAL_BRANCH=requestedSourceBranch==="cleanup/two-bibles-one-catalogue"?"cleanup/two-bibles-one-catalogue":"main"'));
+  assert.ok(html.includes('const BRANCH_NAME=SOCIAL_BRANCH'));
+  assert.ok(html.includes('const TTS_BRANCH_NAME=SOCIAL_BRANCH'));
+  assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.type, "boolean");
+  assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.default, true);
+  assert.match(songsBible, /Optional operator campaign switch/);
+  assert.match(socialBible, /operator catalogue page changes only the socialEnabled field/);
+  assert.match(groqWorkflow, /eligible_songs = \[item for item in songs if item\.get\("socialEnabled"\) is not False\]/);
+  assert.match(groqWorkflow, /The selected song is EXCLUDED from Social by the operator/);
+});
+
+test("isolated preview preserves the existing root site and includes both Social pages", () => {
+  assert.match(previewWorkflow, /ref: main\s+path: site-root/);
+  assert.match(previewWorkflow, /ref: cleanup\/two-bibles-one-catalogue\s+path: social-draft/);
+  assert.match(previewWorkflow, /cp -a site-root\/\. _site\//);
+  assert.match(previewWorkflow, /social-draft\/operator-admin\.html/);
+  assert.match(previewWorkflow, /_site\/social-preview\/operator-admin\.html/);
+  assert.match(previewWorkflow, /workflow_dispatch:/);
+  assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
+});
