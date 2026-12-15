@@ -20,7 +20,9 @@ const songsBible = await readFile(new URL("../bible/SONGS-BIBLE.md", import.meta
 const linksRights = await readFile(new URL("../data/links-and-rights.md", import.meta.url), "utf8");
 const songBibleSchema = await readFile(new URL("../data/song-record.schema.json", import.meta.url), "utf8");
 const campaignManifest = JSON.parse(await readFile(new URL("../data/social-config.json", import.meta.url), "utf8"));
-const catalogue = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8"));
+const catalogue = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8")); // generated CI compatibility snapshot of the shared Home catalogue
+const socialSelection = JSON.parse(await readFile(new URL("../data/social-selection.json", import.meta.url), "utf8"));
+const operatorAdmin = await readFile(new URL("../radio-admin-advanced.html", import.meta.url), "utf8");
 const catalogueSchema = JSON.parse(await readFile(new URL("../data/catalog.schema.json", import.meta.url), "utf8"));
 const bible = socialBible;
 
@@ -29,7 +31,7 @@ test("the Bible architecture has one canonical home and exactly two rule authori
   const bibleIndex = await readFile(new URL("../bible/README.md", import.meta.url), "utf8");
   assert.ok(bibleIndex.includes("SOCIAL-BIBLE.md"));
   assert.ok(bibleIndex.includes("SONGS-BIBLE.md"));
-  assert.ok(bibleIndex.includes("data/catalog.json"));
+  assert.ok(bibleIndex.includes("agent-anna/home/strayd/core-catalog.json"));
   assert.ok(socialBible.length > 20000);
   assert.ok(songsBible.length > 5000);
   assert.doesNotMatch(socialBible, /root-level `bible\//);
@@ -70,7 +72,7 @@ test("Social catalogue treats YouTube-only releases as normal and never requires
   assert.match(songsBible, /do not require a downloadable master, release date or YouTube URL as a condition of Social selection/i);
   assert.match(songsBible, /iTunes\/Apple Music and the artist's official social\/video posts/i);
   assert.match(songsBible, /Additions and edits are expected every month/i);
-  assert.match(songsBible, /Add or update the one record in `data\/catalog\.json`/i);
+  assert.match(songsBible, /Add or update the one record in `agent-anna\/home\/strayd\/core-catalog\.json`/i);
   assert.equal(catalogue.songs.filter(song => song.sourceType === "youtube_only").length, 4);
   assert.ok(catalogue.songs.every(song => song.audio === null || typeof song.audio === "string"));
   assert.ok(catalogue.songs.every(song => song.releaseDate === null || typeof song.releaseDate === "string"));
@@ -95,10 +97,10 @@ test("new artist-approved source categories remain selectable without app or sch
   }
 });
 
-test("the app reads both Social-owned Bibles and the one Social catalogue", () => {
-  assert.ok(html.includes('SOCIAL_BRANCH="main"'));
+test("the app reads both Social-owned Bibles and the shared Home catalogue", () => {
+  assert.ok(html.includes('params.get("sourceBranch")||"main"'));
   assert.ok(html.includes('SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/"'));
-  assert.ok(html.includes('CATALOG_PATH="data/catalog.json"'));
+  assert.ok(html.includes('CATALOG_PATH="strayd/core-catalog.json"'));
   assert.ok(html.includes('PROFILE_PATH="data/artist-profile.md"'));
   assert.ok(html.includes('LINKS_PATH="data/links-and-rights.md"'));
   assert.ok(html.includes('function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}'));
@@ -106,7 +108,9 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(html.includes("data/song-knowledge/"));
   assert.ok(html.includes("bible/SONGS-BIBLE.md"));
   assert.ok(html.includes("data/catalog.schema.json"));
-  assert.ok(!html.includes("agent-anna/home"));
+  assert.ok(html.includes("agent-anna/home"));
+  assert.ok(html.includes("data/social-selection.json"));
+  assert.ok(html.includes("socialApprovedIds.has(song.id)"));
   assert.ok(!html.includes("home-data/"));
   assert.ok(!html.includes("radio-controls.json"));
   assert.ok(!html.includes("radio-schedule.json"));
@@ -118,24 +122,26 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
   assert.ok(voiceStandard.includes("Presenter identity"));
-  assert.ok(songsBible.includes("data/catalog.json"));
+  assert.ok(songsBible.includes("agent-anna/home/strayd/core-catalog.json"));
   assert.ok(songBibleSchema.includes("songId"));
   assert.equal(campaignManifest.platformPsychologyFile, "bible/SOCIAL-BIBLE.md");
   assert.equal(catalogue.total, catalogue.songs.length);
 });
 
-test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
+test("Groq reads Social-owned Bibles and the shared Home catalogue plus local factual data", () => {
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
+  assert.ok(groqWorkflow.includes('https://raw.githubusercontent.com/agent-anna/home/'));
+  assert.ok(groqWorkflow.includes('HOME_CATALOGUE_REF'));
+  assert.ok(groqWorkflow.includes('pathlib.Path("data/social-selection.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
   assert.ok(groqWorkflow.includes("song_bible_context"));
   assert.ok(groqWorkflow.includes('manifest.get("songsBibleParagraphs"'));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
-  assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
+  assert.match(groqWorkflow, /agent-anna\/home\/.*strayd\/core-catalog\.json/);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
   assert.doesNotMatch(contractWorkflow, /repository: agent-anna\/home|path: home-data/);
 });
@@ -300,7 +306,7 @@ test("Social Maker and Groq read the selected song's Social Songs Bible record b
   assert.match(songBibleSchema, /"songId"/);
 });
 
-test("explicit Social song selection is resolved against the Social master catalogue", () => {
+test("explicit Social song selection is resolved against the shared Home master catalogue and Social approval list", () => {
   assert.match(groqWorkflow, /submitted_song = campaign\.get\("song"\)/);
   assert.match(groqWorkflow, /The explicitly selected Social song is not present in the canonical Social master catalogue/);
   assert.match(groqWorkflow, /The submitted Social song title does not match its canonical Social catalogue record/);
@@ -308,13 +314,29 @@ test("explicit Social song selection is resolved against the Social master catal
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
 });
 
-test("Social artwork picker reads the one Social master catalogue without Radio filtering", () => {
-  assert.match(html, /CATALOG_PATH="data\/catalog\.json"/);
-  assert.match(html, /MASTER SONG JSON/);
+test("Social artwork picker reads the shared master catalogue and filters by operator approval", () => {
+  assert.match(html, /CATALOG_PATH="strayd\/core-catalog\.json"/);
+  assert.match(html, /socialApprovedIds\.has\(song\.id\)/);
+  assert.match(html, /SHARED MASTER JSON/);
   assert.match(html, /catalogueFilter/);
   assert.doesNotMatch(html, /radioFilter|RADIO OFF|radio-controls\.json|radio-schedule\.json/);
   assert.match(html, /button\.dataset\.songId/);
   assert.match(html, /song\.art/);
+});
+
+
+test("Advanced Admin edits the shared Home catalogue and saves Social-only eligibility with a session token", () => {
+  assert.match(operatorAdmin, /agent-anna\/home/);
+  assert.match(operatorAdmin, /strayd\/core-catalog\.json/);
+  assert.match(operatorAdmin, /data\/social-selection\.json/);
+  assert.match(operatorAdmin, /Authorization:\\s*["']Bearer /);
+  assert.match(operatorAdmin, /session only|session/i);
+  assert.match(operatorAdmin, /SAVE MASTER CATALOGUE TO HOME/);
+  assert.match(operatorAdmin, /SAVE SOCIAL SELECTION/);
+  assert.match(operatorAdmin, /USE IN SOCIAL/);
+  assert.match(operatorAdmin, /This page is not linked from the public Social Maker/);
+  assert.match(socialSelection, /selectedSongIds/);
+  assert.deepEqual(socialSelection.selectedSongIds, []);
 });
 
 test("rendered selected platform cards fall back to offline starter copy when saved copy is blank", () => {
