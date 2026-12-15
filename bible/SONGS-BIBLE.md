@@ -2,7 +2,7 @@
 
 # SONGS BIBLE - CATALOGUE AUTHORITY
 
-**Authority:** this document governs the structure, maintenance and factual integrity of the Social repository's one master catalogue and its additive song-knowledge records.
+**Authority:** this document governs the structure, maintenance and factual integrity of the Social repository's one master catalogue and the verified facts stored inside each song record.
 
 ## 1. One catalogue, one structured source
 
@@ -43,20 +43,21 @@ The catalogue is a living artist catalogue, not a frozen migration snapshot or a
 3. Add or update the one record in `data/catalog.json`. This is the only master song list used by Social Maker.
 4. Keep exact title punctuation and version wording. Preserve existing metadata and provenance.
 5. YouTube-only, social-only, live recordings and other artist-approved material are normal selectable records. Use a clear `sourceType` such as `youtube_only`, `social_only`, `live_recording` or `artist_material`; add artwork and exact destination when known. A missing URL does not make a record invalid or unselectable.
-6. Research release dates from iTunes/Apple Music and the artist's official social/video posts. Store the source and verification status in the relevant song-knowledge record. Never guess or substitute the campaign date. If the date remains unknown and matters, ask the artist; otherwise leave it blank.
+6. Research release dates from iTunes/Apple Music and the artist's official social/video posts. Store the source and verification status in that same song's `facts` array in `data/catalog.json`. Never guess or substitute the campaign date. If the date remains unknown and matters, ask the artist; otherwise leave it blank.
 7. Audio/master download URLs are not required by Social Maker. Keep `audio` null unless a verified reference is useful to another authorised workflow. Streaming previews are not master files.
-8. Add sourced history, lyrics or research only in `data/song-knowledge/<stable-id>.json`, using `data/song-record.schema.json`. Do not duplicate master catalogue fields.
+8. Add any sourced song fact to the same song object in `data/catalog.json`, inside its `facts` array. Each fact must carry its text, source and verification status. Do not create a second file for a song.
 9. Run catalogue validation and no-loss tests. Confirm unique IDs, valid fields, exact title preservation and that every new record appears in the artwork grid. Do not require a downloadable master, release date or YouTube URL as a condition of Social selection.
 10. Commit the JSON and any verified knowledge record together. The monthly maintenance pass updates this same catalogue; never create another song list or migration-only catalogue.
 
-## 4. Song knowledge and evidence
+## 4. Song facts and evidence - inside the same JSON
 
-- Song knowledge is additive and keyed by stable ID. It is not a parallel song catalogue.
-- Every factual research entry must include a source/provenance and one status: `pending`, `verified` or `disputed`.
-- Groq may use only `verified` entries as factual claims. Pending or disputed material is never presented as established fact.
-- Discovery suggestions (themes, moods, genres, keywords and editorial angles) are creative prompts, not proof.
-- A missing knowledge record is normal. The app displays a clear empty state; do not manufacture a record or backstory.
+- Every song-specific fact belongs inside that song's object in `data/catalog.json`, under an optional `facts` array.
+- Each fact must contain `text`, `source` and `verificationStatus` (`pending`, `verified` or `disputed`). Include `sourceUrl` when available.
+- Groq may use only facts marked `verified` as factual claims. Pending or disputed material is never presented as established fact.
+- Creative suggestions are not facts and must never be used as proof of genre, sound, lyrics, recording details or backstory.
+- A missing `facts` array is normal. Use the confirmed catalogue fields and artist-approved global facts; do not manufacture a record or backstory.
 - Lyrics must have an explicit source and rights basis. Never scrape, reconstruct or invent lyrics.
+- No per-song Markdown files, JSON sidecars, separate knowledge database or parallel song list are permitted.
 
 ## 5. Classification boundaries
 
