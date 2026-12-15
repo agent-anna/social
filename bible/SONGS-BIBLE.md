@@ -2,11 +2,11 @@
 
 # SONGS BIBLE - CATALOGUE AUTHORITY
 
-**Authority:** this document governs the structure, maintenance and factual integrity of the Social repository's one master catalogue and its additive song-knowledge records.
+**Authority:** this document governs the structure, maintenance and factual integrity of the shared master catalogue and its additive song-knowledge records.
 
 ## 1. One catalogue, one structured source
 
-- The only master song list is `data/catalog.json`.
+- The only master song list is `agent-anna/home/strayd/core-catalog.json`.
 - Every song has one permanent, unique stable ID. Use `STRAYD-ID-NNN`; never recycle or renumber an ID.
 - The JSON record is the authority for song identity and structured metadata: title, artist, artwork, source classification, release metadata and source links.
 - The artwork grid, search, Social Maker, campaign generation and exports read the same JSON records. Never hard-code song choices into HTML, JavaScript, workflow files or a second list.
@@ -40,7 +40,7 @@ The catalogue is a living artist catalogue, not a frozen migration snapshot or a
 
 1. Confirm the work is a distinct artist-approved catalogue entry. Search by exact title and existing stable ID before adding.
 2. Assign the next unused stable ID. Never reuse an ID, even for a different version.
-3. Add or update the one record in `data/catalog.json`. This is the only master song list used by Social Maker.
+3. Add or update the one record in `agent-anna/home/strayd/core-catalog.json`. This is the only master song list used by Social Maker and Radio.
 4. Keep exact title punctuation and version wording. Preserve existing metadata and provenance.
 5. YouTube-only, social-only, live recordings and other artist-approved material are normal selectable records. Use a clear `sourceType` such as `youtube_only`, `social_only`, `live_recording` or `artist_material`; add artwork and exact destination when known. A missing URL does not make a record invalid or unselectable.
 6. Research release dates from iTunes/Apple Music and the artist's official social/video posts. Store the source and verification status in the relevant song-knowledge record. Never guess or substitute the campaign date. If the date remains unknown and matters, ask the artist; otherwise leave it blank.
@@ -72,7 +72,7 @@ The catalogue is a living artist catalogue, not a frozen migration snapshot or a
 - Every record should carry the best verified cover-art URL available. Missing or broken artwork must be reported; do not silently substitute a different song's cover.
 - The artwork grid must show the cover and exact complete title together.
 - Every cover selection must also be keyboard operable, screen-reader named with the song title, and mirrored by an accessible text selection/search path.
-- New catalogue records automatically appear in the grid because the grid reads `data/catalog.json`.
+- New catalogue records automatically appear in the grid because the grid reads `agent-anna/home/strayd/core-catalog.json`.
 
 ## 7. Data protection and change control
 
