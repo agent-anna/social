@@ -581,7 +581,6 @@ jobs:
               read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)
               for heading in (
                   "1. One catalogue, one structured source",
-                  "4. Song facts and evidence - inside the same JSON",
                   "5. Classification boundaries",
               )
           )
@@ -972,9 +971,8 @@ jobs:
               "objective": objective, "audience": audience, "theme_or_angle": topic,
               "support_cta": support_cta,
               "support_destination": support_destination,
-              "artist_context": artist_context,
               "song_bible_context": song_bible_context,
-              "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
+              "artist_hub": artist_hub,
               "catalogue_video_source": catalogue_video_source,
               "is_new_release_today": campaign.get("is_new_release_today") is True,
               "song_evidence_rule": (
@@ -1003,13 +1001,26 @@ jobs:
                       ],
                       "temperature": 0.7,
                       "reasoning_effort": "low",
-                       "response_format": {"type": "json_object"},
-                       "max_tokens": 1700
+                       "response_format": {
+                           "type": "json_schema",
+                           "json_schema": {
+                               "name": "strayd_daily_campaign",
+                               "strict": True,
+                               "schema": {
+                                   "type": "object",
+                                   "properties": response_properties,
+                                   "required": response_required,
+                                   "additionalProperties": False
+                               }
+                           }
+                       },
+                       "max_tokens": 2600
                   }, ensure_ascii=False).encode("utf-8")
-                  estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
+                  response_schema_bytes = len(json.dumps(response_properties, ensure_ascii=False).encode("utf-8")) + len(json.dumps(response_required, ensure_ascii=False).encode("utf-8"))
+                  estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + response_schema_bytes + 3) // 4
                   calibrated_input_tokens = int(estimated_input_tokens * 0.85 + 0.999)
-                  estimated_total_tokens = calibrated_input_tokens + 1700
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "calibrated_input_tokens=", calibrated_input_tokens, "max_output_tokens=1700", "estimated_total_tokens=", estimated_total_tokens)
+                  estimated_total_tokens = calibrated_input_tokens + 2600
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "calibrated_input_tokens=", calibrated_input_tokens, "max_output_tokens=2600", "estimated_total_tokens=", estimated_total_tokens)
                   if len(request_body) > 100000 or estimated_total_tokens > 7900:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the calibrated 7,900-token input/output safety budget; estimated total was " + str(estimated_total_tokens) + " tokens.")
                   import time
