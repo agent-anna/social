@@ -1076,7 +1076,7 @@ songs_bible_rules_context = (
               usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
                   "completion_tokens": int(usage_data.get("completion_tokens") or 0),
                   "total_tokens": int(usage_data.get("total_tokens") or 0),
@@ -1973,7 +1973,7 @@ songs_bible_rules_context = (
               _repair_usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "prompt_tokens": int(repair_usage.get("prompt_tokens") or 0),
                   "completion_tokens": int(repair_usage.get("completion_tokens") or 0),
                   "total_tokens": int(repair_usage.get("total_tokens") or 0),
