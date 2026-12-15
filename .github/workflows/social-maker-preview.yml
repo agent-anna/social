@@ -1,6 +1,6 @@
 name: Social Maker isolated test preview
 
-# Manual only. This workflow never runs on a push and never replaces the root site.
+# Manual only. Preserve the existing root site and add the complete draft under /social-preview/.
 on:
   workflow_dispatch:
 
@@ -17,67 +17,76 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the current Social home
+      - name: Check out the existing root site so it remains intact
         uses: actions/checkout@v7
         with:
           ref: main
-          path: social-home
+          path: site-root
           persist-credentials: false
 
-      - name: Verify the complete Social Maker package
+      - name: Check out the isolated Social draft
+        uses: actions/checkout@v7
+        with:
+          ref: cleanup/two-bibles-one-catalogue
+          path: social-draft
+          persist-credentials: false
+
+      - name: Verify the complete Social Maker and operator package
         shell: bash
         run: |
           set -euo pipefail
           required=(
             index.html
+            operator-admin.html
             social-maker.css
             sw.js
-            bible/README.md
             bible/SOCIAL-BIBLE.md
             bible/SONGS-BIBLE.md
             data/catalog.json
             data/catalog.schema.json
-            data/song-record.schema.json
             data/social-config.json
-            data/artist-profile.md
-            data/links-and-rights.md
             voice-data/edge-tts-voices.json
             .github/workflows/groq-campaign.yml
             .github/workflows/strayd-edge-tts.yml
           )
-          for file in "${required[@]}"; do
-            test -s "social-home/$file" || { echo "::error::Missing required Social Maker file: $file"; exit 1; }
+          for file in "\${required[@]}"; do
+            test -s "social-draft/$file" || { echo "::error::Missing required Social file: $file"; exit 1; }
           done
-          node -e "const c=require('./social-home/data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Catalogue records:',c.songs.length)"
-          node -e "const v=require('./social-home/voice-data/edge-tts-voices.json'); if(!Array.isArray(v)||v.length<300) process.exit(1); console.log('Voice records:',v.length)"
-          grep -q 'const SOCIAL_BRANCH="main"' social-home/index.html
-          grep -q 'const BRANCH_NAME="main"' social-home/index.html
-          grep -q 'const TTS_BRANCH_NAME="main"' social-home/index.html
-          echo "Complete Social Maker home verified."
+          node -e "const c=require('./social-draft/data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Single master catalogue records:',c.songs.length)"
+          node -e "const v=require('./social-draft/voice-data/edge-tts-voices.json'); if(!Array.isArray(v)||v.length<300) process.exit(1); console.log('Voice records:',v.length)"
+          grep -q 'cleanup/two-bibles-one-catalogue' social-draft/index.html
+          grep -q 'const BRANCH="cleanup/two-bibles-one-catalogue"' social-draft/operator-admin.html
+          echo "Complete two-Bible Social Maker and operator package verified."
 
-      - name: Assemble isolated preview without changing the root site
+      - name: Assemble isolated preview while preserving the root site
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p _site
+          cp -a site-root/. _site/
           mkdir -p _site/social-preview
-          cp social-home/index.html social-home/social-maker.css social-home/sw.js \
+          cp social-draft/index.html social-draft/operator-admin.html \
+            social-draft/social-maker.css social-draft/sw.js \
             _site/social-preview/
-          cp -a social-home/bible social-home/data social-home/voice-data \
+          cp -a social-draft/bible social-draft/data social-draft/voice-data \
             _site/social-preview/
           touch _site/.nojekyll _site/social-preview/.nojekyll
           cat > _site/social-preview/robots.txt <<'EOF'
           User-agent: *
           Disallow: /
           EOF
+          test -s _site/index.html
           test -s _site/social-preview/index.html
+          test -s _site/social-preview/operator-admin.html
           test -s _site/social-preview/bible/SOCIAL-BIBLE.md
+          test -s _site/social-preview/bible/SONGS-BIBLE.md
           test -s _site/social-preview/data/catalog.json
           test -s _site/social-preview/voice-data/edge-tts-voices.json
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
-      - name: Upload isolated test site
+      - name: Upload complete site with isolated preview
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -85,10 +94,10 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}social-preview/
+      url: \${{ steps.deployment.outputs.page_url }}social-preview/
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Publish isolated test path only
+      - name: Publish isolated preview path only
         id: deployment
         uses: actions/deploy-pages@v5
