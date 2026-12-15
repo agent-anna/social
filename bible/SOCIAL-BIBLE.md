@@ -2,14 +2,14 @@
 
 # DVS RADIO / STRAYD SOCIAL MEDIA BIBLE
 
-**The authoritative Social Media Bible for this independent Social repository.** Social Maker and Groq read this file directly. The separate `bible/SONGS-BIBLE.md` governs the master catalogue and additive song knowledge. There are exactly two Bibles; do not create duplicates or competing rulebooks.
+**The authoritative Social Media Bible for this independent Social repository.** Social Maker and Groq read this file directly. The separate `bible/SONGS-BIBLE.md` contains one song-by-song evidence and radio-history entry per catalogue record. There are exactly two Bibles; do not create duplicates or competing rulebooks.
 
 ## Source and data boundaries
 
 - This Social Media Bible contains the shared DVS operating laws, platform-specific campaign rules, SINGLE OF THE DAY press rules, and presenter voice/broadcast rules.
-- The separate Songs Bible is the canonical `bible/SONGS-BIBLE.md`. Every song fact and structured field belongs in the single `data/catalog.json`; there are no per-song sidecar files or second song records.
-- `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's verified `facts` array from that same JSON record alongside this Social Media Bible. No per-song knowledge file or sidecar exists.
-- Verified artist biography, radio facts, canonical destinations, contacts and rights are governed inside this Social Media Bible. There are no separate artist-profile or links-and-rights Markdown dependencies. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
+- The root-level `catalog.json` is the one and only JSON catalogue. It owns song identity, exact titles, artwork, source classifications, store destinations and Social eligibility.
+- `bible/SONGS-BIBLE.md` contains one matching entry per catalogue song, keyed by stable ID. It owns verified song facts, artist-approved editorial context and song-specific radio-play history. Social Maker and Groq read the selected entry from this Bible.
+- Verified artist biography, global radio facts, canonical destinations, contacts and rights are governed inside this Social Media Bible. There are no separate artist-profile or links-and-rights Markdown dependencies. Radio schedules, controls, allowlists and playback runtime belong to a separate Radio project; Social does not read, depend on or modify them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository. The operator catalogue page changes only the `socialEnabled` field in the same master JSON; missing means enabled, and false excludes a record from Social campaigns without deleting it.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
 
@@ -24,7 +24,7 @@
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
-- The master JSON in `this Social repository` is the only source of song identity, structured catalogue metadata and song-specific verified facts. The Songs Bible defines how those facts are recorded and checked; it is not a second song list or knowledge database.
+- The root `catalog.json` is the only JSON song catalogue. The Songs Bible is the song-by-song evidence record: one stable-ID entry per catalogue song, including verified radio plays. The two files have distinct roles and are both read by Social Maker and Groq.
 
 ---
 
@@ -98,13 +98,13 @@ Social Maker is built and maintained inside `agent-anna/social`; Home and Radio 
 
 1. **Social Media Bible - `bible/SOCIAL-BIBLE.md`:** identity, 19 operating laws, platform psychology, campaign sequence, press-release standard, presenter and spoken-audio standard.
 2. **Songs Bible - `bible/SONGS-BIBLE.md`:** catalogue schema and maintenance law, stable-ID rules, source classifications, artwork requirements, evidence and verification rules, and the one-song-add procedure.
-3. **Master catalogue - `data/catalog.json`:** the sole structured song list and source for song IDs, exact titles, artwork, source classification and catalogue metadata.
+3. **Master catalogue - `catalog.json`:** the sole structured song list and source for song IDs, exact titles, artwork, source classification and catalogue metadata.
 
 
 ### Supporting data is not another authority
 
 - Part IV of this Bible stores approved artist facts, canonical destinations, contact details and permissions.
-- `data/social-config.json` maps workflow section names and local data paths. It contains no independent campaign laws.
+- The campaign manifest below is part of this Social Media Bible. It selects existing Bible sections for Groq; it creates no separate rule authority.
 - `voice-data/edge-tts-voices.json` and the Edge TTS workflow support voice selection, live audition and optional MP3 export.
 
 ### Non-negotiable boundaries
@@ -113,18 +113,18 @@ Social Maker is built and maintained inside `agent-anna/social`; Home and Radio 
 - No Home manifest, Home catalogue, Radio schedule, Radio controls, Radio allowlist or Radio runtime dependency.
 - No duplicate catalogue list in HTML, JavaScript, workflow inputs or campaign output.
 - No fuzzy title merge, silent record deletion, guessed metadata or unverified rights claims.
-- Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `data/catalog.json`. Radio eligibility is outside this application.
+- Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `catalog.json`. Radio eligibility is outside this application.
 - Reels and Shorts are promotional outputs, never song records or playback selections.
 - Social campaigns are drafts. Nothing is automatically posted or published.
 - Preserve every imported record and document unresolved data issues; the current 125-record reconciled operational snapshot does not prove that the public 150+ catalogue has been fully reconciled.
 
 ### Build and acceptance order
 
-1. Validate `data/catalog.json` against `data/catalog.schema.json`; confirm total, unique IDs, exact titles and required fields.
+1. Validate root `catalog.json`; confirm total, unique IDs, exact titles and required fields.
 2. Confirm the artwork grid reads the JSON and presents every record with its cover and complete title.
-3. Confirm the Songs Bible record lookup uses the stable ID and never duplicates master metadata.
-4. Confirm Social Maker reads this Social Media Bible and Songs Bible directly from this repository.
-5. Confirm Groq reads the same two Bibles, local catalogue and local factual references - no external repository checkout.
+3. Confirm Songs Bible contains exactly one entry per JSON stable ID and matching exact title.
+4. Confirm Social Maker reads both Bibles and root `catalog.json` directly from this repository.
+5. Confirm Groq reads the selected song's verified facts and radio plays from its Songs Bible entry - no external repository checkout.
 6. Confirm all voice audition is direct browser playback and optional MP3 export is a separate GitHub Actions action.
 7. Run the contract suite and workflow Python compile. Report browser, Groq API and audio tests separately; never claim static checks prove those live behaviours.
 
@@ -208,14 +208,14 @@ The daily Single of the Day is the launch hook and today's featured story - it i
 - Part II - Press Release Standard
 - Part IV - approved artist facts, destinations and permissions
 - Part I - Social Campaign Rules
-- `data/catalog.json` - the master catalogue
+- `catalog.json` - the master catalogue
 
 
 ## SONG BIBLE LAW - ONE MASTER CATALOGUE
 
-The Songs Bible governs one structured song source: `data/catalog.json`. Every song identity, title, artwork reference, release detail, classification, source link and artist-confirmed fact used by Social Maker belongs in that JSON record. The Bible defines the rules for adding, checking and protecting those records; it is not a second list or a separate knowledge database.
+The root `catalog.json` is the one JSON catalogue and owns structured song identity and metadata. The Songs Bible is deliberately the second, complementary source: it contains one named song entry for every catalogue record, keyed by stable ID, and stores the evidence-backed story and radio history that cannot be reduced to a generic catalogue field.
 
-The artwork grid, search, campaign generator, press generator and operator catalogue page all read and update the same master JSON. A song added once appears automatically everywhere. No per-song Markdown notes, per-song JSON sidecars, alternate catalogues, separate selection JSON or manually maintained song indexes are permitted. If a fact is not in the catalogue or another explicitly supplied campaign input, treat it as unknown rather than inventing it.
+Social Maker and Groq load the exact selected song entry from the Songs Bible as well as the root JSON. A verified radio play added to that entry becomes available to the next Social campaign and press release automatically. Do not put song-by-song history into a second JSON, per-song sidecar, another repository or hard-coded application text. If a fact is absent or not verified, treat it as unknown.
 
 ---
 
@@ -313,10 +313,52 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 - Part III of this file controls presenter and spoken-audio rules.
 - Part IV controls approved artist facts and radio-reach wording.
 - Part IV controls approved destinations and permissions.
-- `data/catalog.json` controls song metadata and artwork references.
-- `data/social-config.json` maps local workflow source paths; it does not override the two Bibles.
+- `catalog.json` controls song metadata and artwork references.
+- `the campaign manifest embedded in this Social Media Bible` maps local workflow source paths; it does not override the two Bibles.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
+
+## GROQ campaign section manifest
+
+The workflow reads this manifest from this Bible. These are section selectors, not substitute laws.
+
+<!-- SOCIAL_CAMPAIGN_MANIFEST_BEGIN -->
+- SECTION: LAW #1 - WE ARE A MEDIA COMPANY FIRST
+- SECTION: LAW #2 - EVERY SONG IS A STORY
+- SECTION: LAW #3 - EVERY POST HAS A JOB
+- SECTION: LAW #4 - ATTENTION BEFORE INFORMATION
+- SECTION: LAW #5 - ANNA IS A RADIO DJ
+- SECTION: LAW #6 - PLATFORM NATIVE CONTENT
+- SECTION: LAW #7 - SEO IS FOREVER
+- SECTION: LAW #8 - AI DISCOVERY OPTIMIZATION
+- SECTION: LAW #9 - DAILY RELEASE PROTOCOL
+- SECTION: LAW #10 - SONGS ARE PRODUCTS
+- SECTION: LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY
+- SECTION: LAW #12 - THE MARTIN STRAYD MYTHOLOGY
+- SECTION: LAW #13 - PODCAST MODE
+- SECTION: LAW #14 - CATALOG THINKING
+- SECTION: LAW #15 - THE NETWORK EFFECT
+- SECTION: LAW #16 - MAXIMUM CONTENT REUSE
+- SECTION: LAW #17 - REVENUE FOLLOWS ATTENTION
+- SECTION: LAW #18 - ANNA NEVER SLEEPS
+- SECTION: LAW #19 - THE STRAYD SCENE IS THE DESTINATION
+- SECTION: 1. Purpose: one song, a coordinated media campaign
+- SECTION: 2. Authority and source of truth
+- SECTION: 2A. Verified international radio reach
+- SECTION: 3. The campaign's psychological sequence
+- SECTION: 4. Seven supported platform laws - distinct audience psychology
+- SECTION: 4B. Hashtag requirement - mandatory for publishable social copy
+- SECTION: 4A. Reels and Shorts - promotional video, not playback selection
+- SECTION: 5. Originality law - mandatory, measurable
+- SECTION: 5A. Daily originality across campaign dates - mandatory
+- SECTION: 6. Ethical promotional click psychology
+- SECTION: 7. Song facts, artist facts and discovery
+- SECTION: 8. Spoken-readiness and later radio dialogue
+- SECTION: 9. Platform limits
+- SECTION: 10. Visual identity
+- SECTION: 11. Rights, publishing and final approval
+- SUBSECTION: 1. Purpose: one song, a coordinated media campaign :: The 10-part operating sequence
+<!-- SOCIAL_CAMPAIGN_MANIFEST_END -->
 ## 2A. Verified international radio reach
 
 The approved international radio milestone is **11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS**. The verified radio activity spans 11 countries across six continents, with 12 radio spins.
@@ -524,7 +566,7 @@ The complete song title and its official CD-cover artwork lead. Verified artist 
 ## Sources of truth
 
 - Artist biography and verified radio reach: Part IV and section 2A of this Bible.
-- Exact song title and official artwork: `data/catalog.json`.
+- Exact song title and official artwork: `catalog.json`.
 - Official destinations and contact details: Part IV of this Bible.
 - This standard governs the release. Applications and offline fallbacks must load and follow it; they must not maintain competing press rules.
 
@@ -737,7 +779,7 @@ The catalogue's existing per-song values remain source records. When a value beg
 
 These canonical artist and DVS destinations are appended to the Single of the Day press release. The workflow reads this section; do not duplicate these URLs in application code.
 
-The workflow may also prepend one song-specific listening destination from the selected record in `data/catalog.json`: use `platforms.appleMusic.url` when it contains a verified Apple Music track URL; otherwise use the top-level `youtube` field only when it contains the exact song-specific official video URL. Label these respectively **LISTEN TO THE SINGLE - APPLE MUSIC** or **WATCH THE OFFICIAL SONG VIDEO**. Never substitute `liveAlbum`, `portal`, an artist profile or a generic channel page. If neither exact song-specific destination exists, omit the dynamic link and keep DVS RADIO as the primary discovery destination. Never construct or guess a URL.
+The workflow may also prepend one song-specific listening destination from the selected record in `catalog.json`: use `platforms.appleMusic.url` when it contains a verified Apple Music track URL; otherwise use the top-level `youtube` field only when it contains the exact song-specific official video URL. Label these respectively **LISTEN TO THE SINGLE - APPLE MUSIC** or **WATCH THE OFFICIAL SONG VIDEO**. Never substitute `liveAlbum`, `portal`, an artist profile or a generic channel page. If neither exact song-specific destination exists, omit the dynamic link and keep DVS RADIO as the primary discovery destination. Never construct or guess a URL.
 
 - DVS RADIO / STRAYD SCENE: https://radio.strayd.com/
 - MP3 + cover art bundle: https://tinyurl.com/martinstrayd
