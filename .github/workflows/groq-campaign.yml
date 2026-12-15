@@ -164,12 +164,13 @@ jobs:
               char_caps = {}
               tag_caps = {}
               for ln in (corpus_text or "").splitlines():
-                  m_lbl = re.match(r"^\s*([A-Za-z][A-Za-z0-9 /&()+-]{0,40}?)\s*:", ln)
+                  source_line = re.sub(r"^\s*[-*]\s+", "", ln)
+                  m_lbl = re.match(r"^\s*([A-Za-z][A-Za-z0-9 /&()+-]{0,40}?)\s*:", source_line)
                   key = m_lbl.group(1).strip().lower() if m_lbl else ""
-                  m_char = re.search(r"(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d[\d,]*)\s*(?:chars?|characters?)", ln, flags=re.I)
+                  m_char = re.search(r"(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d[\d,]*)\s*(?:chars?|characters?)", source_line, flags=re.I)
                   if m_char and key:
                       char_caps[key] = int(m_char.group(1).replace(",", ""))
-                  m_tag = re.search(r"(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d+)\s*hashtags?", ln, flags=re.I)
+                  m_tag = re.search(r"(?:max(?:imum)?|up\s+to|cap(?:\s+of)?|limit(?:\s+of)?)\s*(\d+)\s*hashtags?", source_line, flags=re.I)
                   if m_tag and key:
                       tag_caps[key] = int(m_tag.group(1))
               return char_caps, tag_caps
