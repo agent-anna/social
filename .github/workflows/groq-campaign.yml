@@ -296,7 +296,38 @@ jobs:
                   try:
                       obj = json.loads(m.group(0), strict=False)
                       if isinstance(obj, dict):
-                          return {str(k).strip(): flatten_campaign_value(v) for k, v in obj.items()}
+                          result = {}
+                          for key_name, value in obj.items():
+                              key_text = str(key_name).strip()
+                              if key_text.casefold() == "platforms" and isinstance(value, dict):
+                                  for platform_name, platform_value in value.items():
+                                      platform_id = str(platform_name).strip().lower().replace("_", "").replace("-", "").replace(" ", "")
+                                      if platform_id in ("youtube", "youtubevideo", "yt"):
+                                          if isinstance(platform_value, dict):
+                                              title_value = platform_value.get("title") or platform_value.get("ytTitle")
+                                              description_value = platform_value.get("description") or platform_value.get("ytDesc") or platform_value.get("desc")
+                                              if title_value is not None:
+                                                  result["ytTitle"] = flatten_campaign_value(title_value)
+                                              if description_value is not None:
+                                                  result["ytDesc"] = flatten_campaign_value(description_value)
+                                          else:
+                                              result["ytDesc"] = flatten_campaign_value(platform_value)
+                                      else:
+                                          result[platform_id] = flatten_campaign_value(platform_value)
+                              elif key_text.casefold() == "platforms" and isinstance(value, list):
+                                  for platform_item in value:
+                                      if not isinstance(platform_item, dict):
+                                          continue
+                                      platform_id = str(platform_item.get("id") or platform_item.get("platform") or "").strip().lower().replace("_", "").replace("-", "").replace(" ", "")
+                                      platform_value = platform_item.get("copy") or platform_item.get("content") or platform_item.get("text") or platform_item.get("brief") or platform_item.get("caption") or platform_item.get("description") or platform_item
+                                      if platform_id in ("youtube", "youtubevideo", "yt") and isinstance(platform_value, dict):
+                                          result["ytTitle"] = flatten_campaign_value(platform_value.get("title") or "")
+                                          result["ytDesc"] = flatten_campaign_value(platform_value.get("description") or platform_value.get("desc") or "")
+                                      elif platform_id:
+                                          result[platform_id] = flatten_campaign_value(platform_value)
+                              else:
+                                  result[key_text] = flatten_campaign_value(value)
+                          return result
                   except Exception:
                       pass
               keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"]
@@ -917,7 +948,7 @@ jobs:
               "title_integrity_rule": "Preserve the exact complete catalogue title; never split or reinterpret subtitles or parenthetical phrases.",
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write one native output for each selected platform only, plus the separate DJ intro. Reels and Shorts are complete, distinct vertical 9:16 production briefs. For BOTH, include the literal heading VOICEOVER SCRIPT: and write narration or NONE. Also include OPENING FRAME, FIRST-SECOND HOOK, numbered SHOT-BY-SHOT VISUAL SEQUENCE with durations, EXACT ON-SCREEN TEXT, ARTIST-APPROVED EXCERPT INSTRUCTION, END CARD and a separate PUBLISHABLE CAPTION/DESCRIPTION. Shorts also needs its own TITLE. Do not omit headings. YouTube Video needs a separate exact-title field and description. Use the paid MP3 + cover-art CTA only when support_cta is true and only with support_destination; the approved wording is BUY THE MP3. KEEP IT. SHARE IT. Buyers may share purchased MP3 copies for noncommercial purposes only. Never imply commercial, advertising, brand, sync, sublicensing or AI-training rights. If support_cta is false, make no payment ask. The press release is generated separately. Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Write one native output for each selected platform only, plus the separate DJ intro. Use these exact top-level JSON keys and do not nest them inside a platforms object: " + json.dumps(response_required, ensure_ascii=False) + ". Every platform must have a different opening, information order, rhythm and audience action; do not reuse a hook or CTA across platforms. Reels and Shorts are complete, distinct vertical 9:16 production briefs. For BOTH, include the literal heading VOICEOVER SCRIPT: and write narration or NONE. Also include OPENING FRAME, FIRST-SECOND HOOK, numbered SHOT-BY-SHOT VISUAL SEQUENCE with durations, EXACT ON-SCREEN TEXT, ARTIST-APPROVED EXCERPT INSTRUCTION, END CARD and a separate PUBLISHABLE CAPTION/DESCRIPTION. Shorts also needs its own TITLE. Do not omit headings. YouTube Video needs a separate exact-title field and description. Use the paid MP3 + cover-art CTA only when support_cta is true and only with support_destination; the approved wording is BUY THE MP3. KEEP IT. SHARE IT. Buyers may share purchased MP3 copies for noncommercial purposes only. Never imply commercial, advertising, brand, sync, sublicensing or AI-training rights. If support_cta is false, make no payment ask. The press release is generated separately. Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
@@ -1686,6 +1717,7 @@ jobs:
                           issues.append(field + " / " + field + " (hashtag count " + str(hashtag_count) + " exceeds " + str(hashtag_limit) + ")")
               return issues
 
+          original_video_drafts = {field: str(final_d.get(field) or "") for field in ("reels", "shorts")}
           _similarities = _find_similarity_issues() + _find_length_issues()
           _repair_usage_record = None
           if _similarities:
@@ -1829,11 +1861,35 @@ jobs:
                   raise RuntimeError("Targeted originality repair returned invalid JSON: " + str(repair_parse_error)[:220])
               if not isinstance(repair_result, dict) or any(not str(repair_result.get(field) or "").strip() for field in repair_targets):
                   raise RuntimeError("Targeted originality repair omitted one or more requested platform assets.")
+              def replace_video_publishable_section(original, repaired, heading):
+                  label_pattern = re.compile(
+                      r"(?ims)^(?P<prefix>\s*(?:[-*]\s*)?" + re.escape(heading) +
+                      r"\s*:\s*)(?P<body>.*?)(?=^\s*(?:[-*]\s*)?[A-Z][A-Z0-9 /_-]*\s*:|\Z)"
+                  )
+                  original_match = label_pattern.search(original)
+                  if not original_match:
+                      return original
+                  repaired_match = label_pattern.search(repaired)
+                  if repaired_match:
+                      replacement_text = repaired_match.group("body").strip()
+                  elif not re.search(r"(?im)^\s*(?:OPENING FRAME|FIRST-SECOND HOOK|SHOT-BY-SHOT VISUAL SEQUENCE|VOICEOVER SCRIPT|END CARD)\s*:", repaired):
+                      replacement_text = repaired.strip()
+                  else:
+                      return original
+                  if not replacement_text:
+                      return original
+                  return original[:original_match.start("body")] + replacement_text + original[original_match.end("body"):]
               for field in repair_targets:
                   platform_id = platform_id_for_field.get(field, field)
                   spec = next(item for item in platform_brief if str(item.get("id") or "").lower() == platform_id)
                   field_keys = [platform_id, str(spec.get("name") or "").lower()]
-                  final_d[field] = apply_platform_field(repair_result[field], field_keys, field != "x")
+                  repaired_text = apply_platform_field(repair_result[field], field_keys, field != "x")
+                  if field == "reels":
+                      final_d[field] = replace_video_publishable_section(original_video_drafts.get(field, ""), repaired_text, "PUBLISHABLE CAPTION")
+                  elif field == "shorts":
+                      final_d[field] = replace_video_publishable_section(original_video_drafts.get(field, ""), repaired_text, "PUBLISHABLE DESCRIPTION")
+                  else:
+                      final_d[field] = repaired_text
               repair_usage = (repair_response or {}).get("usage") or {}
               _repair_usage_record = {
                   "date": local_today.isoformat(),
