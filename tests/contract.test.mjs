@@ -129,7 +129,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
-  assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 2200/, "main campaign has enough output room for selected assets");
+  assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 2600/, "main campaign has enough output room for selected assets");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
   assert.match(groqWorkflow, /request_body = json\.dumps\(\{[\s\S]{0,150}"model": "openai\/gpt-oss-20b"/, "main campaign uses GPT-OSS with flattened structured values");
@@ -372,6 +372,10 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('"9. Platform limits"'));
   assert.ok(groqWorkflow.includes('item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")'));
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
+  assert.ok(groqWorkflow.includes("youtube_description_length_match"));
+  assert.ok(groqWorkflow.includes("YouTube Video description is only"));
+  assert.ok(socialBible.includes("target 4,200-4,800 characters"));
+  assert.ok(socialBible.includes("hard minimum 3,800"));
   assert.ok(groqWorkflow.includes('return "\\n".join('), "nested platform fields use real line breaks, not literal backslash-n text");
   assert.ok(groqWorkflow.includes('key_text.casefold() == "platforms"'), "nested platform JSON is explicitly unpacked into Social asset fields");
   assert.ok(groqWorkflow.includes('key_text.casefold() in ("youtube", "youtubevideo", "yt")'), "nested and top-level YouTube fields map to the exact title and description assets");
@@ -680,7 +684,7 @@ test("operator artwork admin edits the same catalogue and can only save to the i
   assert.ok(start >= 0 && end > start);
   assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
   assert.ok(operator.includes('/contents/data/catalog.json'));
-  assert.ok(operator.includes('const OWNER="agent-anna",REPO="social",BRANCH="cleanup/two-bibles-one-catalogue"'));
+  assert.ok(operator.includes('BRANCH=window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main"'));
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
   assert.ok(operator.includes('method:"PUT"'));
   assert.ok(operator.includes('originalEligibility=new Map'));
@@ -689,7 +693,7 @@ test("operator artwork admin edits the same catalogue and can only save to the i
   assert.ok(!/localStorage|sessionStorage/.test(operator));
   assert.match(operator, /noindex,nofollow,noarchive/);
   assert.match(operator, /GitHub Pages is public hosting/);
-  assert.doesNotMatch(operator, /BRANCH="main"|branch:main/);
+  assert.ok(operator.includes('BRANCH=window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main"'));
 });
 
 test("Social Maker and Groq both enforce the operator switch in the one catalogue", () => {
@@ -706,15 +710,17 @@ test("Social Maker and Groq both enforce the operator switch in the one catalogu
   assert.match(groqWorkflow, /The selected song is EXCLUDED from Social by the operator/);
 });
 
-test("isolated preview preserves the existing root site and includes both Social pages", () => {
-  assert.match(previewWorkflow, /ref: main\s+path: site-root/);
-  assert.match(previewWorkflow, /ref: cleanup\/two-bibles-one-catalogue\s+path: social-draft/);
-  assert.match(previewWorkflow, /cp -a site-root\/\. _site\//);
-  assert.match(previewWorkflow, /social-draft\/operator-admin\.html/);
-  assert.match(previewWorkflow, /_site\/social-preview\/operator-admin\.html/);
+test("Social Maker publishes directly at the /social/ Pages root from main", () => {
+  assert.match(previewWorkflow, /branches:\s*\n\s*- main/);
+  assert.match(previewWorkflow, /name: github-pages/);
+  assert.match(previewWorkflow, /actions\/upload-pages-artifact/);
+  assert.match(previewWorkflow, /path: _site/);
+  assert.match(previewWorkflow, /cp -a \. _site\//);
+  assert.match(previewWorkflow, /_site\/index\.html/);
+  assert.match(previewWorkflow, /_site\/operator-admin\.html/);
   assert.match(previewWorkflow, /workflow_dispatch:/);
-  assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
-});
+  assert.doesNotMatch(previewWorkflow, /social-preview/);
+});;
 
 test("Social catalogue selection is a separate admin page and release class is distinct from video availability", () => {
   assert.ok(html.includes('href="./operator-admin.html"'), "Social Maker links to the separate catalogue selection/admin page");
