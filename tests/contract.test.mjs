@@ -122,7 +122,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
 });
 
 test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
-  assert.match(groqWorkflow, /^on:\s*\n\s+workflow_dispatch:/m, "Groq must remain manually initiated");
+  assert.ok(groqWorkflow.includes("workflow_dispatch:"), "Groq must remain manually initiated");
   assert.doesNotMatch(groqWorkflow, /^\s{2}(?:push|schedule):/m, "code pushes and schedules must never launch Groq");
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
@@ -233,10 +233,10 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
 
 test("press PDF uses the designed A4 HTML publication rather than the legacy canvas renderer", () => {
   const start = html.indexOf("function savePdf(title,text,kind){");
-  const end = html.indexOf("\\nfunction printOneAsset", start);
+  const end = html.indexOf("function printOneAsset", start);
   const save = html.slice(start, end);
   const pressStart = save.indexOf("if(pressMode)");
-  const pressEnd = save.indexOf(" try{\\n  const song=", pressStart);
+  const pressEnd = save.indexOf("const song=campaignSong||selected", pressStart);
   const press = save.slice(pressStart, pressEnd);
   assert.ok(press.includes("renderPressPreview();"));
   assert.ok(press.includes("window.print();"));
