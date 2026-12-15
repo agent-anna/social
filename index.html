@@ -107,9 +107,6 @@ function renderSongList(filter=""){
   const image=document.createElement("img");image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";image.alt="Cover artwork for "+song.title;image.src=art||artworkPlaceholder(song.title);image.onerror=()=>{image.onerror=null;image.src=artworkPlaceholder(song.title);};
   const title=document.createElement("span");title.className="record-title";title.textContent=song.title;
   button.append(image,title);
-  const videoMark=document.createElement("span");videoMark.className="record-mark";videoMark.textContent=song.youtube?"YOUTUBE VIDEO LINK: RECORDED":"YOUTUBE VIDEO LINK: NOT RECORDED";button.append(videoMark);
-  if(song.platforms?.appleMusic?.url){const appleMark=document.createElement("span");appleMark.className="record-mark";appleMark.textContent="APPLE MUSIC LISTING: RECORDED";button.append(appleMark);}
-  if(String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube){const warning=document.createElement("span");warning.className="record-mark";warning.textContent="REVIEW: NO SONG-SPECIFIC YOUTUBE URL";button.append(warning);}
   grid.append(button);
  });
  if(!matches.length)grid.innerHTML="<p class='small'>No matching records. Try another search.</p>";
@@ -458,7 +455,7 @@ function campaignText(){
  return header+dj+press+assets;
 }
 
-$("songSearch").addEventListener("input",e=>renderSongList(e.target.value));$("catalogueFilter").addEventListener("change",()=>renderSongList($("songSearch").value));
+$("songSearch").addEventListener("input",e=>renderSongList(e.target.value));
 function chooseSong(id){if(!id||!catalogue.songs.some(s=>s.id===id&&s.socialEnabled!==false))return;if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";if(preparedAudioUrl){URL.revokeObjectURL(preparedAudioUrl);preparedAudioUrl=""}$("ttsDownloadLink").hidden=true;selectSong(id);const restored=restoreDraft(selected.id);if(!restored){renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);}refreshSingleMp3AssetOptions();$("restoreLegacyPress").hidden=!localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);scheduleSave();} $("songGrid").addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(card)chooseSong(card.dataset.songId);}); $("songSelect").addEventListener("change",e=>chooseSong(e.target.value));
 $("loadStarter").addEventListener("click",()=>{if(!selected)return;renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);saveDraft();$("saveStatus").textContent="Starter copy reset for "+selected.title+". You can edit every field."});
 $("saveNow").addEventListener("click",saveDraft);$("restore").addEventListener("click",restoreDraft);
