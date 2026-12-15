@@ -56,8 +56,8 @@ jobs:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [ "$GITHUB_REF_NAME" != "main" ] && [ "$GITHUB_REF_NAME" != "cleanup/two-bibles-one-catalogue" ]; then
-            echo "::error::Edge TTS jobs are restricted to main or the isolated Social review branch. Production branches are protected."
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "::error::Edge TTS jobs are restricted to main. Production branches are protected."
             exit 1
           fi
 
