@@ -498,31 +498,11 @@ jobs:
           # One pass through the manifest, one copy of each full source section.
           social_sections = [extract_social_section(name) for name in section_names]
 
-          # The Reels/Shorts section is large; include its complete production-brief subsection only.
-          subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
+          # Reels/Shorts requirements come from the complete canonical Bible section.
           video_heading = "4A. Reels and Shorts - promotional video, not playback selection"
-          video_subsections = subsection_map.get(video_heading, [])
-          if video_subsections != ["Required video-production brief structure"]:
-              raise RuntimeError("Social config must select the exact Reels/Shorts production subsection.")
-          def extract_social_subsection(section_heading, subsection_heading):
-              section_text = extract_social_section(section_heading)
-              active = False
-              found = []
-              for row in section_text.splitlines():
-                  heading = re.match(r"^\s*###+\s+(.+?)\s*$", row)
-                  if heading:
-                      if active:
-                          break
-                      active = heading.group(1).strip() == subsection_heading
-                      if active:
-                          found.append(row)
-                      continue
-                  if active:
-                      found.append(row)
-              if not active:
-                  raise RuntimeError("A required Social Bible subsection is missing: " + subsection_heading)
-              return "## " + section_heading + "\n\n" + "\n".join(found).strip()
-          video_brief_context = extract_social_subsection(video_heading, video_subsections[0])
+          if video_heading not in section_names:
+              raise RuntimeError("Social config must include the complete Reels/Shorts Bible section.")
+          video_brief_context = extract_social_section(video_heading)
           video_label_values = set(re.findall(r"`([A-Z][A-Z ]+:)`", video_brief_context))
           required_video_labels = {
               "reels": ["PUBLISHABLE CAPTION:", "VOICEOVER SCRIPT:"],
@@ -541,15 +521,6 @@ jobs:
           paragraph_names = manifest.get("campaignParagraphs", {}).get(manifest.get("platformPsychologyFile"), [])
           required_paragraphs = [
               "Stage A also produces a short DJ intro",
-              "- Treat the catalogue `title` field as the exact identity",
-              "- A subtitle or parenthetical phrase is metadata attached",
-              "- Do not mechanically parse titles on parentheses, colons",
-              "- Never invent lyrics, sound, instruments, arrangement",
-              "- Preserve the exact catalogue title and the artist identity",
-              "- Use destinations only from this repository's `data/links-and-rights.md`",
-              "Every publishable social caption must include relevant, searchable hashtags",
-              "- Prefer a useful mix of artist identity, the daily Single of the Day campaign",
-              "- Place hashtags at the end of the publishable caption or description",
               "Punctuation & Style Rule:"
           ]
           if paragraph_names != required_paragraphs:
@@ -626,7 +597,7 @@ jobs:
               [extract_songs_section("5. Classification boundaries")]
           )
           social_laws_corpus = "\n\n".join(
-              social_sections + [video_brief_context] + social_paragraph_context +
+              social_sections + social_paragraph_context +
               [voice_standard_context, songs_bible_rules_context]
           )
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
