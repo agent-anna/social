@@ -253,6 +253,10 @@ test("press release adds only a verified song-specific listening destination fro
   assert.ok(groqWorkflow.includes("https://www.youtube.com/"));
   assert.ok(!groqWorkflow.includes("CATALOGUE VIDEO LINK:"));
 });
+test("A4 press-fit revision validates the exact Bible radio fact rather than stale paraphrased wording", () => {
+  assert.ok(groqWorkflow.includes('_revision_anchor("Approved international radio fact")'));
+  assert.ok(!groqWorkflow.includes("11 countries across six continents, with 12 radio spins"));
+});
 test("press release reads the exact approved radio fact from the Press Release Standard", () => {
   assert.ok(groqWorkflow.includes('press_anchor("Approved international radio fact")'));
   assert.ok(!groqWorkflow.includes("Verified world radio reach"));
