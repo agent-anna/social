@@ -367,6 +367,11 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
   assert.match(groqWorkflow, /Do not put dates in social posts or YouTube titles\/descriptions/);
   assert.match(groqWorkflow, /obey every supplied character and hashtag limit/);
+  assert.ok(groqWorkflow.includes('"4. Seven supported platform laws - distinct audience psychology"'));
+  assert.ok(groqWorkflow.includes('"4A. Reels and Shorts - promotional video, not playback selection"'));
+  assert.ok(groqWorkflow.includes('"9. Platform limits"'));
+  assert.ok(groqWorkflow.includes('item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")'));
+  assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
 });
 
 test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
