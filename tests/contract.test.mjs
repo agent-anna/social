@@ -346,6 +346,8 @@ test("Advanced Admin edits the shared Home catalogue and saves Social-only eligi
   assert.match(operatorAdmin, /SAVE SOCIAL SELECTION/);
   assert.match(operatorAdmin, /USE IN SOCIAL/);
   assert.match(operatorAdmin, /This page is not linked from the public Social Maker/);
+  assert.match(operatorAdmin, /name="robots" content="noindex,nofollow,noarchive"/);
+  assert.doesNotMatch(html, /radio-admin-advanced\.html/);
   const scriptStart = operatorAdmin.indexOf("<script>");
   const scriptEnd = operatorAdmin.lastIndexOf("</script>");
   assert.ok(scriptStart >= 0 && scriptEnd > scriptStart);
