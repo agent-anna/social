@@ -314,6 +314,15 @@
       "repaired_assets": [
         "shorts"
       ]
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49483151816",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 5088,
+      "completion_tokens": 1127,
+      "total_tokens": 6215,
+      "generation_ms": 1757
     }
   ]
 }
