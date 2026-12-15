@@ -63,7 +63,7 @@ The catalogue is a living artist catalogue, not a frozen migration snapshot or a
 
 - `sourceType` describes the catalogue source class, not Radio eligibility. Preserve the recorded value; do not infer or rewrite it from a YouTube URL, artwork host, Apple Music metadata or any other platform listing.
 - `youtube` is the song-specific YouTube video URL field. Its presence or absence describes video-link availability only; it does not prove or change the release class.
-- `platforms.appleMusic` is distribution-listing metadata, not an automatic source-class override or rights determination. If it appears alongside `sourceType: youtube_only`, flag the mismatch for artist review and leave both recorded fields unchanged until confirmed.
+- `platforms.appleMusic` is separate store-listing metadata, not an automatic source-class override or rights determination. Display it separately if useful, but do not treat it as proof that a `youtube_only` record is misclassified; preserve the artist-confirmed `sourceType`.
 - `liveAlbum` is a separate album/collection reference, not a substitute for the song-specific `youtube` URL.
 - Licensed releases and YouTube/social-only bonus works may both be selected for Social campaigns. YouTube-only/social-only releases are expected to grow as the artist adds material; they are not exceptional or incomplete entries.
 - A record can be campaign-ready with no downloadable audio, no confirmed original release date and no individual YouTube URL yet. Those fields are enriched as evidence becomes available; they are not Social Maker eligibility gates.
