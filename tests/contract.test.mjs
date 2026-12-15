@@ -543,7 +543,7 @@ test("Social Pages workflow checks the full master catalogue and voice package",
   assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/);
   assert.match(previewWorkflow, /bible\/SONGS-BIBLE\.md/);
   assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
-  assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
+  assert.match(previewWorkflow, /cp -a "\$path" _site\//);
   assert.match(previewWorkflow, /cp -a "\$path" _site\//);
 });;
 
@@ -720,8 +720,8 @@ test("Social Maker publishes directly at the /social/ Pages root from main", () 
   assert.match(previewWorkflow, /name: github-pages/);
   assert.match(previewWorkflow, /actions\/upload-pages-artifact/);
   assert.match(previewWorkflow, /path: _site/);
-  assert.match(previewWorkflow, /for path in README\\.md bible campaign-output data index\\.html operator-admin\\.html social-maker\\.css sw\\.js voice-data/);
-  assert.match(previewWorkflow, /cp -a "\\$path" _site\\//);
+  assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
+  assert.match(previewWorkflow, /cp -a "\$path" _site\//);
   assert.match(previewWorkflow, /_site\/index\.html/);
   assert.match(previewWorkflow, /_site\/operator-admin\.html/);
   assert.match(previewWorkflow, /workflow_dispatch:/);
