@@ -693,7 +693,7 @@ test("isolated preview preserves the existing root site and includes both Social
   assert.match(previewWorkflow, /social-draft\/operator-admin\.html/);
   assert.match(previewWorkflow, /_site\/social-preview\/operator-admin\.html/);
   assert.match(previewWorkflow, /workflow_dispatch:/);
-  assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
+  assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
 });
 
 test("Social catalogue selection is a separate admin page and release class is distinct from video availability", () => {
