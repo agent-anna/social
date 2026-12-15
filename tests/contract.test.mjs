@@ -778,3 +778,11 @@ test("Press reach validation uses only the approved fact line and respects Groq 
   assert.match(groqWorkflow, /approved_radio_reach = radio_reach/);
   assert.match(groqWorkflow, /Press generation waiting 65 seconds/);
 });
+
+test("Groq has a deterministic Bible-safe fallback when targeted JSON repair fails", () => {
+  assert.ok(groqWorkflow.includes("def _safe_repair_asset(field):"));
+  assert.ok(groqWorkflow.includes("Targeted Groq repair unavailable; using Bible-bounded deterministic fallback"));
+  assert.ok(groqWorkflow.includes('"model": "openai/gpt-oss-120b"'));
+  assert.ok(groqWorkflow.includes("_enforce_cover_art_only_video(final_d[field], field)"));
+  assert.ok(groqWorkflow.includes("PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE"));
+});
