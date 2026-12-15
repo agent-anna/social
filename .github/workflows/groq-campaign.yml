@@ -588,7 +588,13 @@ jobs:
           )
           if len(songs_bible_prompt) < 2500:
               raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
-          songs_bible_rules_context = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + songs_bible_prompt
+songs_bible_rules_context = (
+              "SONGS BIBLE LAW: data/catalog.json is the only master source. Preserve exact titles and stable IDs. "
+              "Keep artist-confirmed sourceType separate from YouTube links, artwork and store listings; never infer "
+              "release class, rights or approval from those fields. Use only verified song facts in the record or supplied "
+              "source metadata. Unknown remains unknown. Never invent lyrics, genre, instruments, recording details, scenes "
+              "or events. socialEnabled alone controls Social Maker eligibility."
+          )
           video_brief_context = (
               "VIDEO BRIEF LAW: Reels and Shorts are separate, complete, editable vertical 9:16 production briefs, not captions. "
               "Each must contain these explicit labelled sections in this order: OPENING FRAME; FIRST-SECOND HOOK; "
