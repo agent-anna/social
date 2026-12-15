@@ -132,7 +132,7 @@ function selectSong(id){
 function titlePrompt(title){
  return "the complete song title “"+String(title||"").trim()+"”, treated as one work identity";
 }
-function catalogueArtist(){const value=String(catalogue?.artist||"").trim();if(!value)throw Error("The master catalogue has no artist name. The campaign was stopped rather than inventing one.");return value;}
+function catalogueArtist(song=selected){const value=String(song?.artist||catalogue?.artist||"").trim();if(!value)throw Error("The selected catalogue record and master catalogue have no artist name. The campaign was stopped rather than inventing one.");return value;}
 function approvedCampaignHeadline(){const standard=pressStandardText();const value=readPressAnchor(standard,"Campaign headline");if(!value)throw Error("The Press Release Standard has no approved campaign headline.");return value;}
 function approvedDiscoveryHeading(){const standard=pressStandardText();const value=readPressAnchor(standard,"Discovery heading");if(!value)throw Error("The Press Release Standard has no approved discovery heading.");return value;}
 function approvedOwnershipFooter(){const value=readProfileSection(socialBibleText(),"Ownership footer");if(!value)throw Error("The Social Bible is missing its approved ownership footer.");return value;}
