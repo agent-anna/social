@@ -10,7 +10,7 @@
 - The separate Songs Bible is the canonical `bible/SONGS-BIBLE.md`. Every song fact and structured field belongs in the single `data/catalog.json`; there are no per-song sidecar files or second song records.
 - `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's verified `facts` array from that same JSON record alongside this Social Media Bible. No per-song knowledge file or sidecar exists.
 - The artist profile and verified link/reference data are stored locally in this Social repository. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
-- The full international voice catalogue and free server-side `edge-tts` workflow live in this repository.
+- The full international voice catalogue and free server-side `edge-tts` workflow live in this repository. The operator catalogue page changes only the `socialEnabled` field in the same master JSON; missing means enabled, and false excludes a record from Social campaigns without deleting it.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
 
 ## NON-NEGOTIABLE IMPLEMENTATION RULES
@@ -215,7 +215,7 @@ The daily Single of the Day is the launch hook and today's featured story - it i
 
 The Songs Bible governs one structured song source: `data/catalog.json`. Every song identity, title, artwork reference, release detail, classification, source link and artist-confirmed fact used by Social Maker belongs in that JSON record. The Bible defines the rules for adding, checking and protecting those records; it is not a second list or a separate knowledge database.
 
-The artwork grid, search, campaign generator, press generator and Advanced Admin all read and update the same master JSON. A song added once appears automatically everywhere. No per-song Markdown notes, per-song JSON sidecars, alternate catalogues or manually maintained song indexes are permitted. If a fact is not in the catalogue or another explicitly supplied campaign input, treat it as unknown rather than inventing it.
+The artwork grid, search, campaign generator, press generator and operator catalogue page all read and update the same master JSON. A song added once appears automatically everywhere. No per-song Markdown notes, per-song JSON sidecars, alternate catalogues, separate selection JSON or manually maintained song indexes are permitted. If a fact is not in the catalogue or another explicitly supplied campaign input, treat it as unknown rather than inventing it.
 
 ---
 
