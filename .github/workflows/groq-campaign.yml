@@ -33,6 +33,10 @@ on:
         description: "Selected catalogue record and verified campaign details from Social Studio"
         required: false
         default: "{}"
+      home_catalogue_ref:
+        description: "Draft Home catalogue branch for review; use main after the shared catalogue change is approved"
+        required: false
+        default: "feature/shared-social-catalogue"
 permissions:
   contents: write
 concurrency:
@@ -63,6 +67,7 @@ jobs:
           RUN_MODE: ${{ github.event.inputs.mode || 'text_only' }}
           DISPATCH_SEED: ${{ github.event.inputs.seed || '' }}
           CAMPAIGN_JSON: ${{ github.event.inputs.campaign_json || '{}' }}
+          HOME_CATALOGUE_REF: ${{ github.event.inputs.home_catalogue_ref || 'feature/shared-social-catalogue' }}
           CAMPAIGN_TRIGGER: ${{ github.event_name }}
         run: |
           python3 - << 'PY'
@@ -138,7 +143,7 @@ jobs:
               if not songs_bible_path.is_file():
                   raise RuntimeError("The Songs Bible is missing from this Social repository.")
               songs_bible = songs_bible_path.read_text(encoding="utf-8")
-              if len(songs_bible.strip()) < 5000 or "data/catalog.json" not in songs_bible or "stable ID" not in songs_bible:
+              if len(songs_bible.strip()) < 5000 or "agent-anna/home/strayd/core-catalog.json" not in songs_bible or "stable ID" not in songs_bible:
                   raise RuntimeError("The Songs Bible is incomplete or does not define the Social master catalogue contract.")
               press_start = corpus.find("# PART II — PRESS RELEASE STANDARD")
               voice_start = corpus.find("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD")
@@ -305,21 +310,39 @@ jobs:
                   out[k] = seg.replace('\\"', '"').replace("\\n", "\n")
               return out
 
-          songs_path = pathlib.Path("data/catalog.json")
-          if not songs_path.is_file():
-              raise RuntimeError("The Social-owned master catalogue data/catalog.json is missing.")
-          catalogue_data = json.loads(songs_path.read_text(encoding="utf-8-sig"))
+          home_catalogue_ref = (os.environ.get("HOME_CATALOGUE_REF") or "main").strip()
+          if not re.fullmatch(r"[A-Za-z0-9._/-]{1,120}", home_catalogue_ref):
+              raise RuntimeError("The shared Home catalogue ref contains unsupported characters.")
+          catalogue_url = "https://raw.githubusercontent.com/agent-anna/home/" + home_catalogue_ref + "/strayd/core-catalog.json"
+          try:
+              with urllib.request.urlopen(catalogue_url, timeout=30) as response:
+                  catalogue_data = json.loads(response.read().decode("utf-8-sig"))
+          except Exception as exc:
+              raise RuntimeError("The shared Home master catalogue could not be loaded: " + str(exc)[:240])
           if not isinstance(catalogue_data, dict):
-              raise RuntimeError("Social master catalogue must be a JSON object.")
-          songs = catalogue_data.get("songs") or []
-          if not songs or int(catalogue_data.get("total") or -1) != len(songs):
-              raise RuntimeError("Social master catalogue is empty or its total does not match the records.")
+              raise RuntimeError("Shared Home master catalogue must be a JSON object.")
+          all_songs = catalogue_data.get("songs") or []
+          if not all_songs or int(catalogue_data.get("total") or -1) != len(all_songs):
+              raise RuntimeError("Shared Home master catalogue is empty or its total does not match the records.")
           seen_ids = set()
-          for item in songs:
+          for item in all_songs:
               item_id = str(item.get("id") or "").strip()
               if not item_id or item.get("catalogCode") != item_id or item_id in seen_ids or not str(item.get("title") or "").strip():
-                  raise RuntimeError("Social master catalogue has a missing/duplicate ID, title, or mismatched catalogCode.")
+                  raise RuntimeError("Shared master catalogue has a missing/duplicate ID, title, or mismatched catalogCode.")
               seen_ids.add(item_id)
+          selection_path = pathlib.Path("data/social-selection.json")
+          if not selection_path.is_file():
+              raise RuntimeError("Social operator selection data/social-selection.json is missing.")
+          selection_data = json.loads(selection_path.read_text(encoding="utf-8-sig"))
+          approved_ids = set(str(value) for value in (selection_data.get("selectedSongIds") or []))
+          if not approved_ids:
+              raise RuntimeError("No songs have been approved for Social campaigns. Select songs in the operator admin first.")
+          unknown_ids = approved_ids - seen_ids
+          if unknown_ids:
+              raise RuntimeError("Social selection contains IDs absent from the shared Home catalogue: " + ", ".join(sorted(unknown_ids)))
+          songs = [item for item in all_songs if str(item.get("id") or "") in approved_ids]
+          catalogue_data["songs"] = songs
+          catalogue_data["total"] = len(songs)
 
           submitted_song = campaign.get("song") if isinstance(campaign.get("song"), dict) else None
           if submitted_song:
