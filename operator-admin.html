@@ -1,157 +1,240 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="theme-color" content="#08080b">
-<title>STRAYD // SOCIAL CATALOGUE OPERATIONS</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08080b"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>STRAYD // SOCIAL OPERATOR ADMIN</title>
 <style>
-:root{color-scheme:dark;--bg:#08080b;--panel:#15131a;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#392638;--green:#70e0b0;--red:#ff8a9b}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
-main{max-width:1280px;margin:auto;padding:18px}
-header,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
-h1{margin:0;color:var(--pink);font-size:clamp(25px,4vw,36px)}
-h2{margin:0 0 8px;font-size:21px}
-p{color:var(--muted)}
-a{color:var(--pink)}
-button,input{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:12px 16px;background:#251a27;color:#fff;font-weight:800}
-button.primary{background:var(--pink);color:#190815;border-color:var(--pink)}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.status{min-height:28px;font-weight:750;color:var(--green)}
-.status.error{color:var(--red)}
-.note{border-left:4px solid var(--pink);padding:10px 14px;background:#211822}
-.controls{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1fr);gap:14px;align-items:end}
-label{display:block;font-weight:800;margin:0 0 7px}
-input[type=search],input[type=password]{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#211a24;color:#fff;font-size:17px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.stats{color:var(--pink);font-weight:850;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-.card{background:#100e13;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
-.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#211a24}
-.title{font-weight:850;margin:9px 0 2px;overflow-wrap:anywhere}
-.id{font-size:12px;color:var(--muted)}
-.switch{display:flex;align-items:center;gap:9px;margin-top:10px;padding:9px 7px;border-radius:8px;background:#211a24}
-.switch input{width:25px;height:25px;accent-color:var(--pink)}
-.switch span{font-weight:900}
-.card.off{opacity:.66}
-@media(max-width:680px){main{padding:10px}.controls{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}}
+:root{color-scheme:dark;--bg:#08080b;--panel:#15131a;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#392638;--green:#70e0b0;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:17px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1440px;margin:auto;padding:18px}h1{margin:0;color:var(--pink);font-size:clamp(26px,4vw,38px)}h2{margin:0 0 10px;font-size:22px}p{color:var(--muted)}label{display:block;font-weight:800;margin:10px 0 5px}
+input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#211a24;color:#fff}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:11px 15px;background:#251a27;color:#fff;font-weight:850}
+button.primary{background:var(--pink);color:#190815;border-color:var(--pink)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px;margin:14px 0}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}.status{min-height:28px;color:var(--green);font-weight:750}
+.warning{border-left:4px solid var(--warn);padding:10px 14px;background:#2b2115;color:#fff0d0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.card{display:flex;flex-direction:column;gap:8px;text-align:left;padding:10px;background:#1d1921;border:1px solid var(--line);border-radius:11px;min-width:0}
+.card[aria-pressed=true]{border:2px solid var(--pink);padding:9px;background:#2b1726}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:#08080b}
+.card strong{font-size:15px;line-height:1.3}.card small{color:var(--muted)}
+.use{display:flex;align-items:center;gap:9px;margin:0;font-weight:900}.use input{width:26px;height:26px;accent-color:var(--pink)}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:16px}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.cover{width:100%;max-width:300px;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#08080b}
+.small{font-size:14px;color:var(--muted)}.stats{color:var(--pink);font-weight:900;margin:10px 0}
+@media(max-width:760px){main{padding:10px}.layout{grid-template-columns:1fr}.editor-grid{grid-template-columns:1fr}.panel{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
-<body>
-<main>
-<header>
- <div class="top"><div><h1>STRAYD // SOCIAL CATALOGUE OPERATIONS</h1><p>Operator workspace · one master JSON · Social Maker reads these same records.</p></div><a href="./index.html">BACK TO SOCIAL MAKER</a></div>
- <p class="note"><strong>Operator access:</strong> the page is unlisted and marked no-index, but GitHub Pages is public hosting. A GitHub token is required to save changes; this is not a true private login or a privacy barrier. Never enter a token on a device you do not trust.</p>
- <p class="note"><strong>Classification is not video availability:</strong> release class, song-specific YouTube URL and Apple Music listing are shown separately. Conflicts are flagged for review; this page never reclassifies records automatically.</p>
- <div id="status" class="status" role="status" aria-live="polite">Loading the Social master catalogue…</div>
-</header>
+<body><main>
 <section class="panel">
- <h2>1. Choose which records Social Maker may use</h2>
- <p>Every record in the canonical Social catalogue is included unless you switch it OFF. OFF records remain safely in the JSON and can be restored at any time. This does not grant rights, change Radio approval, or delete a song.</p>
- <div class="controls">
-  <div><label for="search">SEARCH BY SONG TITLE OR CATALOGUE ID</label><input id="search" type="search" placeholder="Type a title or STRAYD ID"></div>
-  <div><label for="token">GITHUB TOKEN - SESSION ONLY</label><input id="token" type="password" autocomplete="off" placeholder="Token with Contents read/write access to agent-anna/social"></div>
- </div>
- <div id="stats" class="stats" role="status" aria-live="polite">Waiting for catalogue…</div>
- <div class="actions"><button id="reload">RELOAD CANONICAL JSON</button><button id="save" class="primary">SAVE SOCIAL USE CHOICES TO JSON</button></div>
- <p id="saveHelp">Saving writes only the Social-use setting to the isolated operator/catalogue-review branch. The live main catalogue is never changed from this page.</p>
+<div class="top"><div><h1>STRAYD // SOCIAL OPERATOR ADMIN</h1><p>Unlisted operator workflow · Access policy required before private use.</p></div><strong id="sourceCount">CATALOGUE: WAITING</strong><a href="./index.html">BACK TO SOCIAL MAKER</a></div>
+<p class="warning">ACCESS NOTE: GitHub Pages is public hosting. This page is unlisted, not private. Your GitHub token is used only in this browser session and is never saved.</p>
+<p class="warning">CATALOGUE COMPLETENESS: The shared JSON currently contains 125 stable-ID records. The artist-stated catalogue is 150+ songs. The remaining titles are not yet reconciled here; do not treat 125 as the complete catalogue or invent missing records.</p>
+<div id="status" class="status" role="status" aria-live="polite">Loading the Social master catalogue and eligibility settings…</div>
 </section>
 <section class="panel">
- <h2>2. Master artwork catalogue</h2>
- <p>Each card shows the original artwork, exact title, stable ID and current Social-use setting. Keyboard and screen-reader labels are provided for every switch.</p>
- <div id="grid" class="grid" aria-label="Social catalogue artwork and use switches"><p>Loading artwork records…</p></div>
+<h2>Operator authentication</h2>
+<label for="pat">GitHub PAT - contents read/write for agent-anna/social only</label>
+<input id="pat" type="password" autocomplete="off" placeholder="Paste operator token for this session">
+<p class="small">The token stays in this page's memory only. It is not written to local storage, campaign files or the repository. Use a fine-grained token limited to agent-anna/social with Contents: Read and write.</p>
+</section>
+<section class="panel">
+<div class="top"><div><h2>1. Choose records for Social</h2><p>Artwork, exact titles and IDs load from this Social repository's one master catalogue.</p></div><div class="stats" id="selectionStats">0 selected</div></div>
+<div class="editor-grid">
+<div><label for="search">SEARCH SONGS</label><input id="search" type="search" placeholder="Search exact title or catalogue ID"></div>
+<div><label for="sourceFilter">SOURCE TYPE</label><select id="sourceFilter"><option value="all">ALL SOURCES</option></select></div>
+</div>
+<div class="actions"><button id="selectVisible">SELECT VISIBLE</button><button id="clearVisible">CLEAR VISIBLE</button><button id="refresh" class="primary">RELOAD SHARED DATA</button></div>
+<div id="grid" class="grid" role="group" aria-label="Master catalogue artwork choices"><p>Loading CD artwork…</p></div>
+</section>
+<section class="layout">
+<section class="panel">
+<h2>2. Edit the selected master record</h2>
+<p>Changes here update the shared master JSON. They are not saved until you press SAVE MASTER CATALOGUE.</p>
+<div class="top"><div><strong id="editIdentity">No record selected</strong><p class="small" id="editHelp">Choose a CD cover from the grid.</p></div><img id="cover" class="cover" alt="Selected record cover artwork" hidden></div>
+<div class="editor-grid">
+<div><label for="title">EXACT SONG TITLE</label><input id="title" type="text" disabled></div>
+<div><label for="sourceType">SOURCE TYPE</label><input id="sourceType" type="text" disabled></div>
+<div><label for="art">OFFICIAL ARTWORK URL</label><input id="art" type="url" disabled></div>
+<div><label for="youtube">OFFICIAL YOUTUBE URL</label><input id="youtube" type="url" disabled></div>
+</div>
+<div class="actions"><button id="saveMaster" class="primary" disabled>SAVE MASTER CATALOGUE</button><button id="discardEdit" disabled>DISCARD RECORD EDITS</button></div>
+<p class="small">This saves metadata to data/catalog.json on operator/catalogue-review. The live Social Maker is unchanged until the branch is reviewed and merged into main.</p>
+</section>
+<section class="panel">
+<h2>3. Save Social eligibility</h2>
+<p>Tick the records Social Maker is allowed to campaign. Eligibility is saved as socialEnabled flags in the same data/catalog.json - no second approval file.</p>
+<div class="stats" id="saveSummary">No changes yet.</div>
+<div class="actions"><button id="saveSelection" class="primary">SAVE SOCIAL ELIGIBILITY</button><button id="discardSelection">DISCARD SELECTION CHANGES</button></div>
+<p class="small">Saves socialEnabled true/false flags into the same data/catalog.json on operator/catalogue-review. Review and merge the branch to update the live Social Maker.</p>
+</section>
 </section>
 </main>
 <script>
 "use strict";
 const OWNER="agent-anna",REPO="social",BRANCH="operator/catalogue-review";
-const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/data/catalog.json";
-const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/data/catalog.json";
+const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+const CATALOG_PATH="data/catalog.json";
 const $=id=>document.getElementById(id);
-let catalogue=null,dirty=false,originalEligibility=new Map();
-const token=()=>$("token").value.trim();
-const setStatus=(message,error=false)=>{$("status").textContent=message;$("status").classList.toggle("error",error)};
+let catalogue=null,selectedId="",publishedCatalogText="",publishedRecord=null;
+let selectedIds=new Set(),publishedIds=new Set();
+const token=()=>$("pat").value.trim();
+const headers=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+token(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"});
+const raw=(branch,path)=>"https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+branch+"/"+path;
+function setStatus(message,error=false){$("status").textContent=message;$("status").style.color=error?"#ff9fcf":"var(--green)"}
 function validate(data){
- if(!data||!Array.isArray(data.songs)||Number(data.total)!==data.songs.length)throw Error("Catalogue total does not match the song records.");
+ if(!data||!Array.isArray(data.songs)||Number(data.total)!==data.songs.length)throw Error("Social master catalogue is invalid: song count does not match total.");
  const ids=new Set();
  for(const song of data.songs){
-  if(!song.id||song.catalogCode!==song.id||!song.title||ids.has(song.id))throw Error("Missing title, mismatched ID or duplicate stable ID: "+(song.id||"unknown"));
-  if(song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean")throw Error("socialEnabled must be true or false for "+song.id);
-  ids.add(song.id);
+  const id=String(song.id||"").trim();
+  if(!id||!song.title||song.catalogCode!==id||ids.has(id))throw Error("Invalid or duplicate catalogue identity: "+(id||"missing ID"));
+  if(typeof song.sourceType!=="string"||!song.sourceType.trim())throw Error("Missing source type for "+id);
+  if(song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean")throw Error("Invalid Social eligibility value for "+id);
+  ids.add(id);
  }
  return data;
 }
-function artworkFallback(title){
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><rect width="640" height="640" fill="#08080b"/><rect x="18" y="18" width="604" height="604" fill="none" stroke="#ff1e9c" stroke-width="5"/><text x="42" y="280" fill="#ff1e9c" font-size="28" font-family="Arial" font-weight="bold">STRAYD</text><text x="42" y="340" fill="#fff" font-size="24" font-family="Arial">'+String(title||"Artwork unavailable").replace(/[&<>"]/g," ") .slice(0,45)+'</text></svg>';
- return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+async function loadJson(url){const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Could not load "+url+" ("+response.status+")");return response.json()}
+function artwork(song){return typeof song.art==="string"&&/^https:\/\//i.test(song.art)?song.art:""}
+function filtered(){
+ const query=$("search").value.trim().toLowerCase(),type=$("sourceFilter").value;
+ return catalogue.songs.filter(song=>(song.title+" "+song.id+" "+(song.sourceType||"")).toLowerCase().includes(query)&&(type==="all"||song.sourceType===type));
+}
+function recordChanged(){
+ const song=catalogue?.songs.find(item=>item.id===selectedId);
+ return !!song&&(song.title!==$("title").value.trim()||song.sourceType!==$("sourceType").value.trim()||(song.art||"")!==$("art").value.trim()||(song.youtube||"")!==$("youtube").value.trim());
+}
+function updateSelectionStatus(){
+ const changed=[...selectedIds].sort().join("|")!==[...publishedIds].sort().join("|"),metadataDirty=recordChanged();
+ $("selectionStats").textContent=selectedIds.size+" selected / "+(catalogue?.songs.length||0);
+ $("saveSummary").textContent=changed?"Unsaved Social eligibility changes. "+selectedIds.size+" records selected.":"Eligibility matches the saved catalogue.";
+ $("saveMaster").disabled=!token()||!metadataDirty;
+ $("saveSelection").disabled=!token()||!changed||metadataDirty;
 }
 function render(){
- const q=$("search").value.trim().toLowerCase(),grid=$("grid");grid.replaceChildren();
- const rows=catalogue.songs.filter(song=>(song.title+" "+song.id).toLowerCase().includes(q));
- const active=catalogue.songs.filter(song=>song.socialEnabled!==false).length;
- const review=catalogue.songs.filter(song=>String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube).length;
- $("stats").textContent=active+" ENABLED · "+(catalogue.songs.length-active)+" EXCLUDED · "+catalogue.songs.length+" TOTAL RECORDS · "+review+" CLASSIFICATION/LINK CHECKS · showing "+rows.length;
- rows.forEach(song=>{
-  const card=document.createElement("article");card.className="card"+(song.socialEnabled===false?" off":"");
-  const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.alt="Cover artwork for "+song.title;img.src=song.art||artworkFallback(song.title);img.onerror=()=>{img.onerror=null;img.src=artworkFallback(song.title)};
-  const title=document.createElement("div");title.className="title";title.textContent=song.title;
-  const id=document.createElement("div");id.className="id";id.textContent=song.id;
-  
-  const video=document.createElement("div");video.className="id";video.textContent="YOUTUBE VIDEO LINK: "+(song.youtube?"RECORDED":"NOT RECORDED");
-  const apple=document.createElement("div");apple.className="id";apple.textContent="APPLE MUSIC LISTING: "+(song.platforms?.appleMusic?.url?"RECORDED":"NOT RECORDED");
-  review.textContent=String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube?"REVIEW: NO SONG-SPECIFIC YOUTUBE URL":"";
-  const label=document.createElement("label");label.className="switch";
-  const input=document.createElement("input");input.type="checkbox";input.checked=song.socialEnabled!==false;input.setAttribute("aria-label","Use "+song.title+" in Social Maker");
-  const text=document.createElement("span");text.textContent=input.checked?"USE IN SOCIAL":"EXCLUDED";
-  input.addEventListener("change",()=>{song.socialEnabled=input.checked;text.textContent=input.checked?"USE IN SOCIAL":"EXCLUDED";card.classList.toggle("off",!input.checked);dirty=true;setStatus("Unsaved operator changes. Save to write them to the shared Social catalogue.");});
-  label.append(input,text);card.append(img,title,id,release,video,apple);if(review.textContent)card.append(review);card.append(label);grid.append(card);
- });
- if(!rows.length){const empty=document.createElement("p");empty.textContent="No matching catalogue records.";grid.append(empty);}
-}
-async function load(){
- setStatus("Loading the canonical Social catalogue…");
- const response=await fetch(RAW+"?v="+Date.now(),{cache:"no-store"});
- if(!response.ok)throw Error("Catalogue could not be loaded (HTTP "+response.status+").");
- catalogue=validate(await response.json());originalEligibility=new Map(catalogue.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();
- $("saveHelp").textContent="Saving commits only to operator/catalogue-review. Changes do not affect the live Social Maker until reviewed and merged into main.";
- setStatus("Loaded "+catalogue.songs.length+" master records from the isolated review branch "+BRANCH+". The live Social Maker remains on main.");
-}
-function encodeBase64(text){
- const bytes=new TextEncoder().encode(text);let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
-}
-async function save(){
- if(!catalogue)throw Error("Catalogue is not loaded.");
- if(!token())throw Error("Enter your GitHub token. It is used only in this page session.");
- const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
- setStatus("Checking the latest catalogue version before saving…");
- const current=await fetch(API+"?ref="+encodeURIComponent(BRANCH),{headers,cache:"no-store"});
- if(!current.ok)throw Error("Could not verify the latest file version (HTTP "+current.status+").");
- const file=await current.json(),latest=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));
- validate(latest);
- const localIds=catalogue.songs.map(s=>s.id).sort().join("|"),remoteIds=latest.songs.map(s=>s.id).sort().join("|");
- if(localIds!==remoteIds)throw Error("The catalogue changed elsewhere. Reload before saving; no changes were written.");
- const remoteEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));
- for(const [id,wasEnabled] of originalEligibility){
-  if(remoteEligibility.get(id)!==wasEnabled)throw Error("Another operator changed Social eligibility after this page loaded. Reload the catalogue before saving; no changes were written.");
+ if(!catalogue)return;
+ const rows=filtered(),root=$("grid");root.replaceChildren();
+ $("sourceCount").textContent=catalogue.songs.length+" STRUCTURED / 150+ REPORTED";
+ $("selectionStats").textContent=selectedIds.size+" selected / "+catalogue.songs.length;
+ for(const song of rows){
+  const card=document.createElement("div");card.className="card";
+  const choose=document.createElement("button");choose.type="button";choose.className="card";
+  choose.setAttribute("aria-pressed",String(song.id===selectedId));
+  choose.setAttribute("aria-label","Edit "+song.title+" ["+song.id+"]");
+  const img=document.createElement("img");img.loading="lazy";img.alt="CD cover for "+song.title;
+  img.src=artwork(song)||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#17131a"/><text x="50%" y="50%" fill="#ff1e9c" text-anchor="middle" font-size="24">NO COVER</text></svg>');
+  const title=document.createElement("strong");title.textContent=song.title;
+  const meta=document.createElement("small");meta.textContent=song.id+" · "+(song.sourceType||"SOURCE UNKNOWN");
+  choose.append(img,title,meta);choose.addEventListener("click",()=>selectRecord(song.id));
+  const checkLabel=document.createElement("label");checkLabel.className="use";
+  const check=document.createElement("input");check.type="checkbox";check.checked=selectedIds.has(song.id);
+  check.setAttribute("aria-label","Use "+song.title+" in Social campaigns");
+  check.addEventListener("change",()=>{check.checked?selectedIds.add(song.id):selectedIds.delete(song.id);updateSelectionStatus()});
+  const span=document.createElement("span");span.textContent="USE IN SOCIAL";
+  checkLabel.append(check,span);card.append(choose,checkLabel);root.append(card);
  }
- const changed=new Map(catalogue.songs.map(s=>[s.id,s.socialEnabled!==false]));
- latest.songs.forEach(song=>{const enabled=changed.get(song.id);if(enabled===false)song.socialEnabled=false;else delete song.socialEnabled;});
- latest.total=latest.songs.length;latest.updatedAt=new Date().toISOString().slice(0,10);
- const body={message:"Update Social campaign eligibility from operator catalogue",content:encodeBase64(JSON.stringify(latest,null,2)+"\n"),sha:file.sha,branch:BRANCH};
- setStatus("Saving Social-use settings to the shared catalogue JSON…");
- const written=await fetch(API,{method:"PUT",headers,body:JSON.stringify(body)});
- if(!written.ok)throw Error("GitHub did not save the catalogue (HTTP "+written.status+"): "+(await written.text()).slice(0,400));
- catalogue=latest;originalEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();setStatus("Saved to "+BRANCH+". The live Social Maker is unchanged. Review the branch and merge it into main when the catalogue changes are approved.");
+ if(!rows.length)root.textContent="No matching catalogue records.";
+ updateSelectionStatus();
 }
-$("search").addEventListener("input",()=>catalogue&&render());
-$("reload").addEventListener("click",()=>{if(dirty&&!confirm("Discard unsaved changes and reload the canonical catalogue?"))return;load().catch(e=>setStatus(e.message,true));});
-$("save").addEventListener("click",()=>save().catch(e=>setStatus(e.message,true)));
-window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
-load().catch(e=>setStatus(e.message,true));
-</script>
-</body>
-</html>
+function refreshSourceTypes(){
+ const select=$("sourceFilter"),previous=select.value,types=[...new Set(catalogue.songs.map(song=>song.sourceType).filter(Boolean))].sort();
+ select.innerHTML='<option value="all">ALL SOURCES</option>';
+ for(const type of types){const option=document.createElement("option");option.value=type;option.textContent=type;select.append(option)}
+ if(types.includes(previous))select.value=previous;
+}
+function selectRecord(id){
+ if(selectedId&&id!==selectedId&&recordChanged()&&!confirm("Discard unsaved metadata edits for the current record?"))return;
+ selectedId=id;const song=catalogue.songs.find(item=>item.id===id);if(!song)return;
+ publishedRecord=JSON.parse(JSON.stringify(song));
+ $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record";
+ $("title").value=song.title||"";$("sourceType").value=song.sourceType||"";
+ $("art").value=song.art||"";$("youtube").value=song.youtube||"";
+ $("cover").src=artwork(song)||"";$("cover").hidden=!artwork(song);
+ ["title","sourceType","art","youtube","discardEdit"].forEach(field=>$(field).disabled=false);
+ render();
+}
+function discardRecord(){
+ if(!selectedId||!publishedRecord)return;
+ $("title").value=publishedRecord.title||"";$("sourceType").value=publishedRecord.sourceType||"";
+ $("art").value=publishedRecord.art||"";$("youtube").value=publishedRecord.youtube||"";
+ $("cover").src=artwork(publishedRecord)||"";$("cover").hidden=!artwork(publishedRecord);
+ updateSelectionStatus();
+}
+async function apiRead(path,branch){
+ const response=await fetch(API+"/contents/"+path+"?ref="+encodeURIComponent(branch),{headers:headers()});
+ if(response.status===404)return null;
+ if(!response.ok)throw Error("GitHub read failed ("+response.status+"): "+(await response.text()).slice(0,220));
+ return response.json();
+}
+function b64(value){
+ const bytes=new TextEncoder().encode(value);let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+function decodeFileContent(value){return new TextDecoder().decode(Uint8Array.from(atob(String(value||"").replace(/\s/g,"")),c=>c.charCodeAt(0)))}
+function sameJson(a,b){try{return JSON.stringify(JSON.parse(a))===JSON.stringify(JSON.parse(b))}catch(e){return false}}
+async function apiWrite(path,branch,content,message,expectedText){
+ const existing=await apiRead(path,branch);
+ if(!existing?.sha)throw Error("The target catalogue is missing on "+branch+"; reload the review branch before saving.");
+ if(expectedText!==undefined&&!sameJson(decodeFileContent(existing.content),expectedText))throw Error("Another operator changed the Social catalogue after it was loaded. Nothing was overwritten. Reload and review the latest version.");
+ const body={message,branch,content:b64(content),sha:existing.sha};
+ const response=await fetch(API+"/contents/"+path,{method:"PUT",headers:headers(),body:JSON.stringify(body)});
+ if(!response.ok)throw Error("GitHub save failed ("+response.status+"): "+(await response.text()).slice(0,400));
+ return response.json();
+}
+async function saveMaster(){
+ if(!token())throw Error("Paste your GitHub PAT first.");
+ if(!selectedId||!recordChanged())throw Error("Choose a record and make a metadata change first.");
+ const current=catalogue.songs.find(song=>song.id===selectedId);
+ const updated={...current,title:$("title").value.trim(),sourceType:$("sourceType").value.trim(),art:$("art").value.trim()||null,youtube:$("youtube").value.trim()||null};
+ if(!updated.title||!updated.sourceType)throw Error("Title and source type are required.");
+ if(updated.art&&!/^https:\/\//i.test(updated.art))throw Error("Artwork must be an HTTPS URL.");
+ if(updated.youtube&&!/^https:\/\//i.test(updated.youtube))throw Error("YouTube destination must be an HTTPS URL.");
+ const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>song.id===selectedId?updated:song)};
+ next.total=next.songs.length;
+ setStatus("Saving selected metadata to the Social review catalogue…");
+ await apiWrite(CATALOG_PATH,BRANCH,JSON.stringify(next,null,2)+"\n","Update Social master catalogue metadata",publishedCatalogText);
+ catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedRecord=JSON.parse(JSON.stringify(updated));
+ refreshSourceTypes();selectRecord(selectedId);
+ setStatus("Master catalogue metadata saved to "+BRANCH+". The live Social Maker is unchanged until the branch is reviewed and merged into main.");
+}
+async function saveSocialEligibility(){
+ if(!token())throw Error("Paste your GitHub PAT first.");
+ if(recordChanged())throw Error("Save or discard the selected record's metadata edits before saving Social eligibility.");
+ const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>({...song,socialEnabled:selectedIds.has(song.id)}))};
+ next.total=next.songs.length;
+ setStatus("Saving Social eligibility into the one master catalogue…");
+ await apiWrite(CATALOG_PATH,BRANCH,JSON.stringify(next,null,2)+"\n","Save Social eligibility in master catalogue",publishedCatalogText);
+ catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedIds=new Set(selectedIds);
+ if(selectedId)publishedRecord=JSON.parse(JSON.stringify(catalogue.songs.find(song=>song.id===selectedId)));
+ render();
+ setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. Review and merge the branch to activate the changes in the live Social Maker.");
+}
+async function init(){
+ catalogue=validate(await loadJson(raw(BRANCH,CATALOG_PATH)));
+ publishedCatalogText=JSON.stringify(catalogue);
+ selectedIds=new Set(catalogue.songs.filter(song=>song.socialEnabled!==false).map(song=>song.id));
+ publishedIds=new Set(selectedIds);
+ refreshSourceTypes();
+ $("search").addEventListener("input",render);
+ $("sourceFilter").addEventListener("change",render);
+ $("selectVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.add(song.id));render()});
+ $("clearVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.delete(song.id));render()});
+ $("refresh").addEventListener("click",()=>location.reload());
+ $("saveMaster").addEventListener("click",()=>saveMaster().catch(error=>setStatus(error.message,true)));
+ $("discardEdit").addEventListener("click",discardRecord);
+ $("saveSelection").addEventListener("click",()=>saveSocialEligibility().catch(error=>setStatus(error.message,true)));
+ $("discardSelection").addEventListener("click",()=>{selectedIds=new Set(publishedIds);render()});
+ $("pat").addEventListener("input",updateSelectionStatus);
+ ["title","sourceType","art","youtube"].forEach(id=>$(id).addEventListener("input",()=>{
+  if(id==="art"){$("cover").src=$("art").value.trim()||"";$("cover").hidden=!$("art").value.trim()}
+  updateSelectionStatus();
+ }));
+ render();updateSelectionStatus();
+ setStatus("Loaded "+catalogue.songs.length+" records from the Social review branch "+BRANCH+". "+selectedIds.size+" are enabled for Social. The live Social Maker remains on main.");
+}
+init().catch(error=>setStatus(error.message,true));
+</script></body></html>
