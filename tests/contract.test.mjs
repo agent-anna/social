@@ -769,6 +769,8 @@ test("Social Maker and Groq both enforce the operator switch in the one catalogu
 
 test("Social Maker publishes directly at the /social/ Pages root from main", () => {
   assert.match(previewWorkflow, /branches:\s*\n\s*- main/);
+  assert.match(previewWorkflow, /name: Social Maker - publish the live \/social\/ root/);
+  assert.match(previewWorkflow, /on:\s*\n\s*push:/);
   assert.match(previewWorkflow, /name: github-pages/);
   assert.match(previewWorkflow, /actions\/upload-pages-artifact/);
   assert.match(previewWorkflow, /path: _site/);
