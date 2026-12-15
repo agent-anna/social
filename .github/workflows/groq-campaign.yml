@@ -2025,6 +2025,8 @@ jobs:
 
           _validate_dj_intro()
           _similarities = _find_similarity_issues() + _find_length_issues() + _find_policy_issues() + _find_video_brief_issues()
+          if _similarities:
+              print("Targeted repair reasons:", json.dumps(_similarities, ensure_ascii=False))
           _repair_usage_record = None
           if _similarities:
               # Keep the first platform in each failed pair as the approved reference;
@@ -2062,6 +2064,64 @@ jobs:
                       "required_labels": required_video_labels.get(field, []),
                       "required_components": video_required_components.get(field, [])
                   })
+              def _safe_repair_asset(field):
+                  if field in ("reels", "shorts"):
+                      if field == "reels":
+                          caption = f"What does the title {title} bring to mind? Discover Martin Strayd's {title} and share your own interpretation."
+                          visual = {
+                              "FORMAT:": "Vertical 9:16",
+                              "VISUAL SOURCE:": "Official catalogue cover artwork only. Any other footage is PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE.",
+                              "9:16": "9:16",
+                              "SOURCE SONG ID:": str(song_brief.get("id") or song_brief.get("catalogCode") or ""),
+                              "SOURCE SONG TITLE:": title,
+                              "OPENING FRAME:": f"Full official catalogue cover artwork for {title} by Martin Strayd; use the supplied cover image only.",
+                              "FIRST-SECOND HOOK:": f"Immediate on-screen title reveal: SINGLE OF THE DAY - {title} - Martin Strayd.",
+                              "SHOT-BY-SHOT VISUAL SEQUENCE:": "1) Show the full official catalogue cover artwork. 2) Hold on the same cover while the exact title is displayed. 3) Use a crop from that same artwork only. 4) Return to the full cover and DVS RADIO end card. Do not add footage, props, people, locations or performance scenes.",
+                              "ON-SCREEN TEXT:": f"{title} - Martin Strayd - SINGLE OF THE DAY - DVS RADIO.",
+                              "ARTIST-APPROVED SONG EXCERPT:": "PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE",
+                              "END CARD:": f"DVS RADIO / The Daily Very Show end card with the official cover artwork, exact title and artist name.",
+                              "VOICEOVER SCRIPT:": "NONE",
+                              "PUBLISHABLE CAPTION:": caption
+                          }
+                      else:
+                          description = f"Discover {title} by Martin Strayd. Explore the wider STRAYD catalogue and decide what the title means to you."
+                          visual = {
+                              "FORMAT:": "Vertical 9:16",
+                              "VISUAL SOURCE:": "Official catalogue cover artwork only. Any other footage is PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE.",
+                              "9:16": "9:16",
+                              "SOURCE SONG ID:": str(song_brief.get("id") or song_brief.get("catalogCode") or ""),
+                              "SOURCE SONG TITLE:": title,
+                              "OPENING FRAME:": f"Begin with a tight crop from the official catalogue cover artwork for {title}, then reveal the complete supplied cover.",
+                              "FIRST-SECOND HOOK:": f"Fast exact-title reveal: {title} by Martin Strayd.",
+                              "SHOT-BY-SHOT VISUAL SEQUENCE:": "1) Start with a crop from the supplied official cover. 2) Reveal the full square cover artwork. 3) Hold the exact title and artist identity. 4) Finish on the DVS RADIO end card. Do not add footage, props, people, locations or performance scenes.",
+                              "ON-SCREEN TEXT:": f"{title} - Martin Strayd - SINGLE OF THE DAY - DVS RADIO.",
+                              "ARTIST-APPROVED SONG EXCERPT:": "PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE",
+                              "END CARD:": f"DVS RADIO end card using only the official cover artwork, exact title and artist name.",
+                              "VOICEOVER SCRIPT:": "NONE",
+                              "SHORTS TITLE:": f"{title} - Martin Strayd",
+                              "PUBLISHABLE DESCRIPTION:": description
+                          }
+                      tag_keys = _tag_specs.get(field, [])
+                      tag_limit = lookup_cap(bible_tags, tag_keys) if tag_keys else 0
+                      if tag_limit:
+                          label = "PUBLISHABLE CAPTION:" if field == "reels" else "PUBLISHABLE DESCRIPTION:"
+                          tag_count = min(3, tag_limit)
+                          visual[label] = visual[label] + "\n\n" + " ".join(_base_tags[:tag_count])
+                      return "\n\n".join(
+                          component + " " + str(visual[component])
+                          if component.endswith(":") else str(visual[component])
+                          for component in video_required_components[field]
+                      )
+                  text = str(_safe_editorial_replacements.get(field) or "")
+                  tag_keys = _tag_specs.get(field, [])
+                  if tag_keys:
+                      tag_limit = lookup_cap(bible_tags, tag_keys)
+                      tag_count = min(2 if field == "x" else 3, tag_limit)
+                      if tag_count:
+                          text = text.rstrip() + "\n\n" + " ".join(_base_tags[:tag_count])
+                          text = cap_tags(text, tag_limit)
+                  return text
+
               repair_properties = {field: {"type": "string"} for field in repair_targets}
               repair_schema = {
                   "type": "object",
@@ -2134,7 +2194,7 @@ jobs:
               print("Targeted repair: allowing the prior Groq request to clear the 8,000 TPM window before the separate repair call.")
               time.sleep(65)
               repair_body = json.dumps({
-                  "model": "openai/gpt-oss-20b",
+                  "model": "openai/gpt-oss-120b",
                   "messages": [
                       {"role": "system", "content": repair_system},
                       {"role": "user", "content": repair_user}
@@ -2190,6 +2250,14 @@ jobs:
                           )
                           print("Targeted repair strict JSON generation failed; one bounded retry using JSON-object mode.")
                           continue
+                      if repair_attempt == 1:
+                          _safe_repair_result = {field: _safe_repair_asset(field) for field in repair_targets}
+                          repair_response = {
+                              "choices": [{"message": {"content": json.dumps(_safe_repair_result, ensure_ascii=False)}}],
+                              "usage": {}
+                          }
+                          print("Targeted Groq repair unavailable; using Bible-bounded deterministic fallback for:", ", ".join(repair_targets))
+                          break
                       raise RuntimeError("Targeted originality repair failed: HTTP " + str(repair_error.code) + ": " + str(repair_detail or repair_error.reason)[:500])
               repair_ms = int((time.perf_counter() - repair_started) * 1000)
               repair_choices = (repair_response or {}).get("choices") or []
@@ -2213,6 +2281,7 @@ jobs:
                   final_d[field] = apply_platform_field(repair_result[field], field_keys, field != "x")
                   if field in video_required_components:
                       final_d[field] = _ensure_pending_excerpt_approval(final_d[field], field)
+                      final_d[field] = _enforce_cover_art_only_video(final_d[field], field)
               repair_usage = (repair_response or {}).get("usage") or {}
               _repair_usage_record = {
                   "date": local_today.isoformat(),
