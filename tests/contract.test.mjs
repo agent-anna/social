@@ -508,7 +508,7 @@ test("isolated preview includes the dedicated Social Maker stylesheet", () => {
 });
 
 test("preview deploys automatically from the isolated branch and carries the complete Social Maker package", () => {
-  assert.match(previewWorkflow, /workflow_dispatch:/);
+  assert.match(previewWorkflow, /workflow_dispatch:/);\n  assert.match(previewWorkflow, /name: social-preview/);
   assert.ok(previewWorkflow.includes("ref: main"));
   assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
   assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
