@@ -62,20 +62,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <div><label for="youtube">OFFICIAL YOUTUBE URL</label><input id="youtube" type="url" disabled></div>
 </div>
 <div class="actions"><button id="saveMaster" class="primary" disabled>SAVE MASTER CATALOGUE</button><button id="discardEdit" disabled>DISCARD RECORD EDITS</button></div>
-<p class="small">This saves metadata to data/catalog.json on operator/catalogue-review. The live Social Maker is unchanged. Review the branch and merge it into main when the catalogue edits are approved.</p>
+<p class="small">This saves metadata to data/catalog.json on main. The Social Maker reads this same master JSON.</p>
 </section>
 <section class="panel">
 <h2>3. Save Social eligibility</h2>
 <p>Choose which records Social Maker may use in campaigns. Eligibility is saved as socialEnabled flags in the same data/catalog.json - no second approval file.</p>
 <div class="stats" id="saveSummary" role="status" aria-live="polite">No changes yet.</div>
 <div class="actions"><button id="saveSelection" class="primary">SAVE SOCIAL ELIGIBILITY</button><button id="discardSelection">DISCARD SELECTION CHANGES</button></div>
-<p class="small">Saves socialEnabled true/false flags into the same data/catalog.json on operator/catalogue-review. Review and merge the branch to update the live Social Maker.</p>
+<p class="small">Saves socialEnabled true/false flags into the same data/catalog.json on main. The Social Maker reads this same master JSON.</p>
 </section>
 </section>
 </main>
 <script>
 "use strict";
-const OWNER="agent-anna",REPO="social",BRANCH="operator/catalogue-review";
+const OWNER="agent-anna",REPO="social",BRANCH="main";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
 const CATALOG_PATH="data/catalog.json";
 const $=id=>document.getElementById(id);
@@ -195,7 +195,7 @@ function decodeFileContent(value){return new TextDecoder().decode(Uint8Array.fro
 function sameJson(a,b){try{return JSON.stringify(JSON.parse(a))===JSON.stringify(JSON.parse(b))}catch(e){return false}}
 async function apiWrite(path,branch,content,message,expectedText){
  const existing=await apiRead(path,branch);
- if(!existing?.sha)throw Error("The target catalogue is missing on "+branch+"; reload the review branch before saving.");
+ if(!existing?.sha)throw Error("The target catalogue is missing on "+branch+"; reload the main branch before saving.");
  if(expectedText!==undefined&&!sameJson(decodeFileContent(existing.content),expectedText))throw Error("Another operator changed the Social catalogue after it was loaded. Nothing was overwritten. Reload and review the latest version.");
  const body={message,branch,content:b64(content),sha:existing.sha};
  const response=await fetch(API+"/contents/"+path,{method:"PUT",headers:headers(),body:JSON.stringify(body)});
@@ -212,11 +212,11 @@ async function saveMaster(){
  if(updated.youtube&&!/^https:\/\//i.test(updated.youtube))throw Error("YouTube destination must be an HTTPS URL.");
  const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>song.id===selectedId?updated:song)};
  next.total=next.songs.length;
- setStatus("Saving selected metadata to the Social review catalogue…");
+ setStatus("Saving selected metadata to the Social main catalogue…");
  await apiWrite(CATALOG_PATH,BRANCH,JSON.stringify(next,null,2)+"\n","Update Social master catalogue metadata",publishedCatalogText);
  catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedRecord=JSON.parse(JSON.stringify(updated));
  refreshSourceTypes();selectRecord(selectedId);
- setStatus("Master catalogue metadata saved to "+BRANCH+". The live Social Maker is unchanged until the branch is reviewed and merged into main.");
+ setStatus("Master catalogue metadata saved to "+BRANCH+". The live Social Maker reads this same main catalogue. Refresh the Maker to load saved changes.");
 }
 async function saveSocialEligibility(){
  if(!token())throw Error("Paste your GitHub PAT first.");
@@ -228,7 +228,7 @@ async function saveSocialEligibility(){
  catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedIds=new Set(selectedIds);
  if(selectedId)publishedRecord=JSON.parse(JSON.stringify(catalogue.songs.find(song=>song.id===selectedId)));
  render();
- setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. Review the branch and merge it into main to activate the changes in the live Social Maker.");
+ setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. The live Social Maker reads this same main catalogue. Refresh the Maker to load saved changes.");
 }
 async function init(){
  socialBible=await loadText(raw("main","bible/SOCIAL-BIBLE.md"));
@@ -255,7 +255,7 @@ async function init(){
   updateSelectionStatus();
  }));
  render();updateSelectionStatus();
- setStatus("Loaded "+catalogue.songs.length+" records from the Social review branch "+BRANCH+". "+selectedIds.size+" are enabled for Social. The live Social Maker remains on main.");
+ setStatus("Loaded "+catalogue.songs.length+" records from the Social main branch "+BRANCH+". "+selectedIds.size+" are enabled for Social. The live Social Maker reads this same main catalogue.");
 }
 init().catch(error=>setStatus(error.message,true));
 </script></body></html>
