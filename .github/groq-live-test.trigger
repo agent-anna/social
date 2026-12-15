@@ -1,1 +1,1 @@
-One-shot live Groq validation after the 50/50 Social contract pass. Verify complete campaign JSON, all selected platform outputs, DJ intro, separate press release, and Reels/Shorts labelled sections. Remove after this run.
+One-shot live Groq campaign test after de-duplicating platform laws, video law and Bible limits in the prompt. Validate input/output budget and full platform assets. Remove after run.
