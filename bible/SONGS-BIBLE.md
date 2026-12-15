@@ -1,113 +1,1717 @@
-# Canonical authority: `bible/SONGS-BIBLE.md`.
+# SONGS BIBLE - LIVING CATALOGUE KNOWLEDGE AND RADIO HISTORY
 
-# SONGS BIBLE - CATALOGUE AUTHORITY
+**Authority:** this Bible is the song-by-song editorial and evidence record for the independent Social repository. It contains one entry for every song in the root `catalog.json`, matched by immutable stable ID.
 
-**Authority:** this document governs the structure, maintenance and factual integrity of the Social repository's one master catalogue and the verified facts stored inside each song record.
+## 1. The two-source contract
 
-## 1. One catalogue, one structured source
+- `catalog.json` is the one and only JSON catalogue. It owns song identity, stable ID, exact title, artwork URL, source classification, release/store destinations and Social eligibility.
+- This Songs Bible is the one and only song-by-song editorial knowledge record. It owns song-specific verified facts, artist-approved story context, and verified radio-play history.
+- The stable ID is the link between a JSON catalogue record and this Bible entry. The title must match exactly.
+- The Songs Bible is not a second catalogue: it does not replace, reorder, classify, enable, remove or redefine song records. It contains one evidence entry per catalogue ID.
+- Social Maker and Groq must load both Bibles and the root JSON from this Social repository. For a selected song, they must read the matching Songs Bible entry by stable ID.
+- Do not create per-song files, per-song JSON, another song list, a radio database, or a second knowledge store.
 
-- The only master song list is `data/catalog.json`.
-- Every song has one permanent, unique stable ID. Use `STRAYD-ID-NNN`; never recycle or renumber an ID.
-- The JSON record is the authority for song identity and structured metadata: title, artist, artwork, source classification, release metadata and source links.
-- The artwork grid, search, Social Maker, campaign generation and exports read the same JSON records. Never hard-code song choices into HTML, JavaScript, workflow files or a second list.
-- The Songs Bible defines the rules; it is not a second song list.
-- Do not silently discard records, merge similar titles, normalize distinct versions into one song, or infer that two titles are the same work.
+## 2. One entry for every song
 
-## 2. Required record fields
+Each catalogue song must have exactly one heading in the form:
 
-Each `songs[]` object must contain:
+`### SONG: STRAYD-ID-NNN | Exact artist-approved title`
 
-| Field | Rule |
-|---|---|
-| `id` | Required stable unique ID. |
-| `catalogCode` | Must equal `id`; retained for compatibility. |
-| `title` | Exact complete artist-approved title, including parentheses, subtitles and version text. |
-| `sourceType` | Required non-empty classification. Preserve existing values. Recommended values include `licensed`, `youtube_only`, `official-release`, `social_only`, `live_recording` and `artist_material`. This field is intentionally open so future artist-approved source categories do not require app/schema changes. Do not infer a category. |
-| `promoStatus` | Existing workflow state; never treat as proof of rights or Radio eligibility. |
-| `releaseDate` | Original release date or empty string when unknown. Research iTunes/Apple Music and the artist's official social/video release posts. Record a date only with a traceable source; if unresolved and material, ask the artist. Never replace it with campaign date. |
-| `art` | Original artwork URL or null. Do not substitute generic artwork as the catalogue value. |
-| `audio` | Optional artist-master reference for other authorised workflows, or null. Social Maker does not require, fetch, host or download song masters. A missing `audio` value is normal and never blocks a campaign. |
-| `portal` | Artist destination or null. |
-| `youtube` | Exact official/social video URL when known, otherwise null. YouTube-only and social-only releases are first-class catalogue entries; a missing video URL does not block selection or campaign drafting. Add the exact URL when found or supplied. |
-| `isrc`, `iswc` | Exact identifiers or empty strings when not supplied. |
-| `doc`, `liveAlbum` | Verified source reference or null. |
+The heading ID must exist once in `catalog.json`; its title must match the JSON title exactly. The automated contract test rejects missing, duplicate, orphaned or mismatched entries.
 
-The current reconciled operational baseline is 125 structured records. That is an operational record count, not the public catalogue-scale claim. Public campaign wording remains governed by the Social Media Bible and the artist-approved recurring headline. Do not claim that this JSON contains all 150+ works until reconciliation proves it.
+Each entry contains these subsections:
 
-## 3. Adding and updating songs - ongoing artist workflow
+- **Verified song facts:** factual claims about the song, with source and verification status.
+- **Radio play history:** song-specific radio plays only. A station playing the artist or a different song does not count.
+- **Artist-approved editorial notes:** context and story material supplied or approved by the artist, with evidence where it is externally verifiable.
 
-The catalogue is a living artist catalogue, not a frozen migration snapshot or a fixed-size release database. Additions and edits are expected every month as new releases, YouTube-only works, social-only releases, live recordings and other artist-approved material arrive.
+An empty subsection is explicitly marked `[none]`. This means no verified entry is recorded in this Social Bible; it does not claim that the event never happened.
 
-1. Confirm the work is a distinct artist-approved catalogue entry. Search by exact title and existing stable ID before adding.
-2. Assign the next unused stable ID. Never reuse an ID, even for a different version.
-3. Add or update the one record in `data/catalog.json`. This is the only master song list used by Social Maker.
-4. Keep exact title punctuation and version wording. Preserve existing metadata and provenance.
-5. YouTube-only, social-only, live recordings and other artist-approved material are normal selectable records. Use a clear `sourceType` such as `youtube_only`, `social_only`, `live_recording` or `artist_material`; add artwork and exact destination when known. A missing URL does not make a record invalid or unselectable.
-6. Research release dates from iTunes/Apple Music and the artist's official social/video posts. Store the source and verification status in that same song's `facts` array in `data/catalog.json`. Never guess or substitute the campaign date. If the date remains unknown and matters, ask the artist; otherwise leave it blank.
-7. Audio/master download URLs are not required by Social Maker. Keep `audio` null unless a verified reference is useful to another authorised workflow. Streaming previews are not master files.
-8. Add any sourced song fact to the same song object in `data/catalog.json`, inside its `facts` array. Each fact must carry its text, source and verification status. Do not create a second file for a song.
-9. Run catalogue validation and no-loss tests. Confirm unique IDs, valid fields, exact title preservation and that every new record appears in the artwork grid. Do not require a downloadable master, release date or YouTube URL as a condition of Social selection.
-10. Commit the JSON and any verified knowledge record together. The monthly maintenance pass updates this same catalogue; never create another song list or migration-only catalogue.
+## 3. Evidence format - append, never guess
 
-## 4. Song facts and evidence - inside the same JSON
+### Verified song fact
 
-- Every song-specific fact belongs inside that song's object in `data/catalog.json`, under an optional `facts` array.
-- Each fact must contain `text`, `source` and `verificationStatus` (`pending`, `verified` or `disputed`). Include `sourceUrl` when available.
-- Groq may use only facts marked `verified` as factual claims. Pending or disputed material is never presented as established fact.
-- Creative suggestions are not facts and must never be used as proof of genre, sound, lyrics, recording details or backstory.
-- A missing `facts` array is normal. Use the confirmed catalogue fields and artist-approved global facts; do not manufacture a record or backstory.
-- Lyrics must have an explicit source and rights basis. Never scrape, reconstruct or invent lyrics.
-- No per-song Markdown files, JSON sidecars, separate knowledge database or parallel song list are permitted.
+One bullet per fact:
 
-## 5. Classification boundaries
+`- [verified] | concise fact | source name / evidence description | https://source-url`
 
-- `sourceType` describes the catalogue source class, not Radio eligibility. Preserve the recorded value; do not infer or rewrite it from a YouTube URL, artwork host, Apple Music metadata or any other platform listing.
-- `youtube` is the song-specific YouTube video URL field. Its presence or absence describes video-link availability only; it does not prove or change the release class.
-- `platforms.appleMusic` is separate store-listing metadata, not an automatic source-class override or rights determination. Display it separately if useful, but do not treat it as proof that a `youtube_only` record is misclassified; preserve the artist-confirmed `sourceType`.
-- `liveAlbum` is a separate album/collection reference, not a substitute for the song-specific `youtube` URL.
-- Licensed releases and YouTube/social-only bonus works may both be selected for Social campaigns. YouTube-only/social-only releases are expected to grow as the artist adds material; they are not exceptional or incomplete entries.
-- A record can be campaign-ready with no downloadable audio, no confirmed original release date and no individual YouTube URL yet. Those fields are enriched as evidence becomes available; they are not Social Maker eligibility gates.
-- Reels and Shorts are promotional outputs, never song-playback catalogue records.
-- This repository's Social Maker does not read or depend on Radio controls, schedules, allowlists or runtime code.
-- A song's appearance in Social does not grant a use licence, change ownership, or imply a Radio approval.
+A `[verified]` fact must have a traceable source and a working source URL. Use `[pending]` when evidence is incomplete. Use `[disputed]` when sources conflict. Only verified facts may be presented as established facts in campaigns.
 
-## 6. Optional operator campaign switch
+### Radio play
 
-- `socialEnabled` is an optional boolean in the same song record in `data/catalog.json`.
-- Missing means enabled. `false` means excluded from Social Maker campaigns; the song remains in the master catalogue and can be restored by the operator.
-- This switch is Social campaign eligibility only. It does not change ownership, licensing, public-performance permissions or Radio eligibility.
-- The operator artwork grid edits this field in the same master JSON. It must never create a second selection list or approval JSON.
+One bullet per confirmed play:
 
-## 7. Artwork and accessibility
+`- [verified] | YYYY-MM-DD | station | country | programme/show | presenter/DJ or unknown | https://source-url | optional precise note`
 
-- Every record should carry the best verified cover-art URL available. Missing or broken artwork must be reported; do not silently substitute a different song's cover.
-- The artwork grid must show the cover and exact complete title together.
-- Every cover selection must also be keyboard operable, screen-reader named with the song title, and mirrored by an accessible text selection/search path.
-- New catalogue records automatically appear in the grid because the grid reads `data/catalog.json`.
+Use the actual broadcast date, not the date someone entered the record. Keep station, country, programme and presenter exact. Each verified entry needs a source URL that supports the play. Use `[pending]` while awaiting evidence and `[disputed]` when records conflict. Do not invent a station, country, date, show, presenter, number of plays or audience.
 
-## 8. Data protection and change control
+Where a station confirms multiple plays but supplies no individual dates, record the confirmed period and number exactly in the note, mark it pending until the source is clear, and do not convert it into dated individual plays.
 
-- Before any catalogue edit, record the current count, ID set and file hash in the change evidence.
-- A change must preserve every unaffected record byte-for-byte where practical.
-- No bulk title matching, fuzzy merging, silent URL rewriting or automatic rights inference.
-- Conflicts remain explicit and unresolved until the artist confirms them.
-- The Social repository is the independent authority after the migration is accepted. Legacy repositories are migration evidence only, never runtime dependencies.
+### Artist-approved editorial note
 
-## 9. Current migration baseline
+One bullet per note:
 
-Imported from the prior canonical catalogue as a one-time migration snapshot:
+`- [verified] | approved wording | artist confirmation / source | source URL or "artist supplied"`
 
-- One-time migration provenance: the initial snapshot was imported from `agent-anna/home/strayd/core-catalog.json`, branch `main`. This is historical provenance only; the Social app and Groq do not read or depend on that repository.
-- Reconciled records: 125 stable IDs, with no duplicate IDs or duplicate exact titles.
-- Reconciliation sources: 124 records from the prior core catalogue and 122 records from the legacy platform catalogue; 121 IDs are shared, three core-only IDs (123-125) are retained, and one legacy-only ID (121) is now retained separately.
-- ID-121, **Anti Pop Rock (Invitation Only)**, remains distinct from ID-114, **Anti Pop Rocks (Invitation Only)**. Their Apple Music track IDs, collection IDs, artwork and release dates differ. Do not merge these versions.
-- Apple Music metadata from the legacy source is preserved under `platforms.appleMusic` for all 101 records with a populated Apple Music listing. Null Spotify/YouTube platform placeholders are not copied.
-- All 125 records have artwork references. All 74 legacy artist-store artwork paths match files in the artist repository; 51 other records use external HTTPS artwork references. Live HTTP availability is not yet confirmed.
-- ID-121 is classified as `licensed` under the artist's standing confirmation that the catalogue is licensed/artist-owned; its promo status remains `unqueued`. No Radio eligibility is inferred.
-- No downloadable master URL is required for Social Maker. The current `audio` fields are null; this is normal for a campaign-production platform. Apple Music preview URLs remain platform previews and are not treated as master downloads.
-- Seven original release dates are currently unresolved. This is an enrichment queue, not a defect or campaign blocker. Research iTunes/Apple Music and the artist's official social/video release history; ask the artist when the date is needed and cannot be verified.
-- Two `youtube_only` records currently lack an individual top-level `youtube` URL. YouTube-only releases are an expected and growing category. Keep them selectable; add the exact link when found or supplied. A shared `liveAlbum` URL must not be misrepresented as an individual song video.
-- Three `official-release` records have exact YouTube URLs in the master JSON.
-- This catalogue is maintained and expanded monthly. The 125-record count is only the current snapshot, not a completeness target or cap. New artist-approved songs, YouTube/social releases and live recordings are added to this same JSON under the one-catalogue rules. The public 150+ positioning is governed separately by the artist-approved Social Media Bible.
+A statement directly supplied by the artist may identify the artist as its source. Lyrics, recording details, instruments, collaborators, genre and backstory remain unknown unless specifically confirmed.
 
-Legacy URLs and unresolved source references remain explicit; never invent or silently rewrite them.
+## 4. How Social uses new radio history
+
+- The selected song's verified radio entries are read from this Bible at campaign-generation time.
+- Verified plays may inform the song's TikTok, Instagram, X, Facebook, Reels, Shorts, YouTube and SINGLE OF THE DAY press story where the detail is editorially relevant.
+- A radio play is song-specific evidence, not automatic permission, endorsement, chart status, playlist placement or proof of audience size.
+- Count only the entries or totals explicitly supported by their evidence. Do not inflate one play into multiple spins or one station into multiple stations.
+- Pending and disputed entries are not factual campaign claims. They may be flagged for operator review, never published as established fact.
+- Updating this selected song's entry in this Bible is sufficient. The next Social Maker load and the next manually launched Groq campaign read the revised entry; no second database, Home repository, Radio repository or code edit is required.
+- A new fact must be committed in this Social repository before generation. Social does not silently poll, scrape or depend on Radio.
+
+## 5. Catalogue maintenance and expansion
+
+1. Add or update song identity and structured catalogue metadata only in root `catalog.json`.
+2. Give each new song one permanent unique stable ID. Never recycle or renumber an ID.
+3. Add the matching `SONG:` entry here using that ID and exact title. Start with `[none]` where there are no verified facts, plays or artist-approved notes.
+4. Keep existing records and history. Append new evidence; do not silently overwrite or delete earlier plays.
+5. Before committing, confirm the JSON and Bible contain exactly the same set of IDs and exact titles.
+6. The same structure supports the first artist and future multi-artist catalogues. The artist identity comes from the song record when supplied, otherwise from the catalogue default. Stable IDs remain globally unique within this Social catalogue.
+7. A new artist or song never authorizes copying data from another repository. Import only supplied or verified source information into this Social repository.
+
+## 6. Boundaries
+
+- Catalogue artwork and public destination URLs stay in `catalog.json`; this Bible records evidence and editorial knowledge, not duplicated catalogue fields.
+- Social eligibility is the `socialEnabled` flag in `catalog.json`. It is not Radio eligibility or a rights decision.
+- A radio play does not grant music, advertising, sync, sublicensing, commercial, AI-training or other usage rights.
+- Social Maker creates drafts only. Nothing is automatically published.
+- Never infer genre, instruments, lyrics, mood, production, recording location, collaborators, events or reception from a title or URL.
+- Keep unknown information unknown. Human evidence review remains mandatory.
+
+---
+
+## Song-by-song catalogue entries
+
+The entries below are keyed to the matching stable IDs in the one root JSON. They are deliberately present even when no song-specific evidence has yet been entered.
+
+### SONG: STRAYD-ID-001 | ADHD I Can Do That (Travillen Disorder)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-002 | Always Hard (Backstage Knee Pads)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-003 | Andaman Escape
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-004 | Angelic Gorilla (Fantasy Mix)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-005 | Bad Habits (I Found Nun)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-006 | Bloody Mary (Cool Hot Hot Shots)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-007 | Christmas Song (Yadda Ho Ho)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-008 | Click Bait Love Story (Internet Culture Club MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-009 | Danny Penniman (Reward Offered)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-010 | Debbie Diamond (Dudeist)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-011 | Debbie Diamond (Succeed)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-012 | Dejavu (Crazy)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-013 | Devils Goin Public (Beelzebub)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-014 | Down Under (Australian Land)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-015 | Everybody Knows (It's Illegal)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-016 | Factory Blues (Regency)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-017 | Factory Work (Night Shift)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-018 | Fall into the Circle (High School)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-019 | Favorite Home (Hyatt)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-020 | Fool for a Good Time (Good to Be Alive)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-021 | Forgot (About You)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-022 | Four People on a Bike (Acoustic Guitar)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-023 | Golden Shore (Krabi)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-024 | Great Escape (Hotel Rock)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-025 | Happy Endings (Buy a Ticket)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-026 | Have You Heard the One About (Bank Job)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-027 | Hell Aint a Bad Place
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-028 | Hit Song Tonight (Good Line Good Hook)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-029 | How Old Were You
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-030 | How to Write Hit Songs (On My Deck)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-031 | I Can Do That (Didgeridoo)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-032 | I Had a Good Time (Welcome)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-033 | Invisible Censorship (Ai Agent Predicts New President)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-034 | Japanese Holiday (Rock Roll)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-035 | Jewish Girls Yadda Yadda & Yada (Meshuggeneh)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-036 | Just a Cut (Healing)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-037 | Mary Had a Little (Bloody Virgin Mary)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-038 | Mile High Club (Guest Pass)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-039 | Modern May Day (Stand Up)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-040 | Morning Rain (Aussie True Blue)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-041 | Move It (Crazy)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-042 | Move It for the Lady
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-043 | No Romance in France (Eiffel Tower Twins)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-044 | Old School Rock Star (Over 55)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-045 | Once Upon a Rock (Make Believe)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-046 | Once Upon a Time
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-047 | One Two Threesome (Club Dominance MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-048 | Paradise (Thailand)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-049 | Queen Meets King (Queen of Click Bait Free Drink)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-050 | Queen Meets Millionaire (Monopoly Money)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-051 | Queen of Clickbait (I Made My First Million Dollars)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-052 | Really They Called Me Crazy
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-053 | Scan Qr Pre Payment (Modern Love Ritual MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-054 | Sex Education (Bangkok Crazy)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-055 | Sex with Everyone (Crazy Bitch)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-056 | Sex with Everyone (Sex Sex Sex)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-057 | Smile High Club Mix (Free Ride)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-058 | The End (Addiction)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-059 | They Called Me Crazy (Blues Version)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-060 | Threesome Secrets (Ménage À Trois MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-061 | Tropical Island (Monkey)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-062 | Tropical Island
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-063 | Tuk Tuk Secret Spice (Muay Thailand)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-064 | Two Best Friends
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-065 | Untimely Overdose
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-066 | Vegan Millionaire (Cool Hot Sauce)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-067 | Vegan Millionaire (Crypto)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-068 | Who Killed Fun (Pay the Rent)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-069 | Wonderful Day (Everyday)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-070 | X Rated Algorithm (Drunken Disco Money)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-071 | You Know Me (Sunset Blues)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-072 | You Know What (Blues Version)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-073 | Young and Dumb (Search Engine)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-074 | Zulu Dancers Like Me (You're Too Much)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-075 | Anti Pop Rock (Social Anarchy)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-076 | You Know Me
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-077 | Queen of Clickbait (Virgin Millionaire)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-078 | Dudeist Priest
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-079 | For God
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-080 | How Old Were You When You Gave Up
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-081 | Paradise Koh Lanta
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-082 | One Cigarette
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-083 | Queen of Clickbait (Pump & Dump)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-084 | Hit Song Mini (Wet & Ready) [Outake]
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-085 | Fool for a Good Time (Live) [1988]
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-086 | Hit Song (Acapella), Pt.3
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-087 | Four People on a Bike (Acoustic)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-088 | Gtbtk
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-089 | Aussie Oz Born
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-090 | Hit Song for You (Demo Tape)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-091 | What a Wonderful Day
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-092 | If You See Kay
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-093 | I Had a Good Time
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-094 | Maybe Im Wronge
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-095 | Going Down
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-096 | Just a Cut (Demo)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-097 | Factory Blues
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-098 | Travillen
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-099 | Twisted (Live)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-100 | Two Girls Looking
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-101 | Mile High Club
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-102 | Golden Shore (Live)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-103 | No Romance in France
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-104 | Who Killed Fun
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-105 | Fu
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-106 | Megalithic Conspiracy Theory
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-107 | Great Escape
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-108 | Black Box
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-109 | Natron Theory How to Rock
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-110 | Mary Had a Little
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-111 | Anti Pop Rock (Private Party)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-112 | Anti Pop Rock (Rock Ready)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-113 | Anti Pop Rock (Start End Repeat)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-114 | Anti Pop Rocks (Invitation Only)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-115 | Click Bait Love Story (Anti Pop Club MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-116 | Click Bait Love Story (Psychological Suduction MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-117 | Click Bait Love Story (Unicorn Experience MIX)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-118 | We Just Had Contact (Ufo Invasion)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-119 | We Just Had Ufo Contact (Uap Arrival Angels)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-120 | What Is It You Cant Face
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-122 | Queen Meets King (Anti Pop Rock)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-123 | Nobody Was Ready For This Level of Emotion
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-124 | Let My Car Drive By Itself Tonight
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-125 | Moving Along (My Way)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
+### SONG: STRAYD-ID-121 | Anti Pop Rock (Invitation Only)
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
+
