@@ -105,6 +105,12 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 The entries below are keyed to the matching stable IDs in the one root JSON. They are deliberately present even when no song-specific evidence has yet been entered.
 
+## Incoming Airplay Radio records - catalogue match required
+
+These artist-supplied records are preserved here because the track is not present in the current 125-song Social catalogue. Do not discard or silently attach them to another song.
+
+- [pending] | Jul 3 (year not supplied) | RRI Pro 4 Denpasar (Denpasar, Indonesia) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: A Soul on Sukhumvit | catalogue match required
+
 ### SONG: STRAYD-ID-001 | ADHD I Can Do That (Travillen Disorder)
 
 **Catalogue artwork and online destinations:**
@@ -351,7 +357,7 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Mar 30 (year not supplied) | Musichitz Looktung Station (Hat Yai, Thailand) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Debbie Diamond (Succeed)
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -510,7 +516,7 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Aug 14 (year not supplied) | Radio Ultimito Mix (Ecuador) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Fall into the Circle (High School)
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -738,7 +744,7 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | May 21 (year not supplied) | Aligre FM 93.1 (Paris, France) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Hit Song Tonight (Good Line Good Hook)
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -1804,7 +1810,9 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Sep 25 (year not supplied) | DZRH News Radyo (Manila, Philippines) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Anti Pop Rock (Social Anarchy)
+- [pending] | Aug 20 (year not supplied) | RPP FM 98.7 (Melbourne, Australia) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Anti Pop Rock (Social Anarchy)
+- [pending] | Jul 21 (year not supplied) | Radio Milenaire FM 98.1 (Santiago, Chile) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Anti Pop Rock (Social Anarchy)
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -1850,7 +1858,7 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Nov 11 (year not supplied) | Radio Skadar (Podgorica, Montenegro) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Queen of Clickbait (Virgin Millionaire)
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -1896,7 +1904,7 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Jul 16 (year not supplied) | CTBC (Toronto, Canada) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: For God
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -2126,7 +2134,7 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Jul 27 (year not supplied) | WREK Atlanta - WREK (Atlanta, USA) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Aussie Oz Born
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
@@ -2701,7 +2709,8 @@ The entries below are keyed to the matching stable IDs in the one root JSON. The
 - [none] No song-specific verified editorial facts are recorded in this Bible yet.
 
 #### Radio play history
-- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+- [pending] | Nov 8 (year not supplied) | Impact Business Radio (Ibadan, Nigeria) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Anti Pop Rocks (Invitation Only)
+- [pending] | Jan 29 (year not supplied) | Tonic Radio 100% Lounge (Lyon, France) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: Anti Pop Rocks (Invitation Only)
 
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
