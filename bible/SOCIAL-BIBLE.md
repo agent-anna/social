@@ -2,7 +2,7 @@
 
 # DVS RADIO / STRAYD SOCIAL MEDIA BIBLE
 
-**The authoritative Social Media Bible for this independent Social repository.** Social Maker and Groq read this file directly. `bible/SONGS-BIBLE.md` defines evidence rules. Each catalogue record's `doc` path points to its own canonical song Markdown page in `songs/`. There are two shared rule Bibles, one root JSON and one Markdown page per song.
+**The authoritative Social Media Bible for this independent Social repository.** Social Maker and Groq read this file directly. `bible/SONGS-BIBLE.md` defines evidence rules. Each catalogue record's `doc` path points to its own canonical song Markdown page in `songs/`. There are exactly two Bibles as shared rule authorities, one root JSON and one individual Markdown page per song.
 
 ## Source and data boundaries
 
