@@ -19,9 +19,19 @@ const voiceStart = socialBible.indexOf("# PART III — PRESENTER AND SPOKEN AUDI
 const pressStandard = socialBible.slice(pressStart, voiceStart);
 const voiceStandard = socialBible.slice(voiceStart);
 const songsBible = await readFile(new URL("../bible/SONGS-BIBLE.md", import.meta.url), "utf8");
-const campaignManifest = JSON.parse(await readFile(new URL("../data/social-config.json", import.meta.url), "utf8"));
+const manifestText = socialBible.split("<!-- SOCIAL_CAMPAIGN_MANIFEST_BEGIN -->")[1]?.split("<!-- SOCIAL_CAMPAIGN_MANIFEST_END -->")[0] || "";
+const manifestSections = [...manifestText.matchAll(/^- SECTION: (.+)$/gm)].map(match => match[1].trim());
+const manifestSubsections = {};
+for (const match of manifestText.matchAll(/^- SUBSECTION: (.+?) :: (.+)$/gm)) {
+  const parent = match[1].trim();
+  (manifestSubsections[parent] ||= []).push(match[2].trim());
+}
+const campaignManifest = {
+  platformPsychologyFile: "bible/SOCIAL-BIBLE.md",
+  campaignSections: { "bible/SOCIAL-BIBLE.md": manifestSections },
+  campaignSubsections: { "bible/SOCIAL-BIBLE.md": manifestSubsections }
+};
 const catalogue = JSON.parse(await readFile(new URL("../catalog.json", import.meta.url), "utf8"));
-const catalogueSchema = JSON.parse(await readFile(new URL("../data/catalog.schema.json", import.meta.url), "utf8"));
 const bible = socialBible;
 
 
@@ -57,8 +67,8 @@ test("reconciled catalogue preserves the distinct legacy ID-121 release and Appl
   assert.notEqual(antiPopRocks.platforms.appleMusic.trackId, antiPopRock.platforms.appleMusic.trackId);
   assert.match(antiPopRock.platforms.appleMusic.url, /^https:\/\/music\.apple\.com\//);
   assert.equal(catalogue.songs.filter(song => song.platforms?.appleMusic?.url).length, 101);
-  assert.equal(catalogueSchema.$defs.song.properties.platforms.properties.appleMusic.properties.url.format, "uri");
-  assert.equal(catalogueSchema.$defs.song.properties.platforms.properties.appleMusic.required.length, 8);
+  assert.match(antiPopRock.platforms.appleMusic.url, /^https:\/\/music\.apple\.com\//);
+  assert.equal(Object.keys(antiPopRock.platforms.appleMusic).length, 8);
   assert.match(songsBible, /ID-121.*remains distinct from ID-114/);
 });
 
@@ -69,17 +79,16 @@ test("Social catalogue treats YouTube-only releases as normal and never requires
   assert.match(songsBible, /do not require a downloadable master, release date or YouTube URL as a condition of Social selection/i);
   assert.match(songsBible, /iTunes\/Apple Music and the artist's official social\/video posts/i);
   assert.match(songsBible, /Additions and edits are expected every month/i);
-  assert.match(songsBible, /Add or update the one record in `data\/catalog\.json`/i);
+  assert.match(songsBible, /Add or update song identity and structured catalogue metadata only in root `catalog\.json`/i);
   assert.equal(catalogue.songs.filter(song => song.sourceType === "youtube_only").length, 2);
   assert.ok(catalogue.songs.every(song => song.audio === null || typeof song.audio === "string"));
   assert.ok(catalogue.songs.every(song => song.releaseDate === null || typeof song.releaseDate === "string"));
-  assert.deepEqual(catalogueSchema.$defs.song.properties.releaseDate.type, ["string", "null"]);
+  assert.ok(catalogue.songs.every(song => song.releaseDate === null || typeof song.releaseDate === "string"));
   assert.ok(catalogue.songs.filter(song => song.sourceType === "youtube_only").every(song => song.id && song.title));
 });
 
 test("new artist-approved source categories remain selectable without app or schema rewrites", () => {
-  assert.equal(catalogueSchema.$defs.song.properties.sourceType.type, "string");
-  assert.equal(catalogueSchema.$defs.song.properties.sourceType.minLength, 1);
+  assert.ok(catalogue.songs.every(song => typeof song.sourceType === "string" && song.sourceType.trim().length > 0));
   assert.match(songsBible, /social_only.*live_recording.*artist_material/);
   assert.doesNotMatch(html, /catalogueFilter|populateCatalogueFilter|RELEASE CLASS/);
   const start = html.indexOf("function validateMasterCatalogue(data){");
@@ -105,7 +114,8 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(!html.includes("song-knowledge"));
   assert.ok(html.includes("bible/SONGS-BIBLE.md"));
   assert.ok(html.includes('"Press release destinations"')||html.includes("Press release destinations"));
-  assert.ok(html.includes("data/catalog.schema.json"));
+  assert.ok(html.includes('const CATALOG_PATH="catalog.json"'));
+  assert.ok(html.includes("validateSongBibleAgainstCatalogue"));
   assert.ok(!html.includes("agent-anna/home"));
   assert.ok(!html.includes("home-data/"));
   assert.ok(!html.includes("radio-controls.json"));
@@ -118,7 +128,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
   assert.ok(voiceStandard.includes("Presenter identity"));
   assert.ok(songsBible.includes("catalog.json"));
-  assert.ok(songsBible.includes("facts` array"));
+  assert.ok(songsBible.includes("Radio play history"));
   assert.equal(campaignManifest.platformPsychologyFile, "bible/SOCIAL-BIBLE.md");
   assert.equal(catalogue.total, catalogue.songs.length);
 });
@@ -137,7 +147,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses the original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses the same original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "press copy remains on the original Groq GPT-OSS 120B model");
-  assert.ok(groqWorkflow.includes("SONGS BIBLE LAW: catalog.json is the only master source"));
+  assert.ok(groqWorkflow.includes("TWO-SOURCE SONGS BIBLE LAW"));
   const titleNormalizerStart = groqWorkflow.indexOf("def normalize_title_spacing(");
   const titleNormalizerEnd = groqWorkflow.indexOf("\\n          def clean_line", titleNormalizerStart);
   const titleNormalizer = groqWorkflow.slice(titleNormalizerStart, titleNormalizerEnd);
@@ -149,11 +159,13 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("catalog.json")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
+  assert.ok(groqWorkflow.includes('manifest_path = pathlib.Path("bible/SOCIAL-BIBLE.md")'));
+  assert.ok(groqWorkflow.includes("SOCIAL_CAMPAIGN_MANIFEST_BEGIN"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
   assert.doesNotMatch(groqWorkflow, /artist-profile\.md|links-and-rights\.md/);
   assert.ok(!groqWorkflow.includes("data/song-knowledge"));
-  assert.ok(groqWorkflow.includes("track.get(\"facts\")"));
+  assert.ok(groqWorkflow.includes("parse_song_bible_record"));
+  assert.ok(groqWorkflow.includes("verified_radio_plays"));
   assert.ok(groqWorkflow.includes("Use only verified song facts"));
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + run_id + ".json"'));
@@ -356,13 +368,26 @@ test("the Social Media Bible and press section carry the approved campaign facts
   assert.doesNotMatch(socialBible, /Never grant listener, commercial, advertising, redistribution or AI-training rights/);
 });
 
-test("song-specific facts live in the one master JSON and no sidecar database exists", () => {
-  assert.match(catalogueSchema.$defs.song.properties.facts.items.properties.verificationStatus.enum.join(","), /pending,verified,disputed/);
-  assert.match(songsBible, /facts` array/);
-  assert.doesNotMatch(html, /song-knowledge|songBibleCache|loadSongBibleKnowledge/);
-  assert.doesNotMatch(groqWorkflow, /song-knowledge|song-record\.schema/);
-  assert.match(groqWorkflow, /track\.get\("facts"\)/);
-  assert.match(groqWorkflow, /verificationStatus/);
+test("Songs Bible has exactly one evidence and radio-history entry for every root catalogue song", () => {
+  const entries = [...songsBible.matchAll(/^### SONG: ([^|]+) \\| (.+)$/gm)].map(match => ({ id: match[1].trim(), title: match[2].trim() }));
+  assert.equal(entries.length, catalogue.songs.length);
+  assert.equal(new Set(entries.map(entry => entry.id)).size, entries.length);
+  for (const song of catalogue.songs) {
+    const matches = entries.filter(entry => entry.id === song.id);
+    assert.equal(matches.length, 1, "one Songs Bible entry for " + song.id);
+    assert.equal(matches[0].title, song.title, "exact title match for " + song.id);
+  }
+  assert.match(songsBible, /#### Verified song facts/);
+  assert.match(songsBible, /#### Radio play history/);
+  assert.match(songsBible, /#### Artist-approved editorial notes/);
+  assert.match(songsBible, /\\[verified\\].*YYYY-MM-DD/);
+  assert.match(groqWorkflow, /parse_song_bible_record/);
+  assert.match(groqWorkflow, /verified_radio_plays/);
+  assert.match(groqWorkflow, /Songs Bible verified radio-play history/);
+  assert.match(groqWorkflow, /selected Songs Bible entry/);
+  assert.match(html, /getSongBibleInfo\\(song\\)\\.radioPlays/);
+  assert.doesNotMatch(groqWorkflow, /track\\.get\\("facts"\\)/);
+  assert.doesNotMatch(html, /track\\.get\\("facts"\\)/);
 });
 
 test("explicit Social song selection is resolved against the Social master catalogue", () => {
@@ -374,7 +399,8 @@ test("explicit Social song selection is resolved against the Social master catal
 });
 
 test("Social artwork picker reads the one Social master catalogue without Radio filtering", () => {
-  assert.match(html, /CATALOG_PATH="data\/catalog\.json"/);
+  assert.match(html, /CATALOG_PATH="catalog\.json"/);
+  assert.match(html, /getSongBibleInfo\(song\)\.radioPlays/);
   assert.match(html, /MASTER SONG JSON/);
   assert.doesNotMatch(html, /catalogueFilter|populateCatalogueFilter|RELEASE CLASS|Source type:/);
   assert.doesNotMatch(html, /radioFilter|RADIO OFF|radio-controls\.json|radio-schedule\.json/);
@@ -516,10 +542,12 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
   const videoBrief = "VIDEO BRIEF LAW: Reels and Shorts are distinct vertical 9:16 production briefs, not captions alone. Include opening frame and first-second hook, shot-by-shot visual sequence, exact on-screen text, optional VOICEOVER SCRIPT (or NONE), artist-approved excerpt instruction, end card, and separate publishable caption/description. Shorts also requires a separate title. Keep the two formats creatively distinct.";
   const songsRules = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + [
-    "1. One catalogue, one structured source",
-    "4. Song facts and evidence - inside the same JSON",
-    "5. Classification boundaries",
-    "6. Optional operator campaign switch"
+    "1. The two-source contract",
+    "2. One entry for every song",
+    "3. Evidence format - append, never guess",
+    "4. How Social uses new radio history",
+    "5. Catalogue maintenance and expansion",
+    "6. Boundaries"
   ].map(name => extractSection(songsBible, name)).join(String.fromCharCode(10)+String.fromCharCode(10));
   const context = [...socialSections, dailyOriginality, videoBrief, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
@@ -599,12 +627,14 @@ test("Social root package includes the dedicated Social Maker stylesheet", () =>
 });;
 
 test("Social Pages workflow checks the full master catalogue and voice package", () => {
-  assert.match(previewWorkflow, /data\/catalog\.json/);
+  assert.match(previewWorkflow, /catalog\.json/);
+  assert.match(previewWorkflow, /_site\/catalog\.json/);
+  assert.doesNotMatch(previewWorkflow, /data\/catalog|social-config|catalog\.schema/);
   assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
   assert.match(previewWorkflow, /operator-admin\.html/);
   assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/);
   assert.match(previewWorkflow, /bible\/SONGS-BIBLE\.md/);
-  assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
+  assert.match(previewWorkflow, /for path in README\.md bible campaign-output catalog\.json index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
   assert.match(previewWorkflow, /cp -a "\$path" _site\//);
   assert.match(previewWorkflow, /cp -a "\$path" _site\//);
 });;
@@ -772,6 +802,9 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   assert.ok(operator.includes('loadJson(raw(BRANCH,CATALOG_PATH))'), "Advanced Admin loads the same JSON path as Social Maker");
   assert.ok(operator.includes('apiWrite(CATALOG_PATH,BRANCH'), "Both Admin save actions update the one master JSON");
   assert.ok(operator.includes("live Social Maker reads this same main catalogue"));
+  assert.ok(operator.includes('SONGS_BIBLE_PATH="bible/SONGS-BIBLE.md"'));
+  assert.ok(operator.includes('id="saveSongBible"'));
+  assert.ok(operator.includes("apiWriteText(SONGS_BIBLE_PATH,BRANCH"));
   assert.doesNotMatch(operator, /operator\/catalogue-review/);
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
   assert.ok(operator.includes('method:"PUT"'));
@@ -789,8 +822,7 @@ test("Social Maker and Groq both enforce the operator switch in the one catalogu
   assert.ok(!html.includes("sourceBranch")&&!html.includes("social-preview"), "no migrated preview branch or query override remains");
   assert.ok(html.includes('const BRANCH_NAME=SOCIAL_BRANCH'));
   assert.ok(html.includes('const TTS_BRANCH_NAME=SOCIAL_BRANCH'));
-  assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.type, "boolean");
-  assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.default, true);
+  assert.ok(catalogue.songs.every(song => song.socialEnabled === undefined || typeof song.socialEnabled === "boolean"));
   assert.match(songsBible, /Optional operator campaign switch/);
   assert.ok(socialBible.includes("operator catalogue page changes only the `socialEnabled` field"));
   assert.match(groqWorkflow, /eligible_songs = \[item for item in songs if item\.get\("socialEnabled"\) is not False\]/);
@@ -804,7 +836,7 @@ test("Social Maker publishes directly at the /social/ Pages root from main", () 
   assert.match(previewWorkflow, /name: github-pages/);
   assert.match(previewWorkflow, /actions\/upload-pages-artifact/);
   assert.match(previewWorkflow, /path: _site/);
-  assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
+  assert.match(previewWorkflow, /for path in README\.md bible campaign-output catalog\.json index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
   assert.match(previewWorkflow, /cp -a "\$path" _site\//);
   assert.match(previewWorkflow, /_site\/index\.html/);
   assert.match(previewWorkflow, /_site\/operator-admin\.html/);
