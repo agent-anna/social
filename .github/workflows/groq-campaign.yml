@@ -529,7 +529,7 @@ jobs:
           song_bible_context = parse_song_bible_record(songs_bible_text, song_id, title)
           verified_facts = song_bible_context["verified_facts"]
           verified_radio_plays = song_bible_context["verified_radio_plays"]
-          artist = dash_clean(campaign.get("artist") or catalogue_data.get("artist") or track.get("artist") or "")
+          artist = dash_clean(campaign.get("artist") or track.get("artist") or catalogue_data.get("artist") or "")
           if not artist:
               raise RuntimeError("Campaign artist is missing from the master-catalogue payload; no artist name will be invented.")
           topic = dash_clean(campaign.get("angle") or angle or "")
