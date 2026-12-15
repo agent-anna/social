@@ -1543,28 +1543,41 @@ jobs:
                   if track.get("art") else
                   "No official artwork URL is recorded. Use a plain text-only card with approved Social styling; do not invent or source replacement artwork."
               )
+              if platform_id == "reels":
+                  opening = artwork_instruction
+                  hook = "Ask a title-led question immediately: what does this exact title make the viewer expect?"
+                  sequence = [
+                      "1. Show the official cover artwork or approved text-only title card.",
+                      "2. Make a restrained crop of the same approved source; do not add a new scene.",
+                      "3. Place the title-led question and exact song title over that same source.",
+                      "4. Finish with the DVS RADIO end card."
+                  ]
+                  closing_copy = "PUBLISHABLE CAPTION: Today's SINGLE OF THE DAY is " + title + " by Martin Strayd. What does the title make you expect? Explore DVS RADIO."
+              else:
+                  opening = "Begin with the exact song title on a plain approved text card; then reveal the official cover if one is recorded."
+                  hook = "One title. What does it make you expect? Reveal the exact title before any other copy."
+                  sequence = [
+                      "1. Reveal the exact song title on an approved text-only card.",
+                      "2. Show the official catalogue cover, or remain text-only if no artwork is recorded.",
+                      "3. Hold the exact title and artist identity on screen for a clear search cue.",
+                      "4. Finish with the DVS RADIO end card."
+                  ]
+                  closing_copy = "SHORTS TITLE: " + title + " - Martin Strayd | SINGLE OF THE DAY\\nPUBLISHABLE DESCRIPTION: Discover " + title + " by Martin Strayd, today's SINGLE OF THE DAY. Explore the wider STRAYD catalogue through DVS RADIO."
               lines = [
                   "FORMAT: 9:16 vertical",
                   "SOURCE SONG ID: " + song_id,
                   "SOURCE SONG TITLE: " + title,
-                  "OPENING FRAME: " + artwork_instruction,
-                  "FIRST-SECOND HOOK: Reveal the exact song title and Martin Strayd immediately.",
+                  "OPENING FRAME: " + opening,
+                  "FIRST-SECOND HOOK: " + hook,
                   "SHOT-BY-SHOT VISUAL SEQUENCE:",
-                  "1. " + artwork_instruction,
-                  "2. Use restrained movement on the same approved artwork or text-only card; no new scene.",
-                  "3. Display the exact song title and artist identity.",
-                  "4. Finish with a DVS RADIO title card using approved brand styling only.",
+                  *sequence,
                   "ON-SCREEN TEXT: " + title + " | Martin Strayd | SINGLE OF THE DAY | DVS RADIO",
                   "ARTIST-APPROVED SONG EXCERPT: PENDING ARTIST APPROVAL - DO NOT INSERT AUDIO OR ASSUME A TIME RANGE.",
                   "END CARD: DVS RADIO | THE DAILY VERY SHOW | SINGLE OF THE DAY | Martin Strayd - " + title,
                   "VOICEOVER SCRIPT: Vegch Anna: Today's SINGLE OF THE DAY is " + title + " by Martin Strayd. Discover the song and explore DVS RADIO."
               ]
-              if platform_id == "reels":
-                  lines.append("PUBLISHABLE CAPTION: Today's SINGLE OF THE DAY is " + title + " by Martin Strayd. What does the title bring to mind? Explore DVS RADIO.")
-              else:
-                  lines.append("SHORTS TITLE: " + title + " - Martin Strayd | SINGLE OF THE DAY")
-                  lines.append("PUBLISHABLE DESCRIPTION: Discover " + title + " by Martin Strayd, today's SINGLE OF THE DAY. Explore the wider STRAYD catalogue through DVS RADIO.")
-              return "\n".join(lines)
+              lines.extend(closing_copy.split("\\n"))
+              return "\\n".join(lines)
 
           def sanitize_unverified_sound_claims(value, safe_replacement):
               text = str(value or "").replace("sonic snapshot", "title-led reflection")
