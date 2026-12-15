@@ -15,7 +15,7 @@
 
 Each catalogue song must have exactly one heading in the form:
 
-`### SONG: STRAYD-ID-NNN | Exact artist-approved title`
+`### SONG: <unique stable ID> | Exact artist-approved title`
 
 The heading ID must exist once in `catalog.json`; its title must match the JSON title exactly. The automated contract test rejects missing, duplicate, orphaned or mismatched entries.
 
@@ -68,7 +68,7 @@ A statement directly supplied by the artist may identify the artist as its sourc
 ## 5. Catalogue maintenance and expansion
 
 1. Add or update song identity and structured catalogue metadata only in root `catalog.json`.
-2. Give each new song one permanent unique stable ID. Never recycle or renumber an ID.
+2. Give each new song one permanent unique stable ID in an artist-specific namespace. Never recycle or renumber an ID. Existing STRAYD IDs remain unchanged; future artists use their own stable ID namespace.
 3. Add the matching `SONG:` entry here using that ID and exact title. Start with `[none]` where there are no verified facts, plays or artist-approved notes.
 4. Keep existing records and history. Append new evidence; do not silently overwrite or delete earlier plays.
 5. Before committing, confirm the JSON and Bible contain exactly the same set of IDs and exact titles.
