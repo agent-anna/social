@@ -231,6 +231,13 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
   assert.ok(html.includes('download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone'));
 });
 
+test("press release reads the exact approved radio fact from the Press Release Standard", () => {
+  assert.ok(groqWorkflow.includes('press_anchor("Approved international radio fact")'));
+  assert.ok(!groqWorkflow.includes("Verified world radio reach"));
+  assert.ok(groqWorkflow.includes("exact approved artist biography and international radio fact"));
+  assert.ok(pressStandard.includes("**Approved international radio fact**"));
+});
+
 test("press PDF uses the designed A4 HTML publication rather than the legacy canvas renderer", () => {
   const start = html.indexOf("function savePdf(title,text,kind){");
   const end = html.indexOf("function printOneAsset", start);
