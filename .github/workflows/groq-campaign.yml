@@ -26,7 +26,7 @@ on:
         required: false
         default: ""
       campaign_json:
-        description: "Selected catalogue record and verified campaign details from Social Studio"
+        description: "Selected catalogue record and verified campaign details. A4 revision also requires source_run_id from the exact prior campaign."
         required: false
         default: "{}"
 permissions:
