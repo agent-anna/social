@@ -31,9 +31,7 @@ on:
         default: "{}"
 permissions:
   contents: write
-concurrency:
-  group: groq-campaign-${{ github.ref }}
-  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
@@ -637,7 +635,10 @@ jobs:
               revision = campaign.get("press_fit_revision") or {}
               if not isinstance(revision, dict):
                   raise RuntimeError("A4 revision request is missing its measurement details.")
-              preview_path = pathlib.Path("campaign-output/manual-groq-preview.json")
+                            source_run_id = str(campaign.get("source_run_id") or "").strip()
+              if not source_run_id:
+                  raise RuntimeError("A4 revision requires the source_run_id of the exact campaign being revised.")
+              preview_path = pathlib.Path("campaign-output") / ("manual-groq-preview-" + source_run_id + ".json")
               if not preview_path.is_file():
                   raise RuntimeError("The current manual campaign preview is missing; generate the campaign again before A4 revision.")
               preview = json.loads(preview_path.read_text(encoding="utf-8"))
@@ -801,7 +802,7 @@ jobs:
                   "generation_ms": revision_ms,
                   "task": "press_fit_revision"
               }
-              usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path = pathlib.Path("campaign-output") / ("campaign-usage-" + (os.environ.get("GITHUB_RUN_ID") or "manual") + ".json")
               usage_path.parent.mkdir(parents=True, exist_ok=True)
               usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
               usage_ledger.setdefault("runs", []).append(usage_record)
@@ -1103,13 +1104,22 @@ jobs:
                   "total_tokens": int(usage_data.get("total_tokens") or 0),
                   "generation_ms": generation_ms
               }
-              usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path = pathlib.Path("campaign-output") / ("campaign-usage-" + (os.environ.get("GITHUB_RUN_ID") or "manual") + ".json")
               usage_path.parent.mkdir(parents=True, exist_ok=True)
               usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
               usage_ledger.setdefault("runs", []).append(usage_record)
               usage_path.write_text(json.dumps(usage_ledger, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
+              _all_usage_runs = []
+              _legacy_usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              if _legacy_usage_path.is_file():
+                  _all_usage_runs.extend((json.loads(_legacy_usage_path.read_text(encoding="utf-8")).get("runs") or []))
+              for _usage_file in pathlib.Path("campaign-output").glob("campaign-usage-*.json"):
+                  try:
+                      _all_usage_runs.extend((json.loads(_usage_file.read_text(encoding="utf-8")).get("runs") or []))
+                  except Exception as _usage_error:
+                      print("Skipping unreadable usage record:", _usage_file, str(_usage_error)[:160])
               _month = local_today.strftime("%Y-%m")
-              _monthly = [r for r in usage_ledger["runs"] if str(r.get("date", "")).startswith(_month)]
+              _monthly = [r for r in _all_usage_runs if str(r.get("date", "")).startswith(_month)]
               _monthly_tokens = sum(int(r.get("total_tokens") or 0) for r in _monthly)
               _avg = int(_monthly_tokens / max(1, len(_monthly)))
               print("Groq usage:", json.dumps(usage_record, ensure_ascii=False))
@@ -1340,7 +1350,7 @@ jobs:
               "generation_ms": _press_ms,
               "task": "press_release_generation"
           }
-          usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+          usage_path = pathlib.Path("campaign-output") / ("campaign-usage-" + (os.environ.get("GITHUB_RUN_ID") or "manual") + ".json")
           usage_path.parent.mkdir(parents=True, exist_ok=True)
           usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
           usage_ledger.setdefault("runs", []).append(_press_usage_record)
@@ -2016,7 +2026,7 @@ jobs:
                   "task": "targeted_platform_originality_repair",
                   "repaired_assets": repair_targets
               }
-              usage_path = pathlib.Path("campaign-output/campaign-usage.json")
+              usage_path = pathlib.Path("campaign-output") / ("campaign-usage-" + (os.environ.get("GITHUB_RUN_ID") or "manual") + ".json")
               usage_path.parent.mkdir(parents=True, exist_ok=True)
               usage_ledger = json.loads(usage_path.read_text(encoding="utf-8")) if usage_path.exists() else {"schemaVersion": 1, "runs": []}
               usage_ledger.setdefault("runs", []).append(_repair_usage_record)
@@ -2052,8 +2062,8 @@ jobs:
               "clean_text": dash_clean(raw_txt)
           }
 
-          is_scheduled_run = False
-          output_name = "last-groq-dispatch.json" if is_scheduled_run else "manual-groq-preview.json"
+          run_id = str(os.environ.get("GITHUB_RUN_ID") or "manual")
+          output_name = "manual-groq-preview-" + run_id + ".json"
           out_path = pathlib.Path("campaign-output") / output_name
           out_path.parent.mkdir(parents=True, exist_ok=True)
           out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -2075,7 +2085,7 @@ jobs:
       - name: Preserve Groq usage even if campaign validation fails
         if: always()
         run: |
-          if [ -f campaign-output/campaign-usage.json ]; then
+          if compgen -G "campaign-output/campaign-usage-*.json" > /dev/null || [ -f campaign-output/campaign-usage.json ]; then
             git config user.name "agent-anna"
             git config user.email "agent-anna@users.noreply.github.com"
             git add campaign-output/
