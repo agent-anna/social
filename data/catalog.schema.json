@@ -124,6 +124,11 @@
             "null"
           ]
         },
+        "socialEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Operator campaign eligibility. Missing means enabled; false excludes the record from Social Maker without deleting it or granting/revoking rights."
+        },
         "platforms": {
           "type": "object",
           "additionalProperties": false,
