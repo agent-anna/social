@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - fix/groq-prompt-budget
+      - migration/operator-social-admin-v2
   workflow_dispatch:
     inputs:
       song_index:
@@ -46,8 +47,8 @@ jobs:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_NAME" != "main" && "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" ]]; then
-            echo "::error::Groq generation is allowed only on main or the explicitly approved draft review branch. No other branch may run."
+          if [[ "$GITHUB_REF_NAME" != "main" && "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" && "$GITHUB_REF_NAME" != "migration/operator-social-admin-v2" ]]; then
+            echo "::error::Groq generation is allowed only on main or the explicitly named Social draft review branches. No other branch may run."
             exit 1
           fi
       - name: Checkout repo
