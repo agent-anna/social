@@ -98,7 +98,7 @@ test("new artist-approved source categories remain selectable without app or sch
 });
 
 test("the app reads both Social-owned Bibles and the shared Home catalogue", () => {
-  assert.ok(html.includes('params.get("sourceBranch")||"main"'));
+  assert.ok(html.includes('params.get("sourceBranch")||"fix/groq-prompt-budget"'));
   assert.ok(html.includes('SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/"'));
   assert.ok(html.includes('CATALOG_PATH="strayd/core-catalog.json"'));
   assert.ok(html.includes('PROFILE_PATH="data/artist-profile.md"'));
@@ -357,6 +357,10 @@ test("Advanced Admin edits the shared Home catalogue and saves Social-only eligi
   assert.doesNotMatch(operatorAdmin, /localStorage|sessionStorage/);
   assert.ok(Array.isArray(socialSelection.selectedSongIds));
   assert.deepEqual(socialSelection.selectedSongIds, []);
+  assert.match(operatorAdmin, /params.get\\("catalogBranch"\\)\\|\\|"feature\\/shared-social-catalogue"/);
+  assert.match(operatorAdmin, /params.get\\("socialBranch"\\)\\|\\|"fix\\/groq-prompt-budget"/);
+  assert.match(operatorAdmin, /Nothing was overwritten/);
+  assert.match(operatorAdmin, /sameJson\\(decodeFileContent/);
 });
 
 test("rendered selected platform cards fall back to offline starter copy when saved copy is blank", () => {
