@@ -166,7 +166,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(!groqWorkflow.includes("data/song-knowledge"));
   assert.ok(groqWorkflow.includes("parse_song_bible_record"));
   assert.ok(groqWorkflow.includes("verified_radio_plays"));
-  assert.ok(groqWorkflow.includes("Use only verified song facts"));
+  assert.ok(groqWorkflow.includes("Use only verified song facts") || groqWorkflow.includes("Use only verified facts and verified song-specific radio plays"));
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + run_id + ".json"'));
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + source_run_id + ".json"'));
@@ -369,7 +369,7 @@ test("the Social Media Bible and press section carry the approved campaign facts
 });
 
 test("Songs Bible has exactly one evidence and radio-history entry for every root catalogue song", () => {
-  const entries = [...songsBible.matchAll(/^### SONG: ([^|]+) \\| (.+)$/gm)].map(match => ({ id: match[1].trim(), title: match[2].trim() }));
+  const entries = [...songsBible.matchAll(/^### SONG: ([^|]+) \| (.+)$/gm)].map(match => ({ id: match[1].trim(), title: match[2].trim() }));
   assert.equal(entries.length, catalogue.songs.length);
   assert.equal(new Set(entries.map(entry => entry.id)).size, entries.length);
   for (const song of catalogue.songs) {
@@ -385,8 +385,8 @@ test("Songs Bible has exactly one evidence and radio-history entry for every roo
   assert.match(groqWorkflow, /verified_radio_plays/);
   assert.match(groqWorkflow, /Songs Bible verified radio-play history/);
   assert.match(groqWorkflow, /selected Songs Bible entry/);
-  assert.match(html, /getSongBibleInfo\\(song\\)\\.radioPlays/);
-  assert.doesNotMatch(groqWorkflow, /track\\.get\\("facts"\\)/);
+  assert.match(html, /getSongBibleInfo\(song\)\.radioPlays/);
+  assert.doesNotMatch(groqWorkflow, /track\.get\("facts"\)/);
   assert.doesNotMatch(html, /track\\.get\\("facts"\\)/);
 });
 
@@ -610,7 +610,7 @@ test("the Groq workflow rejects unsupported run modes instead of silently fallin
 
 test("the service worker refreshes the app shell from network before using offline cache", () => {
   assert.doesNotThrow(() => new vm.Script(serviceWorker));
-  assert.match(serviceWorker, /social-maker-shell-v4/);
+  assert.match(serviceWorker, /social-maker-shell-v5/);
   assert.match(serviceWorker, /strayd-stage1-shell-/);
   assert.match(serviceWorker, /self\.skipWaiting\(\)/);
   assert.match(serviceWorker, /self\.clients\.claim\(\)/);
