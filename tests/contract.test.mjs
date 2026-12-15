@@ -129,7 +129,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
-  assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 2600/, "main campaign has enough output room for selected assets");
+  assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 1700/, "main campaign has enough output room for selected assets");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
   assert.match(groqWorkflow, /request_body = json\.dumps\(\{[\s\S]{0,150}"model": "openai\/gpt-oss-20b"/, "main campaign uses GPT-OSS with flattened structured values");
@@ -373,6 +373,9 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")'));
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes("youtube_description_length_match"));
+  assert.ok(groqWorkflow.includes("strategic_law_sections = [name for name in section_names if name.startswith(\"LAW #\")]"));
+  assert.ok(groqWorkflow.includes("must supply all 19 strategic LAW sections"));
+  assert.doesNotMatch(groqWorkflow, /and not name\.startswith\("LAW #"/, "the writer must not filter out the strategic laws");
   assert.ok(groqWorkflow.includes("YouTube Video description is only"));
   assert.ok(socialBible.includes("target 4,200-4,800 characters"));
   assert.ok(socialBible.includes("hard minimum 3,800"));
