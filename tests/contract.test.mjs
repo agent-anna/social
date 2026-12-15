@@ -630,6 +630,8 @@ test("isolated preview includes the dedicated Social Maker stylesheet", () => {
 test("preview deployment is manual-only and carries the complete Social Maker package", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.ok(previewWorkflow.includes("ref: main"));
+  assert.ok(previewWorkflow.includes("ref: fix/groq-prompt-budget"));
+  assert.ok(previewWorkflow.includes("ref: feature/shared-social-catalogue"));
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
   assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
   assert.match(previewWorkflow, /cp -a social-home\/bible social-home\/data social-home\/voice-data/);
