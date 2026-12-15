@@ -73,9 +73,11 @@ async function loadText(path,base=SOCIAL_RAW,cacheKey="social:"+path){try{const 
 function pressStandardText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}
 function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}
 async function loadSources(){try{
- const requiredPaths=[CATALOG_PATH,"bible/SOCIAL-BIBLE.md"];
+ const requiredPaths=[CATALOG_PATH,"bible/SOCIAL-BIBLE.md","bible/SONGS-BIBLE.md"];
  const loaded=await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
  const campaignBible=socialBibleText();
+ const songRules=sources["bible/SONGS-BIBLE.md"]?.text||"";
+ if(!songRules.includes("catalog.json")||!songRules.includes("stable ID")||!songRules.includes("songs/"))throw Error("The Songs Bible rules are missing or incomplete.");
  if(!campaignBible.includes("# PART II — PRESS RELEASE STANDARD")||!campaignBible.includes("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD"))throw Error("The Social Media Bible is missing its press or presenter standards.");
  catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
  const songPageBlocks=[];
