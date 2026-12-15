@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 </head>
 <body><main>
 <section class="panel">
-<div class="top"><div><h1>STRAYD // SOCIAL OPERATOR ADMIN</h1><p>Unlisted operator workflow · Access policy required before private use.</p></div><strong id="sourceCount">CATALOGUE: WAITING</strong><a href="./index.html">BACK TO SOCIAL MAKER</a></div>
+<div class="top"><div><h1>STRAYD // SOCIAL OPERATOR ADMIN</h1><p>Unlisted operator workflow · Access policy required before private use.</p></div><strong id="sourceCount" role="status" aria-live="polite">CATALOGUE: WAITING</strong><a href="./index.html">BACK TO SOCIAL MAKER</a></div>
 <p class="warning">ACCESS NOTE: GitHub Pages is public hosting. This page is unlisted, not private. Your GitHub token is used only in this browser session and is never saved.</p>
 <p class="warning">CATALOGUE COMPLETENESS: The shared JSON currently contains 125 stable-ID records. The artist-stated catalogue is 150+ songs. The remaining titles are not yet reconciled here; do not treat 125 as the complete catalogue or invent missing records.</p>
 <div id="status" class="status" role="status" aria-live="polite">Loading the Social master catalogue and eligibility settings…</div>
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <p class="small">The token stays in this page's memory only. It is not written to local storage, campaign files or the repository. Use a fine-grained token limited to agent-anna/social with Contents: Read and write.</p>
 </section>
 <section class="panel">
-<div class="top"><div><h2>1. Choose records for Social</h2><p>Artwork, exact titles and IDs load from this Social repository's one master catalogue.</p></div><div class="stats" id="selectionStats">0 selected</div></div>
+<div class="top"><div><h2>1. Choose records for Social</h2><p>Artwork, exact titles and IDs load from this Social repository's one master catalogue.</p></div><div class="stats" id="selectionStats" role="status" aria-live="polite">0 selected</div></div>
 <div class="editor-grid">
 <div><label for="search">SEARCH SONGS</label><input id="search" type="search" placeholder="Search exact title or catalogue ID"></div>
 <div><label for="sourceFilter">SOURCE TYPE</label><select id="sourceFilter"><option value="all">ALL SOURCES</option></select></div>
@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <section class="panel">
 <h2>2. Edit the selected master record</h2>
 <p>Changes here update the shared master JSON. They are not saved until you press SAVE MASTER CATALOGUE.</p>
-<div class="top"><div><strong id="editIdentity">No record selected</strong><p class="small" id="editHelp">Choose a CD cover from the grid.</p></div><img id="cover" class="cover" alt="Selected record cover artwork" hidden></div>
+<div class="top"><div><strong id="editIdentity" role="status" aria-live="polite">No record selected</strong><p class="small" id="editHelp" aria-live="polite">Choose a CD cover from the grid.</p></div><img id="cover" class="cover" alt="Selected record cover artwork" hidden></div>
 <div class="editor-grid">
 <div><label for="title">EXACT SONG TITLE</label><input id="title" type="text" disabled></div>
 <div><label for="sourceType">SOURCE TYPE</label><input id="sourceType" type="text" disabled></div>
@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <section class="panel">
 <h2>3. Save Social eligibility</h2>
 <p>Choose which records Social Maker may use in campaigns. Eligibility is saved as socialEnabled flags in the same data/catalog.json - no second approval file.</p>
-<div class="stats" id="saveSummary">No changes yet.</div>
+<div class="stats" id="saveSummary" role="status" aria-live="polite">No changes yet.</div>
 <div class="actions"><button id="saveSelection" class="primary">SAVE SOCIAL ELIGIBILITY</button><button id="discardSelection">DISCARD SELECTION CHANGES</button></div>
 <p class="small">Saves socialEnabled true/false flags into the same data/catalog.json on operator/catalogue-review. Review and merge the branch to update the live Social Maker.</p>
 </section>
