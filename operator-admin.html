@@ -147,7 +147,9 @@ function validateSongBibleAgainstCatalogue(){
 function replaceSongBibleTitle(text,id,oldTitle,newTitle){
  const oldHeading="### SONG: "+id+" | "+oldTitle,newHeading="### SONG: "+id+" | "+newTitle;
  if(text.split(oldHeading).length-1!==1)throw Error("individual song page must contain exactly one heading for "+id+".");
- return text.replace(oldHeading,newHeading);
+ const pageHeading="# "+oldTitle+"\\n";
+ const updatedPage=text.startsWith(pageHeading)?"# "+newTitle+"\\n"+text.slice(pageHeading.length):text;
+ return updatedPage.replace(oldHeading,newHeading);
 }
 function bibleRows(block,heading){
  const lines=block.split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
@@ -233,7 +235,7 @@ function selectRecord(id){
  const bibleBlock=selectedSongBibleBlock(id,song.title);
  $("songFacts").value=bibleRows(bibleBlock,"Verified song facts");$("radioHistory").value=bibleRows(bibleBlock,"Radio play history");
  $("songFacts").disabled=false;$("radioHistory").disabled=false;
- $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record";
+ $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record · Markdown page: "+song.doc;
  $("title").value=song.title||"";$("sourceType").value=song.sourceType||"";
  $("art").value=song.art||"";$("youtube").value=song.youtube||"";
  $("cover").src=artwork(song)||"";$("cover").hidden=!artwork(song);
