@@ -105,16 +105,16 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 The entries below are keyed to the matching stable IDs in the one root JSON. They are deliberately present even when no song-specific evidence has yet been entered.
 
-## Official release audit - outside Social duration threshold
+## Official release audit - duration verification required
 
 The current Social catalogue is an incomplete 125-record operational snapshot. Absence from that JSON does not mean a track is unofficial.
 
-- **A Soul on Sukhumvit** is confirmed as an official Martin Strayd single. MusicBrainz lists an official digital single release and links the exact Apple Music, Spotify and YouTube destinations. Apple Music describes the single as one track with a displayed duration of 1 minute. It is therefore below the artist's strict Social selection minimum of greater than 1:10, so it is not added as a Social-eligible song record on the evidence currently available. It must remain documented as an official, duration-excluded release - not an unmatched or unknown song.
+- **A Soul on Sukhumvit** is confirmed as an official Martin Strayd single. MusicBrainz lists an official digital single release and links the exact Apple Music, Spotify and YouTube destinations. Apple Music describes the single as one track with a displayed duration of 1 minute. That rounded storefront display does not establish the exact seconds, so it is not enough to decide whether the track passes the strict Social selection minimum of greater than 1:10. Do not call it eligible or duration-excluded until the exact recording duration is checked. It must remain documented as an official release under duration review - never as an unknown or unmatched song.
   - MusicBrainz release record: https://musicbrainz.org/release-group/d4d30161-cdd7-425c-a395-0f492d361307
   - Apple Music: https://music.apple.com/us/album/a-soul-on-sukhumvit-single/1842501722
   - Spotify: https://open.spotify.com/track/6lF6CBmmo4Bj7UCuNm6BUV
   - YouTube: https://www.youtube.com/watch?v=YPp0q1n4n5M
-  - Apple Music displayed duration: 1 minute (rounded storefront display; exact seconds not independently established here).
+  - Apple Music displayed duration: 1 minute (rounded storefront display; exact seconds not independently established here). Social eligibility: pending exact duration check.
 - [pending] | Jul 3 (year not supplied) | RRI Pro 4 Denpasar (Denpasar, Indonesia) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: A Soul on Sukhumvit | official release identified; Social duration exclusion pending exact seconds
 
 
