@@ -25,6 +25,10 @@ The artwork grid, Social Maker, Groq and Advanced Admin must all use that same J
 
 The browser-side Microsoft Edge Neural WebSocket preview lets the operator audition the selected voice directly. It does not dispatch an Actions job or create/download an MP3. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs.
 
+## Operator catalogue admin
+
+`operator-admin.html` is the unlisted operator page for the CD-cover catalogue and reversible USE IN SOCIAL / EXCLUDED switches. It edits only the optional `socialEnabled` field in the same `data/catalog.json` used by Social Maker and Groq. It saves only to the isolated review branch, checks for concurrent edits, and keeps the GitHub token in the page session. GitHub Pages is public hosting; unlisted does not mean private.
+
 ## Groq
 
 `.github/workflows/groq-campaign.yml` reads the two Bibles and `data/catalog.json`. It does not check out Home or Radio and does not use per-song sidecar files. Verified facts inside a song's `facts` array may be used as factual claims; pending or disputed facts may not.
