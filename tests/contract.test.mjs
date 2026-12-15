@@ -351,7 +351,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
-  assert.match(groqWorkflow, /social_context_bytes > 40000/);
+  assert.match(groqWorkflow, /social_context_bytes > 48000/);
   assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
   assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
   assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
@@ -396,11 +396,12 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     .filter(name => !["1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity"].includes(name));
   const socialSections = names.map(name => extractSection(socialBible, name));
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
-  const voiceNames = ["Presenter identity", "Presenter identity", "Spoken audio", "Broadcast workflow"];
+  const voiceNames = ["Presenter identity", "Voice audition and optional MP3 export", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
-  const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10))]
+  const songsRules = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + songsBible.split("\n## 8. Current migration baseline", 1)[0].trim();
+  const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 40000, "selected Social Bible context must fit its dedicated budget");
+  assert.ok(Buffer.byteLength(context, "utf8") <= 48000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
   assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Originality law - mandatory, measurable/);
