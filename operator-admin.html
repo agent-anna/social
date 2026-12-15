@@ -62,11 +62,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <div><label for="youtube">OFFICIAL YOUTUBE URL</label><input id="youtube" type="url" disabled></div>
 </div>
 <div class="actions"><button id="saveMaster" class="primary" disabled>SAVE MASTER CATALOGUE</button><button id="discardEdit" disabled>DISCARD RECORD EDITS</button></div>
-<p class="small">This saves metadata to data/catalog.json on operator/catalogue-review. The live Social Maker is unchanged until the branch is reviewed and merged into main.</p>
+<p class="small">This saves metadata to data/catalog.json on operator/catalogue-review. The live Social Maker is unchanged. Review the branch and merge it into main when the catalogue edits are approved.</p>
 </section>
 <section class="panel">
 <h2>3. Save Social eligibility</h2>
-<p>Tick the records Social Maker is allowed to campaign. Eligibility is saved as socialEnabled flags in the same data/catalog.json - no second approval file.</p>
+<p>Choose which records Social Maker may use in campaigns. Eligibility is saved as socialEnabled flags in the same data/catalog.json - no second approval file.</p>
 <div class="stats" id="saveSummary">No changes yet.</div>
 <div class="actions"><button id="saveSelection" class="primary">SAVE SOCIAL ELIGIBILITY</button><button id="discardSelection">DISCARD SELECTION CHANGES</button></div>
 <p class="small">Saves socialEnabled true/false flags into the same data/catalog.json on operator/catalogue-review. Review and merge the branch to update the live Social Maker.</p>
@@ -129,12 +129,18 @@ function render(){
   const title=document.createElement("strong");title.textContent=song.title;
   const meta=document.createElement("small");meta.textContent=song.id+" · "+(song.sourceType||"SOURCE UNKNOWN");
   choose.append(img,title,meta);choose.addEventListener("click",()=>selectRecord(song.id));
+  const videoUrl=String(song.youtube||"").trim();
+  const videoInfo=document.createElement("small");
+  if(/^https:\/\//i.test(videoUrl)){const videoLink=document.createElement("a");videoLink.href=videoUrl;videoLink.target="_blank";videoLink.rel="noopener";videoLink.textContent="YOUTUBE VIDEO LINK: OPEN";videoInfo.append(videoLink)}else{videoInfo.textContent="REVIEW: NO SONG-SPECIFIC YOUTUBE URL"}
+  const appleUrl=String(song.platforms?.appleMusic?.url||"").trim();
+  const appleInfo=document.createElement("small");
+  if(/^https:\/\//i.test(appleUrl)){const appleLink=document.createElement("a");appleLink.href=appleUrl;appleLink.target="_blank";appleLink.rel="noopener";appleLink.textContent="APPLE MUSIC LISTING: OPEN";appleInfo.append(appleLink)}else{appleInfo.textContent="APPLE MUSIC LISTING: NOT RECORDED"}
   const checkLabel=document.createElement("label");checkLabel.className="use";
   const check=document.createElement("input");check.type="checkbox";check.checked=selectedIds.has(song.id);
   check.setAttribute("aria-label","Use "+song.title+" in Social campaigns");
   check.addEventListener("change",()=>{check.checked?selectedIds.add(song.id):selectedIds.delete(song.id);updateSelectionStatus()});
   const span=document.createElement("span");span.textContent="USE IN SOCIAL";
-  checkLabel.append(check,span);card.append(choose,checkLabel);root.append(card);
+  checkLabel.append(check,span);card.append(choose,videoInfo,appleInfo,checkLabel);root.append(card);
  }
  if(!rows.length)root.textContent="No matching catalogue records.";
  updateSelectionStatus();
@@ -211,7 +217,7 @@ async function saveSocialEligibility(){
  catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedIds=new Set(selectedIds);
  if(selectedId)publishedRecord=JSON.parse(JSON.stringify(catalogue.songs.find(song=>song.id===selectedId)));
  render();
- setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. Review and merge the branch to activate the changes in the live Social Maker.");
+ setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. Review the branch and merge it into main to activate the changes in the live Social Maker.");
 }
 async function init(){
  catalogue=validate(await loadJson(raw(BRANCH,CATALOG_PATH)));
