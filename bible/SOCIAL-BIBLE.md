@@ -291,7 +291,7 @@ The campaign has two stages:
 1. **Stage A - Social editorial:** create original platform-native posts, each with a distinct psychological purpose, audience relationship, narrative angle and action.
 2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read campaign assets one after another.
 
-Stage A also produces a short DJ intro (`djIntro`) for campaign audio. It must finish with the **mandatory spoken DVS RADIO purchase/share call to action (delivered as natural spoken wording)**: **“Buy the MP3, keep it, share your purchased copy for noncommercial purposes.”** This CTA is mandatory and is not controlled by the optional social-post bundle CTA. Keep URLs and hashtags out of speech. This is not the full connected Radio dialogue; Stage B remains a separate later Radio workflow.
+Stage A also produces a short DJ intro (`djIntro`) for campaign audio. It must say **SINGLE OF THE DAY**, preserve the exact complete catalogue song title and Martin Strayd, and use the spoken presenter spelling **Vegch Anna**. Never describe a catalogue selection as a new/latest/just-released single or track. Use only verified song facts; never invent genre, instruments, beat, tempo, vocals, arrangement, recording details, mood, story, popularity or audience reactions. If a detail is not verified, do not describe it. It must finish with the **mandatory spoken DVS RADIO purchase/share call to action (delivered as natural spoken wording)**: **“Buy the MP3, keep it, share your purchased copy for noncommercial purposes.”** This CTA is mandatory and is not controlled by the optional social-post bundle CTA. Keep URLs, hashtags, HTML, Markdown, platform metadata and production directions out of speech. This is not the full connected Radio dialogue; Stage B remains a separate later Radio workflow.
 
 Do not implement Stage B by changing the working Social Maker TTS or MP3 system. Radio adaptation belongs to the Radio workflow and its own approval/test cycle.
 
@@ -382,7 +382,7 @@ Each generated Reel and Short must be a usable, editable production brief, not j
 
 ## 4B. Hashtag requirement - mandatory for publishable social copy
 
-Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release.
+Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release. Never expose prompt instructions, internal metadata or production labels in public copy (for example, “here is the complete song title”, “this caption” or “platform copy”).
 
 - X: include 1-2 relevant hashtags; never exceed 2.
 - TikTok, Instagram feed, Facebook and YouTube Video description: include 3-5 relevant hashtags; never exceed 5.
