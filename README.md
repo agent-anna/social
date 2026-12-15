@@ -21,6 +21,10 @@ The artwork grid, Social Maker, Groq and Advanced Admin must all use that same J
 - Offline starter drafts remain available if Groq fails.
 - Human review and manual publishing only.
 
+## Voice audition and MP3 export
+
+The browser-side Microsoft Edge Neural WebSocket preview lets the operator audition the selected voice directly. It does not dispatch an Actions job or create/download an MP3. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs.
+
 ## Groq
 
 `.github/workflows/groq-campaign.yml` reads the two Bibles and `data/catalog.json`. It does not check out Home or Radio and does not use per-song sidecar files. Verified facts inside a song's `facts` array may be used as factual claims; pending or disputed facts may not.
