@@ -44,7 +44,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.event_name != 'push' || (!startsWith(github.event.head_commit.message, 'feat(dispatch):') && !startsWith(github.event.head_commit.message, 'chore(usage):'))
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Refuse production-branch execution
