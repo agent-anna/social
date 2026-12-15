@@ -231,6 +231,16 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
   assert.ok(html.includes('download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone'));
 });
 
+test("offline press fallback uses the same exact radio fact and verified single CTA", () => {
+  const start = html.indexOf("function buildFallbackPressRelease(song){");
+  const end = html.indexOf("function fillStarterExtras", start);
+  const fallback = html.slice(start, end);
+  assert.ok(fallback.includes('readPressAnchor(standard,"Approved international radio fact")'));
+  assert.ok(fallback.includes("song.platforms?.appleMusic"));
+  assert.ok(fallback.includes("LISTEN TO THE SINGLE - APPLE MUSIC"));
+  assert.ok(fallback.includes("WATCH THE OFFICIAL SONG VIDEO"));
+  assert.ok(!fallback.includes("CATALOGUE VIDEO LINK:"));
+});
 test("press release adds only a verified song-specific listening destination from the master catalogue", () => {
   assert.ok(socialBible.includes("platforms.appleMusic.url"));
   assert.ok(socialBible.includes("top-level `youtube` field"));
