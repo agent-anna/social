@@ -1,1 +1,1 @@
-One-shot live campaign test after bounded output and explicit Reels/Shorts brief repair. Remove this trigger file after the run.
+One-shot live Groq validation after the 50/50 Social contract pass. Verify complete campaign JSON, all selected platform outputs, DJ intro, separate press release, and Reels/Shorts labelled sections. Remove after this run.
