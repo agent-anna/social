@@ -173,7 +173,7 @@ function validateBibleEditor(){
  const playRows=$("radioHistory").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  for(const row of playRows){
   const p=row.split("|").map(x=>x.trim());
-  if(!/^\[(verified|pending|disputed)\]$/.test(p[0]||"")||p.length<8||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(p[1])||!p[2]||!p[3]||!p[4]||!p[5])throw Error("Each radio play must be: [status] | YYYY-MM-DD | station | country | programme | presenter | evidence URL | note.");
+  if(!/^\[(verified|pending|disputed)\]$/.test(p[0]||"")||p.length<7||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(p[1])||!p[2]||!p[3]||!p[4]||!p[5])throw Error("Each radio play must be: [status] | YYYY-MM-DD | station | country | programme | presenter | evidence URL | note.");
   if(p[0]==="[verified]"&&!/^https:\/\//i.test(p[6]))throw Error("Verified radio plays require an HTTPS evidence URL.");
   if(p[6]&&!/^https:\/\//i.test(p[6]))throw Error("Evidence URLs must use HTTPS.");
  }
