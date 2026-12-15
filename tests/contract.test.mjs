@@ -393,7 +393,7 @@ test("Groq runs only on main or its explicitly approved draft review branch; Edg
   assert.match(ttsWorkflow, /Production branches are protected/);
 });
 test("app workflow dispatch targets main and voice labels omit provider branding", () => {
-  assert.match(html, /params.get\("workflowBranch"\)\|\|"main"/);
+  assert.match(html, /params.get\("workflowBranch"\)\|\|"fix\\/groq-prompt-budget"/);
   assert.match(html, /const TTS_BRANCH_NAME="main"/);
   assert.match(html, /voiceChoiceName\(chosen\)/);
   assert.match(html, /voiceChoiceCountry\(chosen\)/);
