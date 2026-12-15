@@ -8,7 +8,7 @@
 
 - This Social Media Bible contains the shared DVS operating laws, platform-specific campaign rules, SINGLE OF THE DAY press rules, and presenter voice/broadcast rules.
 - The separate Songs Bible is the canonical `bible/SONGS-BIBLE.md`. Optional additive per-song knowledge records, when researched and verified, live in `data/song-knowledge/<stable-id>.json`; they do not duplicate titles, artwork, release dates or other master metadata.
-- `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's optional knowledge record alongside the master JSON and this Social Media Bible.
+- `agent-anna/home/strayd/core-catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's optional knowledge record alongside the master JSON and this Social Media Bible.
 - The artist profile and verified link/reference data are stored locally in this Social repository. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
@@ -20,11 +20,11 @@
 - Voice audition and MP3 export are separate actions. TEST VOICE must let the operator listen to any voice in the complete catalogue directly in the hosted Social app, without dispatching an MP3 job, creating a downloadable MP3 file, or requiring local software or a local server.
 - Live audition may stream audio directly to the browser for immediate playback; it must not save, export, or archive an MP3. The app code and voice catalogue remain hosted in this GitHub repository. The live preview requires a supported secure browser connection (Microsoft Edge for the current Neural preview implementation).
 - MP3 creation is optional and user-initiated only. Single and batch MP3 exports run through the free GitHub Actions workflow using open-source edge-tts, with generated files delivered as temporary artifacts.
-- No Cloudflare. No Cloudflare Workers. No paid TTS subscription.
+- Do not use Cloudflare Workers or a paid TTS subscription for voice audition or MP3 generation. Cloudflare Access may be used solely as an access-control layer for the unlisted operator admin; it is not a TTS dependency.
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
-- The master JSON in `this Social repository` is the only source of song identity and structured catalogue metadata. The Songs Bible adds researched knowledge only; it never becomes a second song list.
+- The shared master JSON in `agent-anna/home/strayd/core-catalog.json` is the only source of song identity and structured catalogue metadata. Social and Radio must read the same canonical file. The Songs Bible adds researched knowledge only; it never becomes a second song list.
 
 ---
 
@@ -90,15 +90,15 @@ The network is collective: each channel contributes its own useful piece, and al
 
 ## SOCIAL REPOSITORY ARCHITECTURE LAW - ONE REPOSITORY, ONE CATALOGUE, TWO BIBLES
 
-**One independent Social repository. One master catalogue. Two Bibles. No external runtime dependency.**
+**One Social application repository. One shared Home master catalogue. Two Social Bibles. One canonical song list for Social and Radio.**
 
-Social Maker is built and maintained inside `agent-anna/social`; Home and Radio are not required to run the app or Groq.
+Social Maker and its Groq workflow are built and maintained inside `agent-anna/social`. They read the shared master catalogue from `agent-anna/home`; they do not read Radio schedules, controls, allowlists or playback runtime.
 
 ### The two Bibles and one catalogue
 
 1. **Social Media Bible - `bible/SOCIAL-BIBLE.md`:** identity, 19 operating laws, platform psychology, campaign sequence, press-release standard, presenter and spoken-audio standard.
 2. **Songs Bible - `bible/SONGS-BIBLE.md`:** catalogue schema and maintenance law, stable-ID rules, source classifications, artwork requirements, evidence and verification rules, and the one-song-add procedure.
-3. **Master catalogue - `data/catalog.json`:** the sole structured song list and source for song IDs, exact titles, artwork, source classification and catalogue metadata.
+3. **Shared master catalogue - `agent-anna/home/strayd/core-catalog.json`:** the sole structured song list and source for song IDs, exact titles, artwork, source classification and catalogue metadata.
 4. **Additive song knowledge - `data/song-knowledge/<stable-id>.json`:** verified research and artist-supplied knowledge only. It is not another catalogue.
 
 ### Supporting data is not another authority
@@ -110,22 +110,31 @@ Social Maker is built and maintained inside `agent-anna/social`; Home and Radio 
 
 ### Non-negotiable boundaries
 
-- No Social runtime checkout, fetch, import or API dependency on Home or Radio.
-- No Home manifest, Home catalogue, Radio schedule, Radio controls, Radio allowlist or Radio runtime dependency.
-- No duplicate catalogue list in HTML, JavaScript, workflow inputs or campaign output.
+- Social runtime fetches the one canonical catalogue JSON from Home. It does not check out Home or depend on Radio runtime.
+- No Home manifest, Radio schedule, Radio controls or Radio allowlist dependency. The shared Home catalogue JSON is the sole intentional cross-repository data dependency; Radio and Social read that same file.
+- No duplicate catalogue list in HTML, JavaScript, workflow inputs or campaign output. The committed `data/catalog.json` file is a generated CI compatibility snapshot only; it is never read by the live Social Maker or Groq workflow and must not be edited as a source.
 - No fuzzy title merge, silent record deletion, guessed metadata or unverified rights claims.
-- Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `data/catalog.json`. Radio eligibility is outside this application.
+- Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `agent-anna/home/strayd/core-catalog.json`. Radio eligibility is outside this application.
 - Reels and Shorts are promotional outputs, never song records or playback selections.
 - Social campaigns are drafts. Nothing is automatically posted or published.
-- Preserve every imported record and document unresolved data issues; the current 125-record reconciled operational snapshot does not prove that the public 150+ catalogue has been fully reconciled.
+- Preserve every imported record and document unresolved data issues. The current shared master contains 125 stable-ID records, each with an HTTPS artwork reference; this does not prove that the artist-stated 150+ song collection is fully reconciled. Do not mark the catalogue complete until the remaining titles are identified and verified. The 285-video YouTube intake and scraped artist-site inventory are candidate sources, not confirmed complete song lists; never promote candidates into the master without catalogue verification.
+
+### Operator Admin and Social eligibility law
+
+- `radio-admin-advanced.html` is the separate, unlinked operator interface inside this repository. It reads the shared Home master JSON and displays the full CD-cover grid with exact song titles and stable IDs.
+- The operator can edit verified catalogue metadata and save it to `agent-anna/home/strayd/core-catalog.json` through the authenticated GitHub Contents API. The operator can separately mark `USE IN SOCIAL` and save only stable IDs to `data/social-selection.json`.
+- The Social Maker and Groq workflow may use only IDs in `data/social-selection.json`. An empty list means no song is approved for Social generation.
+- Social eligibility is not Radio playback approval. Never write Radio controls, allowlists or schedules from this page.
+- The GitHub token is entered per browser session and must never be stored in localStorage, sessionStorage, repository files or campaign output.
+- An unlinked GitHub Pages URL is not private. Before production use, protect the operator route with a real access policy on a custom admin domain (for example Cloudflare Access). Do not describe the route as private until that policy is verified.
 
 ### Build and acceptance order
 
-1. Validate `data/catalog.json` against `data/catalog.schema.json`; confirm total, unique IDs, exact titles and required fields.
+1. Validate `agent-anna/home/strayd/core-catalog.json` against `data/catalog.schema.json`; confirm total, unique IDs, exact titles and required fields.
 2. Confirm the artwork grid reads the JSON and presents every record with its cover and complete title.
 3. Confirm the Songs Bible record lookup uses the stable ID and never duplicates master metadata.
-4. Confirm Social Maker reads this Social Media Bible and Songs Bible directly from this repository.
-5. Confirm Groq reads the same two Bibles, local catalogue and local factual references - no external repository checkout.
+4. Confirm Social Maker reads these two Bibles from this repository and the shared catalogue from Home `strayd/core-catalog.json`.
+5. Confirm Groq reads the same two Bibles, fetches the shared Home catalogue JSON and reads the local factual references - no external repository checkout.
 6. Confirm all voice audition is direct browser playback and optional MP3 export is a separate GitHub Actions action.
 7. Run the contract suite and workflow Python compile. Report browser, Groq API and audio tests separately; never claim static checks prove those live behaviours.
 
@@ -209,12 +218,12 @@ The daily Single of the Day is the launch hook and today's featured story - it i
 - Part II - Press Release Standard
 - `data/links-and-rights.md` - approved destinations and permissions
 - Part I - Social Campaign Rules
-- `data/catalog.json` - the master catalogue
+- `agent-anna/home/strayd/core-catalog.json` - the master catalogue
 
 
 ## SONG BIBLE LAW - ONE MASTER CATALOGUE, GROWING KNOWLEDGE
 
-The Songs Bible is a live knowledge layer joined to the master catalogue, never a second catalogue. Its A-Z interface is in `bible/SONGS-BIBLE.md`; per-song JSON records live in `data/song-knowledge/` and are keyed by the stable song ID. The exact title, artwork, artist identity and structured catalogue facts always come from `data/catalog.json`. Song knowledge is additive.
+The Songs Bible is a live knowledge layer joined to the master catalogue, never a second catalogue. Its A-Z interface is in `bible/SONGS-BIBLE.md`; per-song JSON records live in `data/song-knowledge/` and are keyed by the stable song ID. The exact title, artwork, artist identity and structured catalogue facts always come from `agent-anna/home/strayd/core-catalog.json`. Song knowledge is additive.
 
 The Song Bible interface must generate its A-Z table of contents and title search from the current master JSON. It must show every master song automatically, including an empty placeholder when no research exists. The operator searches by title; IDs remain internal join keys. Adding a song to the master JSON must make it appear without a second entry or manually maintained index.
 
@@ -261,7 +270,7 @@ This file is the Social Media Bible. The app and Groq read it for campaign, pres
 
 # STRAYD SOCIAL MEDIA AND CAMPAIGN BIBLE
 
-Shared DVS laws and operating protocol are included in Part 0 of this Social Media Bible. Press and presenter standards are included in Parts II and III. The selected song's additive knowledge comes from the Songs Bible; verified artist profile, links and rights, and master catalogue remain canonical read-only data sources in `this Social repository`.
+Shared DVS laws and operating protocol are included in Part 0 of this Social Media Bible. Press and presenter standards are included in Parts II and III. The selected song's additive knowledge comes from the Songs Bible; verified artist profile, links and rights, and shared master catalogue remains a canonical read-only data source in `agent-anna/home`.
 
 ## 1. Purpose: one song, a coordinated media campaign
 
@@ -291,7 +300,7 @@ The campaign has two stages:
 1. **Stage A - Social editorial:** create original platform-native posts, each with a distinct psychological purpose, audience relationship, narrative angle and action.
 2. **Stage B - Radio adaptation:** later, Radio may transform the approved campaign material into a natural, dialogue-led broadcast sequence. It must adapt and connect the ideas, not simply read campaign assets one after another.
 
-Stage A also produces a short DJ intro (`djIntro`) for campaign audio. It must finish with the **mandatory spoken DVS RADIO purchase/share call to action (delivered as natural spoken wording)**: **“Buy the MP3, keep it, share your purchased copy for noncommercial purposes.”** This CTA is mandatory and is not controlled by the optional social-post bundle CTA. Keep URLs and hashtags out of speech. This is not the full connected Radio dialogue; Stage B remains a separate later Radio workflow.
+Stage A also produces a short DJ intro (`djIntro`) for campaign audio. It must say **SINGLE OF THE DAY**, preserve the exact complete catalogue song title and Martin Strayd, and use the spoken presenter spelling **Vegch Anna**. Never describe a catalogue selection as a new/latest/just-released single or track. Use only verified song facts; never invent genre, instruments, beat, tempo, vocals, arrangement, recording details, mood, story, popularity or audience reactions. If a detail is not verified, do not describe it. It must finish with the **mandatory spoken DVS RADIO purchase/share call to action (delivered as natural spoken wording)**: **“Buy the MP3, keep it, share your purchased copy for noncommercial purposes.”** This CTA is mandatory and is not controlled by the optional social-post bundle CTA. Keep URLs, hashtags, HTML, Markdown, platform metadata and production directions out of speech. This is not the full connected Radio dialogue; Stage B remains a separate later Radio workflow.
 
 Do not implement Stage B by changing the working Social Maker TTS or MP3 system. Radio adaptation belongs to the Radio workflow and its own approval/test cycle.
 
@@ -318,7 +327,7 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 - Part III of this file controls presenter and spoken-audio rules.
 - `data/artist-profile.md` controls approved artist facts and radio-reach wording.
 - `data/links-and-rights.md` controls approved destinations and permissions.
-- `data/catalog.json` controls song metadata and artwork references.
+- `agent-anna/home/strayd/core-catalog.json` controls song metadata and artwork references.
 - `data/social-config.json` maps local workflow source paths; it does not override the two Bibles.
 - Never create a competing song list, link list, platform rulebook or duplicate set of laws in application code.
 
@@ -353,10 +362,10 @@ Use the exact complete catalogue title as the campaign's first and most reliable
 - TikTok: **PATTERN INTERRUPT / CURIOSITY / REPLAY.** The first spoken line and first visual beat must stop the scroll with a truthful surprise, contrast, provocative premise or question. Write in short, immediate, performable phrases. Hold back one detail, then pay off the curiosity. Invite a specific comment or replay, not a generic “like and follow”. Keep it lively without copying a trend or using a false claim. Include the song and artist naturally in the caption, but do not let metadata kill the hook.
 - Instagram: **IDENTITY / AESTHETIC / SAVING / SHARING.** Create a compact, saveable point of view, mood or identity signal. Let the official artwork and exact complete song title establish the visual identity; the writing should add a concrete human thought. Use elegant, quotable language with a natural presenter touch. Invite a save or a meaningful share. Do not imitate TikTok's shouty opening or turn the caption into a hashtag block.
 - X: **IDEA / TENSION / REPLY.** Lead with one sharp, self-contained observation, witty contrast or genuinely debatable thought. Use the exact complete song title as the premise or tension point when it adds force. Make every word earn its place within 280 characters. Include the exact artist or song identity when it fits naturally. End with a real reply invitation when useful; no generic engagement bait, thread-padding or shortened copy from another platform.
-- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use the exact complete song title as a conversation starter, then connect it to a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. Give a clear, low-friction listening route. Avoid empty “comment below” bait and long corporate announcements.
+- Facebook: **BELONGING / MEMORY / CONVERSATION.** Speak like Veg Anna talking with a familiar global community, not broadcasting at it. Use the exact complete song title as a conversation starter, then connect it to a relatable situation, memory, human contradiction or story prompt. Ask one open question that people can answer from their own lives. **FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL, hyperlink, HTML, Markdown link, shortened link or “link in bio” instruction.** The listening CTA must work as plain text: invite people to search the exact song title and Martin Strayd on their preferred music service, or invite them to share a memory or opinion. This exception overrides any shared instruction to provide a clickable listening destination. Avoid empty “comment below” bait and long corporate announcements.
 - YouTube Video: **CONTEXT / TRUST / SEARCH DEPTH.** Use a clear title containing the exact song title and Martin Strayd, within the 100-character limit. The first description lines should identify the song, artist and why this edition is worth discovering. Add only verified context, a concise artist/campaign relationship, The Daily Very Show with Veg Anna where relevant, one useful official listening destination and a small set of relevant hashtags. This is the durable search and context asset, not a longer version of a Short.
-- Instagram Reels: **VISUAL STORY / INSTANT HOOK / REWATCH / SHARE.** Build a vertical, visual-first edit with a distinct opening frame, a song-specific approved excerpt, readable on-screen text and a clear route to the full song. The caption adds context; it does not repeat the on-screen hook.
-- YouTube Shorts: **FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE.** Open with the strongest truthful visual or musical moment, establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video.
+- Instagram Reels: **VISUAL STORY / INSTANT HOOK / REWATCH / SHARE.** Build a vertical, visual-first edit with a distinct opening frame, an artist-approved excerpt only if supplied, readable on-screen text and a clear route to the full song. If no excerpt is supplied, mark it pending and do not invent a time range. The caption adds context; it does not repeat the on-screen hook.
+- YouTube Shorts: **FAST DISCOVERY / STRONG PAYOFF / FULL-SONG ROUTE.** Open with the strongest truthful visual or musical moment only when the actual source media or artist-approved excerpt is supplied. Otherwise open on the official CD artwork or a plain title card. Establish the exact artist and song, deliver one memorable payoff and direct viewers to the complete official song. Keep the Short distinct from the longer YouTube Video.
 
 
 ## 4A. Reels and Shorts - promotional video, not playback selection
@@ -371,6 +380,8 @@ Each generated Reel and Short must be a usable, editable production brief, not j
 - **YouTube Shorts:** identify the vertical 9:16 format; provide a distinct opening frame and hook, a shot-by-shot visual sequence, on-screen text, an optional spoken voiceover script, the artist-approved song-excerpt instruction, an end card, a separate `SHORTS TITLE:` (maximum 100 characters) and a separate `PUBLISHABLE DESCRIPTION:` section with hashtags.
 - Both briefs must include an explicit `VOICEOVER SCRIPT:` section when narration is supplied. If no narration is appropriate, write `VOICEOVER SCRIPT: NONE`. READ, NEURAL PREVIEW and MP3 export use only this section; never speak shot directions, on-screen text, captions or edit instructions.
 - Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts. If the artist has not supplied an excerpt range or source media, mark that choice for approval rather than guessing.
+- Unless artist-approved source footage is supplied, the only permitted visual source is the official catalogue CD artwork and approved DVS/STRAYD text styling. Never invent props, objects, locations, weather, time of day, people, silhouettes, performance scenes, instruments, vehicles, buildings or environments. Do not write a shot list that implies such footage exists.
+- Never assign a genre, instrument, vocal style, tempo, beat, arrangement, recording detail or production character to the selected song unless that exact song fact is confirmed by the artist or marked verified in its Songs Bible record. An artist biography or another song's style is not proof of this song's genre.
 - The edit brief must identify the source song by its stable catalogue ID and title. The final video is a promotional adaptation of that song, not a new recording or catalogue entry.
 
 - The artist selects the song or adds it to the master JSON. The campaign must not select a song merely because a clip, Reel or Short exists.
@@ -382,7 +393,7 @@ Each generated Reel and Short must be a usable, editable production brief, not j
 
 ## 4B. Hashtag requirement - mandatory for publishable social copy
 
-Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release.
+Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release. Never expose prompt instructions, internal metadata or production labels in public copy (for example, “here is the complete song title”, “this caption” or “platform copy”).
 
 - X: include 1-2 relevant hashtags; never exceed 2.
 - TikTok, Instagram feed, Facebook and YouTube Video description: include 3-5 relevant hashtags; never exceed 5.
@@ -468,7 +479,10 @@ Social posts are written first for their platform, but the copy itself should al
 - Use a charismatic, confident female international radio-host delivery: warm, witty, energetic when appropriate, musically informed and conversational. Speak to one listener at a time.
 - Give every post a performable opening, clear thought progression and satisfying spoken finish. Vary sentence length, rhythm, pauses and transitions. Do not make all seven posts sound like the same radio script.
 - Keep written brand spelling as **Veg Anna**. In spoken-only TTS, pronounce it **Vegch Anna**. The visible post must never be respelled phonetically.
-- Natural conversational sentences; no keyword stuffing or awkward SEO lists.
+- Natural conversational sentences; no keyword stuffing or awkward SEO lists. Never expose prompt instructions, metadata or production labels in public copy (for example, never say “here is the complete song title”, “this caption”, “platform copy” or “one complete song title”).
+- The dedicated `djIntro` is a short, original, radio-ready spoken introduction for DVS RADIO. It must say **SINGLE OF THE DAY**, preserve the exact complete song title and Martin Strayd, and use the spoken presenter spelling **Vegch Anna** when naming the presenter. Do not call a catalogue selection a new single, latest release, newly released track or “just landed”.
+- DJ TTS and every spoken script must use only verified song facts. Never invent or imply genre, instruments, beat, tempo, vocals, arrangement, recording details, mood, story, popularity, listener reactions or chart/radio success. If the Songs Bible and verified song record do not establish a sonic fact, do not describe it. Build personality through the DJ's welcome, curiosity and invitation to listen instead.
+- Spoken output must contain no URL, hashtag, HTML, Markdown formatting or visual/editing directions. TTS is a DJ speaking to listeners, not reading a social caption or press release.
 - No URLs or hashtags in spoken copy. Links and tags remain visible metadata for the written post.
 - Avoid visual-only instructions in spoken narration. Reels and Shorts are visual promotional deliverables: create them as separate, editable promotional adaptations for Instagram Reels and YouTube Shorts. They promote an artist-selected/released song; they are not catalogue records, playback selections or additional songs.
 - The presenter may introduce the show or today's Single of the Day when that adds context, but must not mechanically announce the show name in every card.
@@ -528,7 +542,7 @@ The complete song title and its official CD-cover artwork lead. Verified artist 
 ## Sources of truth
 
 - Artist biography and verified radio reach: `data/artist-profile.md`.
-- Exact song title and official artwork: `data/catalog.json`.
+- Exact song title and official artwork: `agent-anna/home/strayd/core-catalog.json`.
 - Official destinations and contact details: `data/links-and-rights.md`.
 - This standard governs the release. Applications and offline fallbacks must load and follow it; they must not maintain competing press rules.
 

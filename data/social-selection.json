@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "agent-anna/home",
+    "path": "strayd/core-catalog.json",
+    "branch": "main"
+  },
+  "updatedAt": null,
+  "selectedSongIds": [],
+  "approval": "not-yet-configured",
+  "publishing": "manual-only"
+}

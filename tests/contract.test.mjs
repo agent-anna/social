@@ -20,7 +20,9 @@ const songsBible = await readFile(new URL("../bible/SONGS-BIBLE.md", import.meta
 const linksRights = await readFile(new URL("../data/links-and-rights.md", import.meta.url), "utf8");
 const songBibleSchema = await readFile(new URL("../data/song-record.schema.json", import.meta.url), "utf8");
 const campaignManifest = JSON.parse(await readFile(new URL("../data/social-config.json", import.meta.url), "utf8"));
-const catalogue = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8"));
+const catalogue = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8")); // generated CI compatibility snapshot of the shared Home catalogue
+const socialSelection = JSON.parse(await readFile(new URL("../data/social-selection.json", import.meta.url), "utf8"));
+const operatorAdmin = await readFile(new URL("../radio-admin-advanced.html", import.meta.url), "utf8");
 const catalogueSchema = JSON.parse(await readFile(new URL("../data/catalog.schema.json", import.meta.url), "utf8"));
 const bible = socialBible;
 
@@ -29,7 +31,7 @@ test("the Bible architecture has one canonical home and exactly two rule authori
   const bibleIndex = await readFile(new URL("../bible/README.md", import.meta.url), "utf8");
   assert.ok(bibleIndex.includes("SOCIAL-BIBLE.md"));
   assert.ok(bibleIndex.includes("SONGS-BIBLE.md"));
-  assert.ok(bibleIndex.includes("data/catalog.json"));
+  assert.ok(bibleIndex.includes("core-catalog.json"));
   assert.ok(socialBible.length > 20000);
   assert.ok(songsBible.length > 5000);
   assert.doesNotMatch(socialBible, /root-level `bible\//);
@@ -70,7 +72,7 @@ test("Social catalogue treats YouTube-only releases as normal and never requires
   assert.match(songsBible, /do not require a downloadable master, release date or YouTube URL as a condition of Social selection/i);
   assert.match(songsBible, /iTunes\/Apple Music and the artist's official social\/video posts/i);
   assert.match(songsBible, /Additions and edits are expected every month/i);
-  assert.match(songsBible, /Add or update the one record in `data\/catalog\.json`/i);
+  assert.match(songsBible, /Add or update the one record in `agent-anna\/home\/strayd\/core-catalog\.json`/i);
   assert.equal(catalogue.songs.filter(song => song.sourceType === "youtube_only").length, 4);
   assert.ok(catalogue.songs.every(song => song.audio === null || typeof song.audio === "string"));
   assert.ok(catalogue.songs.every(song => song.releaseDate === null || typeof song.releaseDate === "string"));
@@ -95,10 +97,10 @@ test("new artist-approved source categories remain selectable without app or sch
   }
 });
 
-test("the app reads both Social-owned Bibles and the one Social catalogue", () => {
-  assert.ok(html.includes('SOCIAL_BRANCH="main"'));
+test("the app reads both Social-owned Bibles and the shared Home catalogue", () => {
+  assert.ok(html.includes('params.get("sourceBranch")||"fix/groq-prompt-budget"'));
   assert.ok(html.includes('SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/"'));
-  assert.ok(html.includes('CATALOG_PATH="data/catalog.json"'));
+  assert.ok(html.includes('CATALOG_PATH="strayd/core-catalog.json"'));
   assert.ok(html.includes('PROFILE_PATH="data/artist-profile.md"'));
   assert.ok(html.includes('LINKS_PATH="data/links-and-rights.md"'));
   assert.ok(html.includes('function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}'));
@@ -106,7 +108,15 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(html.includes("data/song-knowledge/"));
   assert.ok(html.includes("bible/SONGS-BIBLE.md"));
   assert.ok(html.includes("data/catalog.schema.json"));
-  assert.ok(!html.includes("agent-anna/home"));
+  assert.ok(html.includes("agent-anna/home"));
+  assert.ok(html.includes("data/social-selection.json"));
+  assert.ok(html.includes("socialApprovedIds.has(song.id)"));
+  assert.match(html, /150\+ reported; reconciliation open/);
+  const loadStart = html.indexOf("async function loadSources()");
+  const loadEnd = html.indexOf("function resolveLegacyUrl", loadStart);
+  const loadSource = html.slice(loadStart, loadEnd > loadStart ? loadEnd : loadStart + 6000);
+  assert.ok(loadSource.indexOf("catalogue=validateMasterCatalogue") < loadSource.indexOf("unknownApprovedIds"));
+  assert.doesNotMatch(html, /data\/catalog\.json/);
   assert.ok(!html.includes("home-data/"));
   assert.ok(!html.includes("radio-controls.json"));
   assert.ok(!html.includes("radio-schedule.json"));
@@ -116,26 +126,32 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(html.includes('/contents/campaign-output/manual-groq-preview.json'));
   assert.ok(socialBible.length > 20000);
   assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
+  assert.match(socialBible, /Social eligibility is not Radio playback approval/);
+  assert.match(socialBible, /An unlinked GitHub Pages URL is not private/);
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
   assert.ok(voiceStandard.includes("Presenter identity"));
-  assert.ok(songsBible.includes("data/catalog.json"));
+  assert.ok(songsBible.includes("agent-anna/home/strayd/core-catalog.json"));
   assert.ok(songBibleSchema.includes("songId"));
   assert.equal(campaignManifest.platformPsychologyFile, "bible/SOCIAL-BIBLE.md");
   assert.equal(catalogue.total, catalogue.songs.length);
 });
 
-test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
+test("Groq reads Social-owned Bibles and the shared Home catalogue plus local factual data", () => {
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
+  assert.ok(groqWorkflow.includes('https://raw.githubusercontent.com/agent-anna/home/'));
+  assert.ok(groqWorkflow.includes('HOME_CATALOGUE_REF'));
+  assert.ok(groqWorkflow.includes('pathlib.Path("data/social-selection.json")'));
+  assert.match(groqWorkflow, /No songs have been approved for Social campaigns/);
+  assert.doesNotMatch(groqWorkflow, /data\/catalog\.json/);
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
   assert.ok(groqWorkflow.includes("song_bible_context"));
-  assert.ok(groqWorkflow.includes("Use only verified_facts as factual claims"));
+  assert.ok(groqWorkflow.includes('manifest.get("songsBibleParagraphs"'));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
-  assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
+  assert.match(groqWorkflow, /agent-anna\/home\/.*strayd\/core-catalog\.json/);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
   assert.doesNotMatch(contractWorkflow, /repository: agent-anna\/home|path: home-data/);
 });
@@ -209,6 +225,15 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
   assert.ok(html.includes('fetch("./social-maker.css",{cache:"no-cache"})'));
   assert.ok(html.includes("const styles=await response.text()"));
   assert.ok(html.includes('download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone'));
+});
+
+test("Groq press API and JSON failures fall back to the Bible-approved offline story", () => {
+  assert.match(groqWorkflow, /Groq press story unavailable; using the Bible-approved offline fallback/);
+  assert.match(groqWorkflow, /Groq press story transport failed; using the Bible-approved offline fallback/);
+  assert.match(groqWorkflow, /Groq press story was not valid JSON; using the Bible-approved offline fallback/);
+  assert.match(groqWorkflow, /Using Bible-approved offline press story fallback/);
+  assert.match(groqWorkflow, /if not _press_story\.strip\(\)/);
+  assert.doesNotMatch(groqWorkflow, /raise RuntimeError\("Groq press-release generation failed:/);
 });
 
 test("press artwork uses the workflow's 60mm A4 layout standard", () => {
@@ -287,25 +312,55 @@ test("Social Maker and Groq read the selected song's Social Songs Bible record b
   assert.match(groqWorkflow, /pathlib\.Path\("data\/song-knowledge"\)/);
   assert.match(groqWorkflow, /verificationStatus/);
   assert.match(groqWorkflow, /discovery_suggestions/);
-  assert.match(groqWorkflow, /Use only verified_facts as factual claims/);
+  assert.ok(groqWorkflow.includes('manifest.get("songsBibleParagraphs"'));
   assert.match(songBibleSchema, /"songId"/);
 });
 
-test("explicit Social song selection is resolved against the Social master catalogue", () => {
+test("explicit Social song selection is resolved against the shared Home master catalogue and Social approval list", () => {
   assert.match(groqWorkflow, /submitted_song = campaign\.get\("song"\)/);
   assert.match(groqWorkflow, /The explicitly selected Social song is not present in the canonical Social master catalogue/);
   assert.match(groqWorkflow, /The submitted Social song title does not match its canonical Social catalogue record/);
+  assert.match(groqWorkflow, /approved_ids/);
+  assert.match(groqWorkflow, /Social selection contains IDs absent from the shared Home catalogue/);
   assert.match(groqWorkflow, /track = songs\[idx\]/);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
 });
 
-test("Social artwork picker reads the one Social master catalogue without Radio filtering", () => {
-  assert.match(html, /CATALOG_PATH="data\/catalog\.json"/);
-  assert.match(html, /MASTER SONG JSON/);
+test("Social artwork picker reads the shared master catalogue and filters by operator approval", () => {
+  assert.match(html, /CATALOG_PATH="strayd\/core-catalog\.json"/);
+  assert.match(html, /socialApprovedIds\.has\(song\.id\)/);
+  assert.match(html, /SHARED MASTER JSON/);
   assert.match(html, /catalogueFilter/);
   assert.doesNotMatch(html, /radioFilter|RADIO OFF|radio-controls\.json|radio-schedule\.json/);
   assert.match(html, /button\.dataset\.songId/);
   assert.match(html, /song\.art/);
+});
+
+
+test("Advanced Admin edits the shared Home catalogue and saves Social-only eligibility with a session token", () => {
+  assert.match(operatorAdmin, /agent-anna\/home/);
+  assert.match(operatorAdmin, /strayd\/core-catalog\.json/);
+  assert.match(operatorAdmin, /data\/social-selection\.json/);
+  assert.match(operatorAdmin, /Authorization:\s*["']Bearer /);
+  assert.match(operatorAdmin, /session only|session/i);
+  assert.match(operatorAdmin, /SAVE MASTER CATALOGUE TO HOME/);
+  assert.match(operatorAdmin, /SAVE SOCIAL SELECTION/);
+  assert.match(operatorAdmin, /artist-stated catalogue is 150\+ songs/);
+  assert.match(operatorAdmin, /USE IN SOCIAL/);
+  assert.match(operatorAdmin, /This page is not linked from the public Social Maker/);
+  assert.match(operatorAdmin, /name="robots" content="noindex,nofollow,noarchive"/);
+  assert.doesNotMatch(html, /radio-admin-advanced\.html/);
+  const scriptStart = operatorAdmin.indexOf("<script>");
+  const scriptEnd = operatorAdmin.lastIndexOf("</script>");
+  assert.ok(scriptStart >= 0 && scriptEnd > scriptStart);
+  assert.doesNotThrow(() => new vm.Script(operatorAdmin.slice(scriptStart + 8, scriptEnd)));
+  assert.doesNotMatch(operatorAdmin, /localStorage|sessionStorage/);
+  assert.ok(Array.isArray(socialSelection.selectedSongIds));
+  assert.deepEqual(socialSelection.selectedSongIds, []);
+  assert.ok(operatorAdmin.includes('params.get("catalogBranch")||"feature/shared-social-catalogue"'));
+  assert.ok(operatorAdmin.includes('params.get("socialBranch")||"fix/groq-prompt-budget"'));
+  assert.ok(operatorAdmin.includes("Nothing was overwritten"));
+  assert.ok(operatorAdmin.includes("sameJson(decodeFileContent"));
 });
 
 test("rendered selected platform cards fall back to offline starter copy when saved copy is blank", () => {
@@ -322,17 +377,23 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
-test("Groq and Edge TTS workflows run only from the single Social home branch", () => {
+test("Groq generation is manual-only and never spends tokens on repository pushes", () => {
+  assert.match(groqWorkflow, /if: github\.event_name == 'workflow_dispatch'/);
+  assert.match(groqWorkflow, /HOME_CATALOGUE_REF/);
+  assert.match(groqWorkflow, /data\/social-selection\.json/);
+});
+
+test("Groq runs only on main or its explicitly approved draft review branch; Edge TTS remains main-only", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
-  assert.match(groqWorkflow, /Production branches are protected/);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\/groq-prompt-budget/);
+  assert.match(groqWorkflow, /explicitly approved draft review branch/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
   assert.match(ttsWorkflow, /Production branches are protected/);
 });
-
 test("app workflow dispatch targets main and voice labels omit provider branding", () => {
-  assert.match(html, /const BRANCH_NAME="main"/);
+  assert.ok(html.includes('params.get("workflowBranch")||"fix/groq-prompt-budget"'));
   assert.match(html, /const TTS_BRANCH_NAME="main"/);
   assert.match(html, /voiceChoiceName\(chosen\)/);
   assert.match(html, /voiceChoiceCountry\(chosen\)/);
@@ -346,17 +407,34 @@ test("platform selection has one implementation and no unused selector helper", 
 });
 
 
-test("Groq extracts selected Social Media Bible sections using the Social config", () => {
-  assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
-  assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
-  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
-  assert.match(groqWorkflow, /social_context_bytes > 40000/);
-  assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
-  assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
-  assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
+test("Groq blocks unverified genres and invented video scenes", () => {
+  assert.match(groqWorkflow, /_unverified_visual_pattern/);
+  assert.match(groqWorkflow, /indie\[- \]rock/);
+  assert.match(groqWorkflow, /def safe_video_brief\(platform_id\)/);
+  assert.match(groqWorkflow, /Use only the official catalogue CD cover artwork/);
+  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT INSERT AUDIO OR ASSUME A TIME RANGE/);
+  assert.match(groqWorkflow, /if has_unverified_claim\(_raw_asset\)/);
+  assert.match(groqWorkflow, /for _press_index in range\(6, min\(8,/);
+  assert.match(socialBible, /Never invent props, objects, locations, weather, time of day/);
+  assert.match(socialBible, /Never assign a genre, instrument, vocal style, tempo/);
+  assert.match(socialBible, /current shared master contains 125 stable-ID records/);
+  assert.match(socialBible, /150\+ song collection/);
+  assert.match(socialBible, /285-video YouTube intake/);
 });
 
-test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
+test("Groq compiles full Bible sections once and binds selected platform laws separately", () => {
+  assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignParagraphs"/);
+  assert.match(groqWorkflow, /social_context_bytes > 26000/);
+  assert.match(groqWorkflow, /all 19 complete master-law sections/);
+  assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
+  assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
+  assert.ok(socialBible.includes("Do not add dates to social posts, YouTube titles or descriptions."));
+  assert.match(groqWorkflow, /respect those limits and never silently truncate/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
+});
+test("the Groq prompt receives full laws and only the exact operational Bible excerpts within budget", () => {
   const extractSection = (source, headingName) => {
     const rows = source.split(String.fromCharCode(10));
     let active = false;
@@ -371,40 +449,116 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       }
       if (active) found.push(row);
     }
-    assert.ok(active, "required Social Bible section exists: " + headingName);
+    assert.ok(active, "required Bible section exists: " + headingName);
     return found.join(String.fromCharCode(10)).trim();
   };
-  const extractSubsection = (source, sectionName, subsectionName) => {
-    const section = extractSection(source, sectionName).split(String.fromCharCode(10));
+  const extractSubsection = (source, sectionHeading, subsectionHeading) => {
+    const section = extractSection(source, sectionHeading);
+    const rows = section.split(String.fromCharCode(10));
     let active = false;
     const found = [];
-    for (const row of section) {
+    for (const row of rows) {
       const heading = row.match(/^\s*###+\s+(.+?)\s*$/);
       if (heading) {
         if (active) break;
-        active = heading[1].trim() === subsectionName;
+        active = heading[1].trim() === subsectionHeading;
         if (active) found.push(row);
         continue;
       }
       if (active) found.push(row);
     }
-    assert.ok(active, "required Social Bible subsection exists: " + subsectionName);
-    return found.join(String.fromCharCode(10)).trim();
+    assert.ok(active, "required Bible subsection exists: " + subsectionHeading);
+    return "## " + sectionHeading + String.fromCharCode(10) + String.fromCharCode(10) +
+      found.join(String.fromCharCode(10)).trim();
   };
-  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile]
-    .filter(name => !["1. Purpose: one song, a coordinated media campaign", "2A. Verified international radio reach", "10. Visual identity"].includes(name));
+  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
-  const voiceNames = ["Presenter identity", "Presenter identity", "Spoken audio", "Broadcast workflow"];
-  const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
-  const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10))]
+  const videoSubsection = extractSubsection(
+    socialBible,
+    "4A. Reels and Shorts - promotional video, not playback selection",
+    "Required video-production brief structure"
+  );
+  const paragraphAnchors = campaignManifest.campaignParagraphs[campaignManifest.platformPsychologyFile];
+  const sourceRows = socialBible.split(String.fromCharCode(10));
+  const selectedParagraphs = paragraphAnchors.map(anchor => {
+    const matches = sourceRows.filter(line => line.includes(anchor));
+    assert.equal(matches.length, 1, "Bible paragraph anchor is unique: " + anchor);
+    return matches[0].trim();
+  });
+  const voiceContext = [extractSection(voiceStandard, "Presenter identity")];
+  const songsAnchors = campaignManifest.songsBibleParagraphs["bible/SONGS-BIBLE.md"];
+  const songsRows = songsBible.split(String.fromCharCode(10));
+  const songsParagraphs = songsAnchors.map(anchor => {
+    const matches = songsRows.filter(line => line.includes(anchor));
+    assert.equal(matches.length, 1, "Songs Bible paragraph anchor is unique: " + anchor);
+    return matches[0].trim();
+  });
+  const songsContext = [
+    ...songsParagraphs,
+    extractSection(songsBible, "5. Classification boundaries")
+  ];
+  const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 40000, "selected Social Bible context must fit its dedicated budget");
-  assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.ok(campaignManifest.videoBriefRequirements.reels.includes("9:16"));
+  assert.ok(campaignManifest.videoBriefRequirements.reels.includes("PUBLISHABLE CAPTION:"));
+  assert.ok(campaignManifest.videoBriefRequirements.shorts.includes("SHORTS TITLE:"));
+  assert.ok(campaignManifest.videoBriefRequirements.shorts.includes("PUBLISHABLE DESCRIPTION:"));
+  assert.ok(campaignManifest.videoBriefRequirements.reels.includes("ARTIST-APPROVED SONG EXCERPT:"));
+  assert.ok(Buffer.byteLength(context, "utf8") <= 26000, "selected full-text Bible context must fit its dedicated budget");
+  assert.equal(names.filter(name => /^LAW #\d+\s+-/.test(name)).length, 19);
+  assert.equal(names.length, new Set(names).size, "no configured Bible section is duplicated");
+  for (let i = 1; i <= 19; i++) assert.ok(context.includes("LAW #" + i + " -"), "missing complete master law " + i);
   assert.match(context, /Required video-production brief structure/);
+  assert.match(context, /PUBLISHABLE CAPTION:/);
+  assert.match(context, /PUBLISHABLE DESCRIPTION:/);
+  assert.match(context, /SHORTS TITLE:/);
+  assert.match(context, /VOICEOVER SCRIPT:/);
   assert.match(context, /Originality law - mandatory, measurable/);
+  assert.match(context, /Daily originality across campaign dates/);
+  assert.match(context, /Treat the catalogue `title` field as the exact identity/);
+  assert.match(context, /A subtitle or parenthetical phrase is metadata attached/);
+  assert.match(context, /Never invent lyrics, sound, instruments, arrangement/);
+  assert.match(context, /Rights, publishing and final approval/);
+  assert.match(context, /Every publishable social caption must include relevant, searchable hashtags/);
+  assert.match(context, /Prefer a useful mix of artist identity, the daily Single of the Day campaign/);
+  assert.match(context, /Place hashtags at the end of the publishable caption or description/);
+  assert.match(context, /Groq may use only `verified` entries as factual claims/);
+  assert.match(context, /Discovery suggestions .* are creative prompts, not proof/);
+  assert.doesNotMatch(context, /## 4B\. Hashtag requirement/);
+  assert.match(context, /share your purchased copy for noncommercial purposes/i);
+  assert.match(context, /Vegch Anna/);
+  assert.match(context, /sourceType.*describes the catalogue source class/i);
+  assert.doesNotMatch(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
+  assert.match(groqWorkflow, /item\["binding_psychology_rule"\] = platform_rule_texts/);
+  assert.match(groqWorkflow, /Return each output field as one plain-text string/);
+  assert.match(groqWorkflow, /response_properties\[field\]\["description"\]/);
+  assert.match(groqWorkflow, /repair_system = \(/);
+  assert.doesNotMatch(groqWorkflow, /repair_system = sys_msg/);
+  assert.match(groqWorkflow, /current_assets_to_rewrite/);
+  assert.match(groqWorkflow, /reference_drafts/);
+  assert.doesNotMatch(groqWorkflow, /all_current_platform_drafts/);
+  assert.match(groqWorkflow, /repair_max_tokens = 1500/);
+  assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 7000/);
+  assert.match(groqWorkflow, /time\.sleep\(65\)/);
+  assert.match(groqWorkflow, /required_video_labels/);
+  assert.match(groqWorkflow, /video_label_instruction/);
+  assert.match(groqWorkflow, /video_brief_rule/);
+  assert.match(groqWorkflow, /required_labels/);
+  assert.match(groqWorkflow, /video_component_instruction/);
+  assert.match(groqWorkflow, /video_required_components/);
+  assert.match(groqWorkflow, /_find_video_brief_issues/);
+  assert.match(groqWorkflow, /missing full video brief components/);
+  assert.match(groqWorkflow, /required_video_components/);
+  assert.match(groqWorkflow, /songsBibleParagraphs/);
+  assert.match(groqWorkflow, /strict JSON generation failed; one bounded retry using JSON-object mode/);
+  assert.match(groqWorkflow, /set\(repair_result\.keys\(\)\) != set\(repair_targets\)/);
+  assert.match(groqWorkflow, /def _ensure_pending_excerpt_approval/);
+  assert.match(groqWorkflow, /def _video_editorial_text/);
+  assert.match(groqWorkflow, /closing_source = _video_editorial_text/);
+  assert.match(groqWorkflow, /distinctness_pairs/);
+  assert.match(groqWorkflow, /first eight editorial words/);
+  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE when no approved excerpt range is supplied/);
 });
-
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
   assert.match(html, /if\(!pressMode\)ctx\.fillText\(approvedOwnershipFooter\(\)/);
@@ -416,10 +570,11 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
 
 test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 share CTA", () => {
   assert.match(socialBible, /DVS RADIO purchase\/share call to action/i);
-  assert.match(groqWorkflow, /mandatory djIntro must end with this natural spoken DVS RADIO CTA/i);
-  assert.match(groqWorkflow, /independent of campaign\.support_cta/);
+  assert.match(groqWorkflow, /campaignParagraphs/);
+  assert.match(groqWorkflow, /social_paragraph_context = \[extract_social_paragraph/);
+  assert.match(socialBible, /not controlled by the optional social-post bundle CTA/i);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
-  assert.match(groqWorkflow, /share your purchased copy for noncommercial purposes/i);
+  assert.match(groqWorkflow, /Stage A also produces a short DJ intro/);
   assert.match(html, /function buildFallbackDjIntro[\s\S]*?share your purchased copy for noncommercial purposes/i);
 });
 
@@ -443,7 +598,7 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(context.pressDestinations(rights, true), /MP3 \+ cover art bundle: https:\/\/tinyurl\.com\/martinstrayd/);
   assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
   assert.match(groqWorkflow, /if not support_cta:/);
-  assert.match(groqWorkflow, /If support_cta is false, do not mention the bundle or any payment ask/);
+  assert.match(groqWorkflow, /otherwise omit the bundle and payment ask/);
   assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
   assert.match(groqWorkflow, /support_destination/);
 });
@@ -468,16 +623,18 @@ test("the service worker refreshes the app shell from network before using offli
 
 
 test("isolated preview includes the dedicated Social Maker stylesheet", () => {
-  assert.ok(previewWorkflow.includes("social-home/index.html social-home/social-maker.css social-home/sw.js"));
+  assert.ok(previewWorkflow.includes("social-preview-source/index.html social-preview-source/radio-admin-advanced.html"));
   assert.ok(html.includes('href="./social-maker.css"'));
 });
 
 test("preview deployment is manual-only and carries the complete Social Maker package", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.ok(previewWorkflow.includes("ref: main"));
+  assert.ok(previewWorkflow.includes("ref: fix/groq-prompt-budget"));
+  assert.ok(previewWorkflow.includes("ref: feature/shared-social-catalogue"));
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
   assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
-  assert.match(previewWorkflow, /cp -a social-home\/bible social-home\/data social-home\/voice-data/);
+  assert.ok(previewWorkflow.includes("cp -a social-preview-source/bible social-preview-source/data social-preview-source/voice-data"));
   assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/ );
   assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
@@ -615,4 +772,16 @@ test("Groq result handoff is bound to the exact run and dispatch seed", () => {
   assert.doesNotMatch(html, /Seven posts, DJ intro/);
   assert.match(groqWorkflow, /"run_id": os\.environ\.get\("GITHUB_RUN_ID"/);
   assert.match(groqWorkflow, /"dispatch_seed": caller_seed/);
+});
+
+
+test("Facebook exception and DJ TTS law are sourced from the Bible and enforced", () => {
+  assert.ok(socialBible.includes("FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL"));
+  assert.ok(bible.includes("SINGLE OF THE DAY"));
+  assert.ok(bible.includes("Vegch Anna"));
+  assert.ok(bible.includes("Buy the MP3, keep it, share your purchased copy for noncommercial purposes"));
+  assert.ok(groqWorkflow.includes("def _find_policy_issues():"));
+  assert.ok(groqWorkflow.includes("Facebook must contain no URL, hyperlink or HTML"));
+  assert.ok(groqWorkflow.includes("def _validate_dj_intro():"));
+  assert.ok(groqWorkflow.includes("mandatory spoken DVS RADIO purchase/share call to action"));
 });

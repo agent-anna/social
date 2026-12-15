@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "date": "2026-12-15",
+      "run_id": "49449330740",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5444,
+      "completion_tokens": 1460,
+      "total_tokens": 6904,
+      "generation_ms": 3561
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49449330740",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4369,
+      "completion_tokens": 179,
+      "total_tokens": 4548,
+      "generation_ms": 677,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49449330740",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 2235,
+      "completion_tokens": 715,
+      "total_tokens": 2950,
+      "generation_ms": 1041,
+      "task": "targeted_platform_originality_repair",
+      "repaired_assets": [
+        "reels",
+        "shorts"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49449726244",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5513,
+      "completion_tokens": 1441,
+      "total_tokens": 6954,
+      "generation_ms": 3551
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49449726244",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 149,
+      "total_tokens": 4587,
+      "generation_ms": 683,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49449780578",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5513,
+      "completion_tokens": 1319,
+      "total_tokens": 6832,
+      "generation_ms": 17390
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49449780578",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 146,
+      "total_tokens": 4584,
+      "generation_ms": 562,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450490021",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5351,
+      "completion_tokens": 1404,
+      "total_tokens": 6755,
+      "generation_ms": 3448
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450490021",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 167,
+      "total_tokens": 4605,
+      "generation_ms": 689,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450558933",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5351,
+      "completion_tokens": 1447,
+      "total_tokens": 6798,
+      "generation_ms": 38210
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450558933",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 167,
+      "total_tokens": 4605,
+      "generation_ms": 532,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450765805",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5384,
+      "completion_tokens": 1290,
+      "total_tokens": 6674,
+      "generation_ms": 11915
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450765805",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 156,
+      "total_tokens": 4594,
+      "generation_ms": 665,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49450765805",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 2306,
+      "completion_tokens": 745,
+      "total_tokens": 3051,
+      "generation_ms": 1117,
+      "task": "targeted_platform_originality_repair",
+      "repaired_assets": [
+        "reels",
+        "shorts"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49451138743",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5391,
+      "completion_tokens": 1350,
+      "total_tokens": 6741,
+      "generation_ms": 8162
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49451138743",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 153,
+      "total_tokens": 4591,
+      "generation_ms": 515,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49451138743",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 2286,
+      "completion_tokens": 657,
+      "total_tokens": 2943,
+      "generation_ms": 982,
+      "task": "targeted_platform_originality_repair",
+      "repaired_assets": [
+        "shorts",
+        "reels"
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49454509312",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5391,
+      "completion_tokens": 1307,
+      "total_tokens": 6698,
+      "generation_ms": 3436
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49454509312",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 154,
+      "total_tokens": 4592,
+      "generation_ms": 646,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49458782670",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5391,
+      "completion_tokens": 1365,
+      "total_tokens": 6756,
+      "generation_ms": 3427
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49458782670",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 4438,
+      "completion_tokens": 135,
+      "total_tokens": 4573,
+      "generation_ms": 562,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49458782670",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 2205,
+      "completion_tokens": 596,
+      "total_tokens": 2801,
+      "generation_ms": 2237,
+      "task": "targeted_platform_originality_repair",
+      "repaired_assets": [
+        "shorts",
+        "reels"
+      ]
+    }
+  ]
+}

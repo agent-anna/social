@@ -2,7 +2,7 @@ name: Social repository contract
 on:
   push:
   pull_request:
-    branches: [main]
+    branches: [main, fix/groq-prompt-budget]
   workflow_dispatch:
 permissions:
   contents: read
