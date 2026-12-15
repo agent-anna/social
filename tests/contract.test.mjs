@@ -785,4 +785,6 @@ test("Groq has a deterministic Bible-safe fallback when targeted JSON repair fai
   assert.ok(groqWorkflow.includes('"model": "openai/gpt-oss-120b"'));
   assert.ok(groqWorkflow.includes("_enforce_cover_art_only_video(final_d[field], field)"));
   assert.ok(groqWorkflow.includes("PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE"));
+  assert.ok(groqWorkflow.includes('"FORMAT": "Vertical 9:16"'));
+  assert.ok(groqWorkflow.includes('"SOURCE SONG ID": str(song_brief.get("id") or song_brief.get("catalogCode") or "")'));
 });
