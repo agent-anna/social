@@ -132,9 +132,9 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /"response_format": \{[\s\S]{0,420}"type": "json_schema"[\s\S]{0,220}"strict": True[\s\S]{0,260}"properties": response_properties[\s\S]{0,140}"required": response_required[\s\S]{0,120}"additionalProperties": False/, "main campaign uses strict JSON schema for every selected asset field");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
-  assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "main campaign uses the approved quota-available Qwen 3.8 27B model");
-  assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "targeted originality repair uses the same approved quota-available Qwen model");
-  assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "press copy remains on the separate Qwen model");
+  assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses the original Groq GPT-OSS 120B model");
+  assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses the same original Groq GPT-OSS 120B model");
+  assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "press copy remains on the original Groq GPT-OSS 120B model");
   assert.ok(groqWorkflow.includes("SONGS BIBLE LAW: data/catalog.json is the only master source"));
   const titleNormalizerStart = groqWorkflow.indexOf("def normalize_title_spacing(");
   const titleNormalizerEnd = groqWorkflow.indexOf("\\n          def clean_line", titleNormalizerStart);
@@ -142,7 +142,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(titleNormalizer.includes("re.sub(title_pattern"), "title normalizer canonicalizes spacing with a bounded regex");
   assert.ok(!titleNormalizer.includes("return normalize_title_spacing"), "title normalizer must not recurse into itself");
   assert.ok(groqWorkflow.includes('"type": "json_schema"') && groqWorkflow.includes('"strict": True') && groqWorkflow.includes('"additionalProperties": False'), "main campaign enforces a strict object schema and validates the returned fields locally");
-  assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota model");
+  assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "dedicated press story uses the original Groq GPT-OSS 120B model");
   assert.ok(groqWorkflow.includes("def flatten_campaign_value(value):"), "nested video brief objects must be converted into editable text");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
