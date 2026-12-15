@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - fix/groq-prompt-budget
+      - migration/operator-social-admin-v2
   workflow_dispatch:
     inputs:
       song_index:
@@ -46,8 +47,8 @@ jobs:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_NAME" != "main" && "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" ]]; then
-            echo "::error::Groq generation is allowed only on main or the explicitly approved draft review branch. No other branch may run."
+          if [[ "$GITHUB_REF_NAME" != "main" && "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" && "$GITHUB_REF_NAME" != "migration/operator-social-admin-v2" ]]; then
+            echo "::error::Groq generation is allowed only on main or the explicitly named Social draft review branches. No other branch may run."
             exit 1
           fi
       - name: Checkout repo
@@ -533,7 +534,7 @@ jobs:
               "Include every exact heading from the supplied videoBriefRequirements list and fill each with usable production detail. "
               "Use the exact catalogue ID and complete song title. "
               "For the song-excerpt section, if no approved time range is supplied, write PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE. "
-              "Use official artwork and approved typography only; do not invent performance footage, locations, lyrics or song timecodes. "
+              "Use the official catalogue CD-cover artwork as the only visual source unless actual artist-supplied footage or photos are explicitly attached to this campaign. Do not invent scenery, props, people, locations, lighting, performances, camera actions, lyrics or song timecodes. Mark every unprovided source as PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE. "
               "Reels and Shorts must have different first-eight-word hooks, opening frames, visual concepts, shot sequences and publishable copy. "
           )
 
@@ -1486,7 +1487,11 @@ jobs:
               r"violin|strings|horn section|horns|percussion|chords?|backing vocals?|lead vocals?|"
               r"vocals?|singing|melody|lyricism|lyrical|cadence|chord progression|harmonies|instrumentation|vocal delivery|melodic|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
               r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
-              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem)\b",
+              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem|"
+              r"rock|pop|indie|country|folk|dance|electronic|metal|punk|jazz|blues|reggae|hip[- ]hop|rap|soul|alternative|"
+              r"upbeat|uplifting|melancholic|somber|joyful|romantic|aggressive|nostalgic|optimistic|hopeful|feel[- ]good|"
+              r"timeless|effortless|charm|glow|sunrise|sunlit|morning|first note|opening line|opening chord|lyrics?|verse|chorus|"
+              r"early[- ]morning|quiet optimism|fresh start|perfect lift[- ]off)\b",
               re.I
           )
 
@@ -1507,6 +1512,12 @@ jobs:
                   else:
                       kept.append(sentence)
               result = " ".join(kept).strip()
+              _unverified_genre_tags = re.compile(r"(?i)(?<!\w)#(?:indierock|alternative|rock|pop|country|folk|dance|electronic|metal|punk|jazz|blues|reggae|hiphop|rap|soul)\b")
+              result = _unverified_genre_tags.sub(
+                  lambda match: match.group(0) if match.group(0).casefold() in confirmed_facts.casefold() else "",
+                  result
+              )
+              result = re.sub(r"\s{2,}", " ", result).strip()
               if removed and safe_replacement:
                   result = (result + " " + safe_replacement).strip()
               if removed:
@@ -1516,7 +1527,7 @@ jobs:
           _safe_editorial_replacements = {
               "djIntro": f"Hey listeners, Vegch Anna here on DVS RADIO. Today's SINGLE OF THE DAY is Martin Strayd with {title}. Give it a listen and decide what it means to you. Buy the MP3, keep it, share your purchased copy for noncommercial purposes.",
               "tiktok": f"Martin Strayd's {title}: what did the title make you expect, and what did the song leave you thinking about? Listen and tell us.",
-              "instagram": f"Some titles stay with you before the first note. Save this thought for the next time you need a little perspective: {title} by Martin Strayd.",
+              "instagram": f"Some titles stay with you before you press play. Save this thought for the next time you need a little perspective: {title} by Martin Strayd.",
               "x": f"Can a song title change the way you hear a day? Martin Strayd - {title}. What does it suggest to you?",
               "facebook": f"Veg Anna here. Martin Strayd's {title} is today's SINGLE OF THE DAY. What memory or moment does that title bring to mind? Search the exact title and artist wherever you listen.",
               "reels": "Show the exact song title. Use only artist-approved artwork and footage; leave the song excerpt pending artist approval.",
@@ -1590,7 +1601,7 @@ jobs:
           if _press_sound_claim_removed:
               _press_parts_for_sound_check.insert(
                   _signoff_index_for_sound_check,
-                  "The song is presented under its complete catalogue title, with its meaning left open to the listener."
+                  f"The complete catalogue title, “{title}”, is the starting point for this feature, not a verdict on its meaning. It can be read as an invitation, a question or a statement; each listener can decide which reading fits. This campaign leaves that interpretation open rather than assigning the artist an unverified backstory or telling listeners what they should hear. The exact title remains the guide for finding the work and forming a personal response."
               )
           final_d["press"] = "\n\n".join(_press_parts_for_sound_check)
 
@@ -1725,9 +1736,45 @@ jobs:
                   lines[end_index:]
               )
 
+          def _replace_labeled_value(value, label, replacement):
+              lines = str(value or "").splitlines()
+              pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?" + re.escape(label) + r"\s*:")
+              start = next((i for i, line in enumerate(lines) if pattern.match(line.strip())), None)
+              if start is None:
+                  lines.append(label + ": " + replacement)
+                  return "\n".join(lines)
+              heading = re.compile(r"(?i)^\s*(?:[-*]\s*)?[A-Z][A-Z0-9 /&()_-]{2,}\s*:")
+              end = next((i for i in range(start + 1, len(lines)) if heading.match(lines[i].strip())), len(lines))
+              return "\n".join(lines[:start] + [label + ": " + replacement] + lines[end:])
+
+          def _enforce_cover_art_only_video(value, field):
+              if field == "reels":
+                  sections = {
+                      "VISUAL SOURCE": "Official catalogue cover artwork only. Any other footage is PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE.",
+                      "OPENING FRAME": f"Full official catalogue cover artwork for {title} by Martin Strayd; use the supplied cover image only.",
+                      "FIRST-SECOND HOOK": f"Immediate on-screen title reveal: SINGLE OF THE DAY - {title} - Martin Strayd.",
+                      "SHOT-BY-SHOT VISUAL SEQUENCE": "1) Show the full official catalogue cover artwork. 2) Hold on the same cover while the exact title is displayed. 3) Use a crop from that same artwork only. 4) Return to the full cover and DVS RADIO end card. Do not add footage, props, people, locations or performance scenes.",
+                      "ON-SCREEN TEXT": f"{title} - Martin Strayd - SINGLE OF THE DAY - DVS RADIO.",
+                      "END CARD": f"DVS RADIO / The Daily Very Show end card with the official cover artwork, exact title and artist name."
+                  }
+              else:
+                  sections = {
+                      "VISUAL SOURCE": "Official catalogue cover artwork only. Any other footage is PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE.",
+                      "OPENING FRAME": f"Begin with a tight crop from the official catalogue cover artwork for {title}, then reveal the complete supplied cover.",
+                      "FIRST-SECOND HOOK": f"Fast exact-title reveal: {title} by Martin Strayd.",
+                      "SHOT-BY-SHOT VISUAL SEQUENCE": "1) Start with a crop from the supplied official cover. 2) Reveal the full square cover artwork. 3) Hold the exact title and artist identity. 4) Finish on the DVS RADIO end card. Do not add footage, props, people, locations or performance scenes.",
+                      "ON-SCREEN TEXT": f"{title} - Martin Strayd - SINGLE OF THE DAY - DVS RADIO.",
+                      "END CARD": f"DVS RADIO end card using only the official cover artwork, exact title and artist name."
+                  }
+              output = str(value or "")
+              for label, replacement in sections.items():
+                  output = _replace_labeled_value(output, label, replacement)
+              return output
+
           for _video_field in ("reels", "shorts"):
               if _video_field in selected_platform_ids:
                   final_d[_video_field] = _ensure_pending_excerpt_approval(final_d.get(_video_field, ""), _video_field)
+                  final_d[_video_field] = _enforce_cover_art_only_video(final_d[_video_field], _video_field)
 
           def _editorial_core(value):
               text = str(value or "").casefold()
@@ -1950,6 +1997,15 @@ jobs:
                   excerpt_text = _extract_labeled_section(value, "ARTIST-APPROVED SONG EXCERPT")
                   if excerpt_text and "PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE" not in excerpt_text.upper():
                       missing.append("PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE")
+                  visual_source = _extract_labeled_section(value, "VISUAL SOURCE")
+                  if "OFFICIAL CATALOGUE COVER ARTWORK ONLY" not in visual_source.upper():
+                      missing.append("OFFICIAL COVER-ART-ONLY VISUAL SOURCE")
+                  visual_fields = " ".join(
+                      _extract_labeled_section(value, label)
+                      for label in ("OPENING FRAME", "FIRST-SECOND HOOK", "SHOT-BY-SHOT VISUAL SEQUENCE", "ON-SCREEN TEXT", "END CARD")
+                  )
+                  if re.search(r"(?i)\b(?:sunrise|coffee|city skyline|silhouette|guitar|crowd|stage|beach|window|morning commuters|radio dial|artist playing|street scene)\b", visual_fields):
+                      missing.append("UNAPPROVED OR INVENTED VISUAL SCENE")
                   if missing:
                       issues.append(field + " / " + field + " (missing full video brief components: " + ", ".join(missing) + ")")
               return issues
