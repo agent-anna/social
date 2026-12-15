@@ -854,3 +854,12 @@ Use this wording when the MP3 purchase/share offer is relevant. Do not imply tha
 - Never put payment links into ordinary discovery posts by default.
 - Do not infer permissions from a streaming link, download, artwork bundle or public performance permission.
 - If an artist-owned social URL is unknown, leave it marked as awaiting confirmation. Never invent it.
+
+
+## Standalone catalogue architecture - non-negotiable
+
+There are exactly two Bibles and one root-level song JSON in this Social repository: `bible/SOCIAL-BIBLE.md`, `bible/SONGS-BIBLE.md`, and `catalog.json`. The root JSON owns song identity and structured metadata; the Songs Bible owns one evidence-backed editorial and radio-history entry per song. The Social Maker, Advanced Admin and Groq read these same Social-owned sources.
+
+No per-song Markdown notes, per-song JSON sidecars, second catalogue, song-knowledge folder or separate song database is permitted. This is the single Social source of truth; do not fetch or require Home or Radio repositories at runtime.
+
+The operator catalogue page changes only the `socialEnabled` field for campaign eligibility. It does not change rights, release classification or Radio permission. Song titles and stable IDs remain linked exactly between `catalog.json` and the Songs Bible.
