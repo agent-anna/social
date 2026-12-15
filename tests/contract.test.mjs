@@ -92,13 +92,15 @@ test("new artist-approved source categories remain selectable without app or sch
 });
 
 test("the app reads both Social-owned Bibles and the one Social catalogue", () => {
-  assert.ok(html.includes('const SOCIAL_BRANCH=requestedSourceBranch==="cleanup/two-bibles-one-catalogue"?"cleanup/two-bibles-one-catalogue":"main"'));
+  assert.ok(html.includes('const SOCIAL_BRANCH="main"'), "the live Social Maker reads only its own main branch");
+  assert.ok(!html.includes("sourceBranch")&&!html.includes("social-preview"), "no migrated preview branch or query override remains");
   assert.ok(html.includes('SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/"'));
   assert.ok(html.includes('CATALOG_PATH="data/catalog.json"'));
   assert.ok(!html.includes("artist-profile.md"));
   assert.ok(!html.includes("links-and-rights.md"));
   assert.ok(html.includes('function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}'));
   assert.ok(html.includes('function pressStandardText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}'));
+  assert.ok(html.includes('radio_reach:readPressAnchor(profile,"Approved international radio fact")'), "campaign brief uses the exact Bible-approved radio fact anchor");
   assert.ok(!html.includes("song-knowledge"));
   assert.ok(html.includes("bible/SONGS-BIBLE.md"));
   assert.ok(html.includes('"Press release destinations"')||html.includes("Press release destinations"));
@@ -774,7 +776,8 @@ test("operator artwork admin edits the same catalogue at the correct root branch
 test("Social Maker and Groq both enforce the operator switch in the one catalogue", () => {
   assert.ok(html.includes('song.socialEnabled!==false'));
   assert.ok(html.includes('song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean"'));
-  assert.ok(html.includes('const SOCIAL_BRANCH=requestedSourceBranch==="cleanup/two-bibles-one-catalogue"?"cleanup/two-bibles-one-catalogue":"main"'));
+  assert.ok(html.includes('const SOCIAL_BRANCH="main"'), "the live Social Maker reads only its own main branch");
+  assert.ok(!html.includes("sourceBranch")&&!html.includes("social-preview"), "no migrated preview branch or query override remains");
   assert.ok(html.includes('const BRANCH_NAME=SOCIAL_BRANCH'));
   assert.ok(html.includes('const TTS_BRANCH_NAME=SOCIAL_BRANCH'));
   assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.type, "boolean");
@@ -821,6 +824,7 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(!html.includes("REVIEW: NO SONG-SPECIFIC YOUTUBE URL"));
   assert.ok(songsBible.includes("do not infer or rewrite it from a YouTube URL"));
   assert.ok(songsBible.includes("preserve the artist-confirmed `sourceType`"));
-  assert.ok(html.includes('window.location.pathname.includes("/social-preview/")'), "the isolated preview defaults to its own draft branch");
+  assert.ok(html.includes('const SOCIAL_BRANCH="main"'), "the standalone Social app has one production source branch");
+  assert.ok(!html.includes("social-preview"), "the old preview route is removed from the standalone app");
   assert.match(previewWorkflow, /branches:\s*\n\s*- main/);
 });
