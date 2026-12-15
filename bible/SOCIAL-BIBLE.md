@@ -20,7 +20,7 @@
 - Voice audition and MP3 export are separate actions. TEST VOICE must let the operator listen to any voice in the complete catalogue directly in the hosted Social app, without dispatching an MP3 job, creating a downloadable MP3 file, or requiring local software or a local server.
 - Live audition may stream audio directly to the browser for immediate playback; it must not save, export, or archive an MP3. The app code and voice catalogue remain hosted in this GitHub repository. The live preview requires a supported secure browser connection (Microsoft Edge for the current Neural preview implementation).
 - MP3 creation is optional and user-initiated only. Single and batch MP3 exports run through the free GitHub Actions workflow using open-source edge-tts, with generated files delivered as temporary artifacts.
-- No Cloudflare. No Cloudflare Workers. No paid TTS subscription.
+- Do not use Cloudflare Workers or a paid TTS subscription for voice audition or MP3 generation. Cloudflare Access may be used solely as an access-control layer for the unlisted operator admin; it is not a TTS dependency.
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
@@ -92,7 +92,7 @@ The network is collective: each channel contributes its own useful piece, and al
 
 **One Social application repository. One shared Home master catalogue. Two Social Bibles. One canonical song list for Social and Radio.**
 
-Social Maker is built and maintained inside `agent-anna/social`; Home and Radio are not required to run the app or Groq.
+Social Maker and its Groq workflow are built and maintained inside `agent-anna/social`. They read the shared master catalogue from `agent-anna/home`; they do not read Radio schedules, controls, allowlists or playback runtime.
 
 ### The two Bibles and one catalogue
 
@@ -110,22 +110,31 @@ Social Maker is built and maintained inside `agent-anna/social`; Home and Radio 
 
 ### Non-negotiable boundaries
 
-- No Social runtime checkout, fetch, import or API dependency on Home or Radio.
-- No Home manifest, Radio schedule, Radio controls or Radio allowlist dependency. Social reads the shared Home master catalogue directly; Radio continues to use its existing canonical catalogue source.
-- No duplicate catalogue list in HTML, JavaScript, workflow inputs or campaign output.
+- Social runtime fetches the one canonical catalogue JSON from Home. It does not check out Home or depend on Radio runtime.
+- No Home manifest, Radio schedule, Radio controls or Radio allowlist dependency. The shared Home catalogue JSON is the sole intentional cross-repository data dependency; Radio and Social read that same file.
+- No duplicate catalogue list in HTML, JavaScript, workflow inputs or campaign output. The committed `data/catalog.json` file is a generated CI compatibility snapshot only; it is never read by the live Social Maker or Groq workflow and must not be edited as a source.
 - No fuzzy title merge, silent record deletion, guessed metadata or unverified rights claims.
 - Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `agent-anna/home/strayd/core-catalog.json`. Radio eligibility is outside this application.
 - Reels and Shorts are promotional outputs, never song records or playback selections.
 - Social campaigns are drafts. Nothing is automatically posted or published.
 - Preserve every imported record and document unresolved data issues; the current 125-record reconciled operational snapshot does not prove that the public 150+ catalogue has been fully reconciled.
 
+### Operator Admin and Social eligibility law
+
+- `radio-admin-advanced.html` is the separate, unlinked operator interface inside this repository. It reads the shared Home master JSON and displays the full CD-cover grid with exact song titles and stable IDs.
+- The operator can edit verified catalogue metadata and save it to `agent-anna/home/strayd/core-catalog.json` through the authenticated GitHub Contents API. The operator can separately mark `USE IN SOCIAL` and save only stable IDs to `data/social-selection.json`.
+- The Social Maker and Groq workflow may use only IDs in `data/social-selection.json`. An empty list means no song is approved for Social generation.
+- Social eligibility is not Radio playback approval. Never write Radio controls, allowlists or schedules from this page.
+- The GitHub token is entered per browser session and must never be stored in localStorage, sessionStorage, repository files or campaign output.
+- An unlinked GitHub Pages URL is not private. Before production use, protect the operator route with a real access policy on a custom admin domain (for example Cloudflare Access). Do not describe the route as private until that policy is verified.
+
 ### Build and acceptance order
 
 1. Validate `agent-anna/home/strayd/core-catalog.json` against `data/catalog.schema.json`; confirm total, unique IDs, exact titles and required fields.
 2. Confirm the artwork grid reads the JSON and presents every record with its cover and complete title.
 3. Confirm the Songs Bible record lookup uses the stable ID and never duplicates master metadata.
-4. Confirm Social Maker reads this Social Media Bible and Songs Bible directly from this repository.
-5. Confirm Groq reads the same two Bibles, local catalogue and local factual references - no external repository checkout.
+4. Confirm Social Maker reads these two Bibles from this repository and the shared catalogue from Home `strayd/core-catalog.json`.
+5. Confirm Groq reads the same two Bibles, fetches the shared Home catalogue JSON and reads the local factual references - no external repository checkout.
 6. Confirm all voice audition is direct browser playback and optional MP3 export is a separate GitHub Actions action.
 7. Run the contract suite and workflow Python compile. Report browser, Groq API and audio tests separately; never claim static checks prove those live behaviours.
 
