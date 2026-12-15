@@ -1,31 +1,31 @@
-# SONGS BIBLE - LIVING CATALOGUE KNOWLEDGE AND RADIO HISTORY
+# SONG PAGE BIBLE - RULES FOR INDIVIDUAL CATALOGUE PAGES
 
-**Authority:** this Bible is the song-by-song editorial and evidence record for the independent Social repository. It contains one entry for every song in the root `catalog.json`, matched by immutable stable ID.
+**Authority:** this file defines the evidence and maintenance rules for individual song Markdown pages in the independent Social repository. Each page is matched to one root `catalog.json` record by immutable stable ID.
 
 ## 1. The two-source contract
 
 - `catalog.json` is the one and only JSON catalogue. It owns song identity, stable ID, exact title, artwork URL, source classification, release/store destinations and Social eligibility.
 - Each catalogue record's individual Markdown page in `songs/` is the canonical song-by-song editorial knowledge record. It owns song-specific verified facts, artist-approved story context, and verified radio-play history.
-- The stable ID is the link between a JSON catalogue record and this Bible entry. The title must match exactly.
-- The Songs Bible is not a second catalogue: it does not replace, reorder, classify, enable, remove or redefine song records. It contains one evidence entry per catalogue ID.
-- Social Maker and Groq must load both Bibles and the root JSON from this Social repository. For a selected song, they must read the matching Songs Bible entry by stable ID.
+- The stable ID is the link between a JSON catalogue record and its individual Markdown page. The exact title on that page must match the JSON title.
+- This rules file is not a second catalogue: it does not replace, reorder, classify, enable, remove or redefine song records. Individual song pages contain the evidence.
+- Social Maker and Groq must load the root JSON and both shared rule Bibles from this Social repository. For a selected song, they must read the individual Markdown page named by that record's `doc` field.
 - Each catalogue record has exactly one individual Markdown page in `songs/`, referenced by its `doc` field in `catalog.json`. These pages are the canonical song-specific knowledge records and feed GitBook. Do not create per-song JSON or a competing catalogue.
 
-## 2. One entry for every song
+## 2. One individual page for every song
 
-Each catalogue song must have exactly one heading in the form:
+Each catalogue song must have exactly one Markdown page in `songs/`. That page must contain exactly one heading in the form:
 
 `### SONG: <unique stable ID> | Exact artist-approved title`
 
-The heading ID must exist once in `catalog.json`; its title must match the JSON title exactly. The automated contract test rejects missing, duplicate, orphaned or mismatched entries.
+The heading ID must exist once in `catalog.json`; its title must match the JSON title exactly. The automated contract test rejects missing, duplicate, orphaned or mismatched pages.
 
-Each entry contains these subsections:
+Each individual song page contains these subsections:
 
 - **Verified song facts:** factual claims about the song, with source and verification status.
 - **Radio play history:** song-specific radio plays only. A station playing the artist or a different song does not count.
 - **Artist-approved editorial notes:** context and story material supplied or approved by the artist, with evidence where it is externally verifiable.
 
-An empty subsection is explicitly marked `[none]`. This means no verified entry is recorded in this Social Bible; it does not claim that the event never happened.
+An empty subsection is explicitly marked `[none]`. This means no verified information is recorded on that song page; it does not claim that the event never happened.
 
 ## 3. Evidence format - append, never guess
 
@@ -57,21 +57,21 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 ## 4. How Social uses new radio history
 
-- The selected song's verified radio entries are read from this Bible at campaign-generation time.
+- The selected song's verified radio entries are read from that song's individual Markdown page at campaign-generation time.
 - Verified plays may inform the song's TikTok, Instagram, X, Facebook, Reels, Shorts, YouTube and SINGLE OF THE DAY press story where the detail is editorially relevant.
 - A radio play is song-specific evidence, not automatic permission, endorsement, chart status, playlist placement or proof of audience size.
 - Count only the entries or totals explicitly supported by their evidence. Do not inflate one play into multiple spins or one station into multiple stations.
 - Pending and disputed entries are not factual campaign claims. They may be flagged for operator review, never published as established fact.
-- Updating this selected song's entry in this Bible is sufficient. The next Social Maker load and the next manually launched Groq campaign read the revised entry; no second database, Home repository, Radio repository or code edit is required.
+- Updating this selected song's individual Markdown page is sufficient. The next Social Maker load and the next manually launched Groq campaign read the revised entry; no second database, Home repository, Radio repository or code edit is required.
 - A new fact must be committed in this Social repository before generation. Social does not silently poll, scrape or depend on Radio.
 
 ## 5. Catalogue maintenance and expansion
 
 1. Add or update song identity and structured catalogue metadata only in root `catalog.json`.
 2. Give each new song one permanent unique stable ID in an artist-specific namespace. Never recycle or renumber an ID. Existing STRAYD IDs remain unchanged; future artists use their own stable ID namespace.
-3. Add the matching `SONG:` entry here using that ID and exact title. Start with `[none]` where there are no verified facts, plays or artist-approved notes.
+3. Create `songs/<stable-id>.md` with the matching `SONG:` heading, exact title and required subsections. Set `doc` in `catalog.json`, then add the page to `SUMMARY.md`. Start with `[none]` where there are no verified facts, plays or artist-approved notes.
 4. Keep existing records and history. Append new evidence; do not silently overwrite or delete earlier plays.
-5. Before committing, confirm the JSON and Bible contain exactly the same set of IDs and exact titles.
+5. Before committing, confirm every JSON record points to exactly one page and the page IDs/titles match the catalogue exactly.
 6. The same structure supports the first artist and future multi-artist catalogues. The artist identity comes from the song record when supplied, otherwise from the catalogue default. Stable IDs remain globally unique within this Social catalogue.
 7. A new artist or song never authorizes copying data from another repository. Import only supplied or verified source information into this Social repository.
 
@@ -92,7 +92,7 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 ### Additional catalogue maintenance laws
 
-- This is a living artist catalogue, not a frozen release snapshot. Additions and edits are expected every month.
+- This is a living artist catalogue with individual Markdown records, not a frozen release snapshot. Additions and edits are expected every month.
 - YouTube-only, social-only, live recordings and other artist-approved material are normal selectable records. Social does not require, fetch, host or download song masters.
 - Social campaigns do not require a downloadable master, release date or YouTube URL as a condition of Social selection. Missing information stays unknown and never blocks a campaign by itself.
 - Research iTunes/Apple Music and the artist's official social/video posts when verifying original release dates or song-specific public facts. Record evidence and do not guess.
@@ -100,10 +100,6 @@ A statement directly supplied by the artist may identify the artist as its sourc
 - do not infer or rewrite it from a YouTube URL, artwork URL or store listing; preserve the artist-confirmed `sourceType` exactly unless the artist approves a change.
 - ID-121, **Anti Pop Rock (Invitation Only)**, remains distinct from ID-114, **Anti Pop Rocks (Invitation Only)**. Their Apple Music track IDs, collection IDs, artwork and release dates differ. Never merge these works.
 - The operator catalogue page changes only the `socialEnabled` flag in `catalog.json`. Missing means enabled; false excludes the song from Social campaigns without deleting it or changing Radio eligibility.
-
-## Song-by-song catalogue entries
-
-The entries below are keyed to the matching stable IDs in the one root JSON. They are deliberately present even when no song-specific evidence has yet been entered.
 
 ## Official release audit - duration verification required
 
