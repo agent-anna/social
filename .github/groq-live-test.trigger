@@ -1,1 +1,1 @@
-Live validation using the approved Qwen 3.8 27B campaign and originality-repair model; dedicated Qwen press-editor request; all 19 strategic laws; verify all nine required campaign outputs and the YouTube description against the Social Bible.
+Live validation after strict structured JSON output repair. Approved Qwen 3.8 27B main campaign; strict schema for every selected campaign field; dedicated Qwen press-editor request; all Social Bible and Songs Bible rules. Inspect all nine campaign outputs.
