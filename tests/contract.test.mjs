@@ -129,6 +129,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1200/, "main campaign output reservation must fit the connected Groq TPM ceiling");
+  assert.match(groqWorkflow, /"model": "qwen\/qwen3\.8-27b"/, "main campaign writer must use the supported high-daily-quota strict-JSON model");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
