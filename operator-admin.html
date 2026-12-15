@@ -152,7 +152,7 @@ function refreshSourceTypes(){
  if(types.includes(previous))select.value=previous;
 }
 function selectRecord(id){
- if(selectedId&&id!==selectedId&&recordChanged()&&!confirm("Discard unsaved metadata edits for the current record?"))return;
+ if(selectedId&&recordChanged()&&!confirm("Discard unsaved metadata edits for the current record?"))return;
  selectedId=id;const song=catalogue.songs.find(item=>item.id===id);if(!song)return;
  publishedRecord=JSON.parse(JSON.stringify(song));
  $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record";
