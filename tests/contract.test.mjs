@@ -20,14 +20,14 @@ const pressStandard = socialBible.slice(pressStart, voiceStart);
 const voiceStandard = socialBible.slice(voiceStart);
 const songsBible = await readFile(new URL("../bible/SONGS-BIBLE.md", import.meta.url), "utf8");
 const campaignManifest = JSON.parse(await readFile(new URL("../data/social-config.json", import.meta.url), "utf8"));
-const catalogue = JSON.parse(await readFile(new URL("../data/catalog.json", import.meta.url), "utf8"));
+const catalogue = JSON.parse(await readFile(new URL("../catalog.json", import.meta.url), "utf8"));
 const catalogueSchema = JSON.parse(await readFile(new URL("../data/catalog.schema.json", import.meta.url), "utf8"));
 const bible = socialBible;
 
 
 test("the Bible architecture has one canonical home and exactly two rule authorities", async () => {
   assert.ok(socialBible.includes("exactly two Bibles"));
-  assert.ok(socialBible.includes("data/catalog.json"));
+  assert.ok(socialBible.includes("catalog.json"));
   assert.ok(socialBible.includes("No per-song Markdown notes, per-song JSON sidecars"));
   assert.ok(socialBible.length > 20000);
   assert.ok(songsBible.length > 5000);
@@ -96,7 +96,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(html.includes('const SOCIAL_BRANCH="main"'), "the live Social Maker reads only its own main branch");
   assert.ok(!html.includes("sourceBranch")&&!html.includes("social-preview"), "no migrated preview branch or query override remains");
   assert.ok(html.includes('SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/"'));
-  assert.ok(html.includes('CATALOG_PATH="data/catalog.json"'));
+  assert.ok(html.includes('CATALOG_PATH="catalog.json"'));
   assert.ok(!html.includes("artist-profile.md"));
   assert.ok(!html.includes("links-and-rights.md"));
   assert.ok(html.includes('function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}'));
@@ -117,7 +117,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
   assert.ok(voiceStandard.includes("Presenter identity"));
-  assert.ok(songsBible.includes("data/catalog.json"));
+  assert.ok(songsBible.includes("catalog.json"));
   assert.ok(songsBible.includes("facts` array"));
   assert.equal(campaignManifest.platformPsychologyFile, "bible/SOCIAL-BIBLE.md");
   assert.equal(catalogue.total, catalogue.songs.length);
@@ -137,7 +137,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses the original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses the same original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "press copy remains on the original Groq GPT-OSS 120B model");
-  assert.ok(groqWorkflow.includes("SONGS BIBLE LAW: data/catalog.json is the only master source"));
+  assert.ok(groqWorkflow.includes("SONGS BIBLE LAW: catalog.json is the only master source"));
   const titleNormalizerStart = groqWorkflow.indexOf("def normalize_title_spacing(");
   const titleNormalizerEnd = groqWorkflow.indexOf("\\n          def clean_line", titleNormalizerStart);
   const titleNormalizer = groqWorkflow.slice(titleNormalizerStart, titleNormalizerEnd);
@@ -148,7 +148,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("def flatten_campaign_value(value):"), "nested video brief objects must be converted into editable text");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
-  assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
+  assert.ok(groqWorkflow.includes('pathlib.Path("catalog.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
   assert.doesNotMatch(groqWorkflow, /artist-profile\.md|links-and-rights\.md/);
@@ -756,7 +756,7 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   const end = operator.lastIndexOf("</script>");
   assert.ok(start >= 0 && end > start);
   assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
-  assert.ok(operator.includes('CATALOG_PATH="data/catalog.json"'));
+  assert.ok(operator.includes('CATALOG_PATH="catalog.json"'));
   assert.ok(operator.includes('id="grid"'));
   assert.ok(operator.includes('id="sourceFilter"'));
   assert.ok(operator.includes('id="selectVisible"'));
