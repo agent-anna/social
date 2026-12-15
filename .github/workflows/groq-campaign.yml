@@ -635,7 +635,7 @@ jobs:
               revision = campaign.get("press_fit_revision") or {}
               if not isinstance(revision, dict):
                   raise RuntimeError("A4 revision request is missing its measurement details.")
-                            source_run_id = str(campaign.get("source_run_id") or "").strip()
+              source_run_id = str(campaign.get("source_run_id") or "").strip()
               if not source_run_id:
                   raise RuntimeError("A4 revision requires the source_run_id of the exact campaign being revised.")
               preview_path = pathlib.Path("campaign-output") / ("manual-groq-preview-" + source_run_id + ".json")
