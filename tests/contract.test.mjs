@@ -379,10 +379,12 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes("replace_video_publishable_section"), "original Reels/Shorts production sections survive caption repair");
   assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
   assert.ok(groqWorkflow.includes("comparison_drafts"), "targeted repair receives only the drafts involved in failed comparisons");
+  assert.ok(groqWorkflow.includes("required_video_sections"), "targeted repair receives the exact mandatory Reels and Shorts section checklist");
+  assert.ok(groqWorkflow.includes("repair_estimated_input_tokens + 1300 > 4000"), "targeted repair reserves sufficient output within its bounded budget");
   assert.ok(groqWorkflow.includes("If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing, create it as a separate final labelled section"), "video repair can create missing publishable sections instead of assuming they exist");
   assert.ok(groqWorkflow.includes("different opening eight words"), "targeted repairs enforce visibly distinct platform openings");
   assert.ok(groqWorkflow.includes("repair_estimated_input_tokens + 1000 > 3200"), "targeted repair has a bounded post-generation token budget");
-  assert.ok(groqWorkflow.includes('"max_tokens": 1000'), "targeted repair output is capped to fit the remaining Groq TPM budget");
+  assert.ok(groqWorkflow.includes('"max_tokens": 1300'), "targeted repair has enough output room for all selected platform repairs");
   assert.ok(groqWorkflow.includes("time.sleep(30)"), "a single 429 retry waits for the server-reported rolling-window interval");
 });
 

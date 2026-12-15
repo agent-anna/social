@@ -1766,7 +1766,13 @@ jobs:
                       "title_required": spec.get("title_required"),
                       "title_character_limit": spec.get("title_character_limit"),
                       "title_hashtags_allowed": spec.get("title_hashtags_allowed"),
-                      "binding_psychology_rule": spec.get("binding_psychology_rule")
+                      "binding_psychology_rule": spec.get("binding_psychology_rule"),
+                      "required_video_sections": (
+                          ["OPENING FRAME", "FIRST-SECOND HOOK", "SHOT-BY-SHOT VISUAL SEQUENCE", "EXACT ON-SCREEN TEXT", "VOICEOVER SCRIPT", "ARTIST-APPROVED EXCERPT INSTRUCTION", "END CARD", "PUBLISHABLE CAPTION"]
+                          if platform_id == "reels" else
+                          ["OPENING FRAME", "FIRST-SECOND HOOK", "SHOT-BY-SHOT VISUAL SEQUENCE", "EXACT ON-SCREEN TEXT", "VOICEOVER SCRIPT", "ARTIST-APPROVED EXCERPT INSTRUCTION", "END CARD", "SHORTS TITLE", "PUBLISHABLE DESCRIPTION"]
+                          if platform_id == "shorts" else []
+                      )
                   })
               repair_properties = {field: {"type": "string"} for field in repair_targets}
               repair_schema = {
@@ -1800,7 +1806,7 @@ jobs:
                   "Follow each target's supplied Bible-bound platform psychology, objective, character limit, hashtag limit and title rules. "
                   "Make each repaired asset unmistakably distinct from every comparison draft: use a different opening eight words, rhetorical structure, information order, vocabulary and audience action. Do not paraphrase or recycle any complete sentence from a comparison draft. "
                   "Preserve the exact complete song title. Use only supplied verified song facts; never invent lyrics, instruments, recording details, scenes, events, reach or collaborators. "
-                  "For Reels and Shorts, preserve the complete production brief and VOICEOVER SCRIPT. If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing, create it as a separate final labelled section with fresh platform-native copy; otherwise edit only that section for its limits. If SHORTS TITLE is missing, add the separate SHORTS TITLE section. Never remove, merge or rename required labelled sections. "
+                  "For Reels and Shorts, follow required_video_sections exactly and return every section as its own explicit heading. Preserve the complete production brief and VOICEOVER SCRIPT. If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing, create it as a separate final labelled section with fresh platform-native copy; otherwise edit only that section for its limits. If SHORTS TITLE is missing, add the separate SHORTS TITLE section. Never omit, merge or rename any required labelled section. "
                   "Use the MP3 bundle CTA only when support_cta is true and only with support_destination. Use ASCII hyphens and no dates in social posts."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
@@ -1812,11 +1818,11 @@ jobs:
                   "targets=", repair_targets,
                   "comparison_fields=", reference_fields,
                   "estimated_input_tokens=", repair_estimated_input_tokens,
-                  "max_output_tokens=1000"
+                  "max_output_tokens=1300"
               )
-              if repair_estimated_input_tokens + 1000 > 3200:
+              if repair_estimated_input_tokens + 1300 > 4000:
                   raise RuntimeError(
-                      "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 3,200-token safety budget."
+                      "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 4,000-token safety budget."
                   )
               repair_body = json.dumps({
                   "model": "openai/gpt-oss-20b",
@@ -1834,7 +1840,7 @@ jobs:
                           "schema": repair_schema
                       }
                   },
-                  "max_tokens": 1000
+                  "max_tokens": 1300
               }, ensure_ascii=False).encode("utf-8")
               repair_started = time.perf_counter()
               repair_req = urllib.request.Request(
