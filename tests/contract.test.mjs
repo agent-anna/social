@@ -596,9 +596,9 @@ test("GitHub Actions use Node 24-compatible action releases", () => {
 
 
 test("legacy catalogue URL prefixes are resolved centrally, not duplicated in song records", () => {
-  assert.match(linksRights, /Legacy artist portal prefix/);
-  assert.match(linksRights, /Legacy artwork prefix/);
-  assert.match(linksRights, /replace only that prefix with its matching canonical base/);
+  assert.match(socialBible, /Legacy artist portal prefix/);
+  assert.match(socialBible, /Legacy artwork prefix/);
+  assert.match(socialBible, /replace only that prefix with its matching canonical base/);
   assert.match(socialBible, /noncommercial purposes/);
   assert.match(socialBible, /does not grant commercial, advertising, brand, sync, sublicensing or AI-training rights/);
 });
