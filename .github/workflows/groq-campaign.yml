@@ -1,5 +1,4 @@
 name: Agent Anna Groq Campaign Writer
-run-name: Social campaign ${{ github.event.inputs.seed || 'automatic' }}
 on:
   push:
     branches:
