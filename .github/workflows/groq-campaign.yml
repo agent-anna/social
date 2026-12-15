@@ -1907,7 +1907,12 @@ jobs:
                   if field == "reels":
                       final_d[field] = replace_video_publishable_section(original_video_drafts.get(field, ""), repaired_text, "PUBLISHABLE CAPTION")
                   elif field == "shorts":
-                      final_d[field] = replace_video_publishable_section(original_video_drafts.get(field, ""), repaired_text, "PUBLISHABLE DESCRIPTION")
+                      _original_shorts = original_video_drafts.get(field, "")
+                      _merged_shorts = replace_video_publishable_section(_original_shorts, repaired_text, "PUBLISHABLE DESCRIPTION")
+                      _merged_shorts = replace_video_publishable_section(_merged_shorts, repaired_text, "SHORTS TITLE")
+                      if not re.search(r"(?im)^\\s*SHORTS TITLE\\s*:", _merged_shorts):
+                          _merged_shorts = _merged_shorts.rstrip() + "\\n\\nSHORTS TITLE: " + title
+                      final_d[field] = _merged_shorts
                   else:
                       final_d[field] = repaired_text
               repair_usage = (repair_response or {}).get("usage") or {}
