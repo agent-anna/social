@@ -485,16 +485,7 @@ jobs:
                   "8. Spoken-readiness and later radio dialogue",
                   "10. Visual identity"
               )
-              and (
-                  not name.startswith("LAW #")
-                  or name in {
-                      "LAW #8 - AI DISCOVERY OPTIMIZATION",
-                      "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
-                      "LAW #16 - MAXIMUM CONTENT REUSE",
-                      "LAW #17 - REVENUE FOLLOWS ATTENTION",
-                      "LAW #19 - THE STRAYD SCENE IS THE DESTINATION"
-                  }
-              )
+              and not name.startswith("LAW #")
           ]
           social_sections = [extract_social_section(name) for name in section_names]
           daily_originality_context = (
@@ -504,7 +495,9 @@ jobs:
               "Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. "
               "Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. "
               "Always apply the within-day originality gate. Shared verified factual anchors are allowed. "
-              "Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims."
+              "Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. "
+              "Strategy: make each song a fresh entry into the wider STRAYD scene via verified destinations; use natural SEO and AI-discoverable context; "
+              "adapt verified ideas to each platform without copying captions; sequence attention, trust, engagement, streaming and direct support."
           )
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           purpose_heading = "1. Purpose: one song, a coordinated media campaign"
