@@ -735,7 +735,9 @@ The catalogue's existing per-song values remain source records. When a value beg
 
 ## Press release destinations
 
-These are the only destinations appended to the Single of the Day press release. The workflow reads this section; do not duplicate these URLs in application code.
+These canonical artist and DVS destinations are appended to the Single of the Day press release. The workflow reads this section; do not duplicate these URLs in application code.
+
+The workflow may also prepend one song-specific listening destination from the selected record in `data/catalog.json`: use `platforms.appleMusic.url` when it contains a verified Apple Music track URL; otherwise use the top-level `youtube` field only when it contains the exact song-specific official video URL. Label these respectively **LISTEN TO THE SINGLE - APPLE MUSIC** or **WATCH THE OFFICIAL SONG VIDEO**. Never substitute `liveAlbum`, `portal`, an artist profile or a generic channel page. If neither exact song-specific destination exists, omit the dynamic link and keep DVS RADIO as the primary discovery destination. Never construct or guess a URL.
 
 - DVS RADIO / STRAYD SCENE: https://radio.strayd.com/
 - MP3 + cover art bundle: https://tinyurl.com/martinstrayd
