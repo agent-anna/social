@@ -1511,6 +1511,12 @@ jobs:
                   else:
                       kept.append(sentence)
               result = " ".join(kept).strip()
+              _unverified_genre_tags = re.compile(r"(?i)(?<!\w)#(?:indierock|alternative|rock|pop|country|folk|dance|electronic|metal|punk|jazz|blues|reggae|hiphop|rap|soul)\b")
+              result = _unverified_genre_tags.sub(
+                  lambda match: match.group(0) if match.group(0).casefold() in confirmed_facts.casefold() else "",
+                  result
+              )
+              result = re.sub(r"\s{2,}", " ", result).strip()
               if removed and safe_replacement:
                   result = (result + " " + safe_replacement).strip()
               if removed:
@@ -1990,6 +1996,15 @@ jobs:
                   excerpt_text = _extract_labeled_section(value, "ARTIST-APPROVED SONG EXCERPT")
                   if excerpt_text and "PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE" not in excerpt_text.upper():
                       missing.append("PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE")
+                  visual_source = _extract_labeled_section(value, "VISUAL SOURCE")
+                  if "OFFICIAL CATALOGUE COVER ARTWORK ONLY" not in visual_source.upper():
+                      missing.append("OFFICIAL COVER-ART-ONLY VISUAL SOURCE")
+                  visual_fields = " ".join(
+                      _extract_labeled_section(value, label)
+                      for label in ("OPENING FRAME", "FIRST-SECOND HOOK", "SHOT-BY-SHOT VISUAL SEQUENCE", "ON-SCREEN TEXT", "END CARD")
+                  )
+                  if re.search(r"(?i)\b(?:sunrise|coffee|city skyline|silhouette|guitar|crowd|stage|beach|window|morning commuters|radio dial|artist playing|street scene)\b", visual_fields):
+                      missing.append("UNAPPROVED OR INVENTED VISUAL SCENE")
                   if missing:
                       issues.append(field + " / " + field + " (missing full video brief components: " + ", ".join(missing) + ")")
               return issues
