@@ -1,1 +1,1 @@
-One-shot live Groq audit after fixing press title normalizer definition order and complete-sentence fallback. Remove after run.
+One-shot live test: full 19 strategic Social Bible laws restored to Groq context; long-form YouTube Video description must meet the 3,800-character Bible minimum. Remove this trigger after this run.
