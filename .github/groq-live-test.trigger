@@ -1,0 +1,1 @@
+One-shot live validation from Social main: GPT-OSS 120B campaign writer, all 19 strategic Bible laws, YouTube description target 4,200-4,800 characters with hard 3,800 minimum, distinct platform assets, separate Qwen press release. Remove after run.
