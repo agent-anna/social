@@ -533,7 +533,7 @@ jobs:
               "Include every exact heading from the supplied videoBriefRequirements list and fill each with usable production detail. "
               "Use the exact catalogue ID and complete song title. "
               "For the song-excerpt section, if no approved time range is supplied, write PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE. "
-              "Use official artwork and approved typography only; do not invent performance footage, locations, lyrics or song timecodes. "
+              "Use the official catalogue CD-cover artwork as the only visual source unless actual artist-supplied footage or photos are explicitly attached to this campaign. Do not invent scenery, props, people, locations, lighting, performances, camera actions, lyrics or song timecodes. Mark every unprovided source as PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE. "
               "Reels and Shorts must have different first-eight-word hooks, opening frames, visual concepts, shot sequences and publishable copy. "
           )
 
@@ -1486,7 +1486,11 @@ jobs:
               r"violin|strings|horn section|horns|percussion|chords?|backing vocals?|lead vocals?|"
               r"vocals?|singing|melody|lyricism|lyrical|cadence|chord progression|harmonies|instrumentation|vocal delivery|melodic|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
               r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
-              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem)\b",
+              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem|"
+              r"rock|pop|indie|country|folk|dance|electronic|metal|punk|jazz|blues|reggae|hip[- ]hop|rap|soul|alternative|"
+              r"upbeat|uplifting|melancholic|somber|joyful|romantic|aggressive|nostalgic|optimistic|hopeful|feel[- ]good|"
+              r"timeless|effortless|charm|glow|sunrise|sunlit|morning|first note|opening line|opening chord|lyrics?|verse|chorus|"
+              r"early[- ]morning|quiet optimism|fresh start|perfect lift[- ]off)\b",
               re.I
           )
 
@@ -1516,7 +1520,7 @@ jobs:
           _safe_editorial_replacements = {
               "djIntro": f"Hey listeners, Vegch Anna here on DVS RADIO. Today's SINGLE OF THE DAY is Martin Strayd with {title}. Give it a listen and decide what it means to you. Buy the MP3, keep it, share your purchased copy for noncommercial purposes.",
               "tiktok": f"Martin Strayd's {title}: what did the title make you expect, and what did the song leave you thinking about? Listen and tell us.",
-              "instagram": f"Some titles stay with you before the first note. Save this thought for the next time you need a little perspective: {title} by Martin Strayd.",
+              "instagram": f"Some titles stay with you before you press play. Save this thought for the next time you need a little perspective: {title} by Martin Strayd.",
               "x": f"Can a song title change the way you hear a day? Martin Strayd - {title}. What does it suggest to you?",
               "facebook": f"Veg Anna here. Martin Strayd's {title} is today's SINGLE OF THE DAY. What memory or moment does that title bring to mind? Search the exact title and artist wherever you listen.",
               "reels": "Show the exact song title. Use only artist-approved artwork and footage; leave the song excerpt pending artist approval.",
@@ -1590,7 +1594,7 @@ jobs:
           if _press_sound_claim_removed:
               _press_parts_for_sound_check.insert(
                   _signoff_index_for_sound_check,
-                  "The song is presented under its complete catalogue title, with its meaning left open to the listener."
+                  f"The complete catalogue title, “{title}”, is the starting point for this feature, not a verdict on its meaning. It can be read as an invitation, a question or a statement; each listener can decide which reading fits. This campaign leaves that interpretation open rather than assigning the artist an unverified backstory or telling listeners what they should hear. The exact title remains the guide for finding the work and forming a personal response."
               )
           final_d["press"] = "\n\n".join(_press_parts_for_sound_check)
 
