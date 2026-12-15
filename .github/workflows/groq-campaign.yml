@@ -41,8 +41,8 @@ jobs:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [[ "$GITHUB_REF_NAME" != "main" && "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" ]]; then
-            echo "::error::Groq generation is allowed only on main or the explicitly approved draft review branch. No other branch may run."
+          if [[ "$GITHUB_REF_NAME" != "fix/groq-prompt-budget" ]]; then
+            echo "::error::Draft Groq generation is allowed only on fix/groq-prompt-budget. Production main and every other branch are blocked."
             exit 1
           fi
       - name: Checkout repo
@@ -1168,14 +1168,9 @@ jobs:
                               return following.strip().strip('"')
               raise RuntimeError("The Press Release Standard is missing its approved anchor: " + label)
           press_only_system = (
-              "You are Agent Anna, the senior international press editor for Martin Strayd / STRAYD. "
-              "Follow the complete Press Release Standard supplied below. The workflow owns the recurring campaign headline, verified artist biography, international radio fact, destinations and presenter sign-off. "
-              "Never include masters, publishing, ownership, licensing, royalty, permissions or rights-management statements in the press release. "
-              "Write only the song-specific editorial story in exactly two substantial paragraphs, totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words, separated by one blank line. "
-              "The workflow inserts the approved standfirst; do not generate or rewrite it. "
-              "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
-              "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
-              "The final A4 layout reserves 60mm cover artwork and a destination block; keep the story within the supplied editorial word range. "
+              "You are Agent Anna, the press editor. The complete canonical Press Release Standard below is authoritative. "
+              "Write only the song-specific editorial story field; the workflow assembles the remaining approved release elements. "
+              "The story field must contain approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words in exactly two substantial paragraphs, as required by the supplied standard. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
               "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
           )
@@ -1192,12 +1187,8 @@ jobs:
               "song_story_instruction": str(_story_word_min) + "-" + str(_story_word_max) + " words, exactly two substantial paragraphs. Make this selected song the editorial centre. Use confirmed song facts or clearly labelled interpretation only."
           }
           press_only_user = (
-              "Write the song_story field only. The workflow inserts the standfirst, verified artist biography, verified international radio fact, campaign headline, destinations and sign-off. "
-              "Do not write about masters, publishing, ownership, licensing, royalties, permissions or rights. "
-              "Do not mention a paid MP3 bundle or payment unless campaign.support_cta is true; if true, use only the supplied canonical support_destination and state that buyers may share the MP3 they purchased for noncommercial purposes only. Never imply commercial, advertising, brand, sync, sublicensing or AI-training rights. "
-              "The song is an existing catalogue work featured today, not a new release. Do not mention its original releaseDate or imply a premiere, debut or release today. "
-              "Do not invent song history, lyrics, sound, recording details, achievements, countries, stations or listener reactions. "
-              "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
+              "Return JSON only, containing the requested song_story field. "
+              "The workflow inserts the other approved release elements.\n" + json.dumps(press_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
               "model": "openai/gpt-oss-20b",
@@ -2080,19 +2071,23 @@ jobs:
                   "support_destination": support_destination if support_cta else None,
                   "platforms_to_rewrite": repair_platforms,
                   "video_brief_rule": video_brief_context if any(field in required_video_labels for field in repair_targets) else None,
+                  "canonical_originality_laws": "\n\n".join(
+                      extract_social_section(name) for name in (
+                          "5. Originality law - mandatory, measurable",
+                          "5A. Daily originality across campaign dates - mandatory"
+                      )
+                  ),
                   "distinctness_pairs": distinctness_pairs,
                   "current_assets_to_rewrite": {field: final_d[field] for field in repair_targets},
                   "reference_drafts": {field: final_d[field] for field in reference_fields},
                   "repair_reasons": _similarities
               }
               repair_system = (
-                  "You are Agent Anna's targeted originality repair editor. The first pass already applied the full Social and Songs Bible; do not resend or restate those rules. "
-                  "Rewrite only the requested asset fields. Use the exact per-platform Bible rule and limits supplied in platforms_to_rewrite. "
-                  "Make each target genuinely distinct from its reference_drafts in hook, information order, rhythm, vocabulary and audience action. "
-                  "Use only confirmed_song_facts and supplied approved campaign data; do not invent facts. "
-                  "Respect support_cta: include a bundle/payment ask only when true and use only support_destination. "
-                  "For Reels and Shorts, follow the supplied video_brief_rule as the authority; never replace the complete brief with only a caption or voiceover. "
-                  "When distinctness_pairs are supplied, the paired assets must differ in their first eight editorial words, opening hook/frame, visual concept, shot sequence, on-screen text and publishable copy. "
+                  "You are Agent Anna's targeted asset repair editor. Rewrite only the requested fields. "
+                  "Treat canonical_originality_laws and the supplied per-platform Bible sections as the editorial authority; do not substitute summaries or templates. "
+                  "Use confirmed_song_facts and the supplied approved campaign data as the only song-specific factual inputs. "
+                  "For Reels and Shorts, preserve every required component in video_brief_rule. "
+                  "When distinctness_pairs are supplied, ensure the paired outputs satisfy the supplied canonical originality laws and distinctness checks. "
                   "Return one JSON object with only the exact requested keys. Every value must be one plain-text string. No Markdown fences or prose outside JSON; escape quotes and line breaks correctly."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
