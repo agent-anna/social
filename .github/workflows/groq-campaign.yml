@@ -922,7 +922,7 @@ jobs:
                           "type": "json_schema",
                           "json_schema": {
                               "name": "strayd_daily_campaign",
-                              "strict": True,
+                              "strict": False,
                               "schema": {
                                   "type": "object",
                                   "properties": response_properties,
