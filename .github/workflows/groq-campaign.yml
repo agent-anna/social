@@ -275,6 +275,18 @@ jobs:
                       kept_paragraphs.append(cleaned)
               return "\n\n".join(kept_paragraphs)
 
+          def flatten_campaign_value(value):
+              if isinstance(value, str):
+                  return value
+              if isinstance(value, dict):
+                  return "\\n".join(
+                      str(key).replace("_", " ").replace("-", " ").upper() + ": " + flatten_campaign_value(item)
+                      for key, item in value.items() if item is not None
+                  )
+              if isinstance(value, list):
+                  return "\\n".join("- " + flatten_campaign_value(item) for item in value if item is not None)
+              return "" if value is None else str(value)
+
           def extract_fields(src):
               txt = dash_clean(src)
               if not txt:
@@ -284,7 +296,7 @@ jobs:
                   try:
                       obj = json.loads(m.group(0), strict=False)
                       if isinstance(obj, dict):
-                          return {str(k).strip(): str(v) for k, v in obj.items() if isinstance(v, str)}
+                          return {str(k).strip(): flatten_campaign_value(v) for k, v in obj.items()}
                   except Exception:
                       pass
               keys = ["djIntro", "press", "x", "tiktok", "instagram", "facebook", "reels", "shorts", "ytTitle", "ytDesc"]
@@ -486,6 +498,7 @@ jobs:
                   "5. Originality law",
                   "5A. Daily originality across campaign dates - mandatory",
                   "8. Spoken-readiness and later radio dialogue",
+                  "11. Rights, publishing and final approval",
                   "10. Visual identity"
               )
               and not name.startswith("LAW #")
@@ -720,7 +733,7 @@ jobs:
               usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-20b",
                   "prompt_tokens": int(usage.get("prompt_tokens") or 0),
                   "completion_tokens": int(usage.get("completion_tokens") or 0),
                   "total_tokens": int(usage.get("total_tokens") or 0),
@@ -920,7 +933,7 @@ jobs:
               api_error = ""
               try:
                   request_body = json.dumps({
-                      "model": "qwen/qwen3.8-27b",
+                      "model": "openai/gpt-oss-20b",
                       "messages": [
                           {"role": "system", "content": sys_msg},
                           {"role": "user", "content": usr_msg}
@@ -931,7 +944,7 @@ jobs:
                           "type": "json_schema",
                           "json_schema": {
                               "name": "strayd_daily_campaign",
-                              "strict": True,
+                              "strict": False,
                               "schema": {
                                   "type": "object",
                                   "properties": response_properties,
@@ -940,10 +953,10 @@ jobs:
                               }
                           }
                       },
-                      "max_tokens": 1500
+                      "max_tokens": 1300
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1500")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1300")
                   if len(request_body) > 100000 or estimated_input_tokens > 24000:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 100 KB / 24,000 estimated input-token safety budget.")
                   import time
@@ -1107,7 +1120,7 @@ jobs:
               "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
-              "model": "openai/gpt-oss-20b",
+              "model": "qwen/qwen3.8-27b",
               "messages": [
                   {"role": "system", "content": press_only_system},
                   {"role": "user", "content": press_only_user}
@@ -1222,7 +1235,7 @@ jobs:
           _press_usage_record = {
               "date": local_today.isoformat(),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "model": "openai/gpt-oss-20b",
+              "model": "qwen/qwen3.8-27b",
               "prompt_tokens": int(_press_usage.get("prompt_tokens") or 0),
               "completion_tokens": int(_press_usage.get("completion_tokens") or 0),
               "total_tokens": int(_press_usage.get("total_tokens") or 0),
