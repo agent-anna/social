@@ -11,6 +11,7 @@ const contractWorkflow = await readFile(new URL("../.github/workflows/social-con
 const previewWorkflow = await readFile(new URL("../.github/workflows/social-maker-preview.yml", import.meta.url), "utf8");
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/groq-campaign.yml", import.meta.url), "utf8");
+const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
 const socialBible = await readFile(new URL("../bible/SOCIAL-BIBLE.md", import.meta.url), "utf8");
 const pressStart = socialBible.indexOf("# PART II — PRESS RELEASE STANDARD");
@@ -581,7 +582,8 @@ test("the Groq workflow rejects unsupported run modes instead of silently fallin
 
 test("the service worker refreshes the app shell from network before using offline cache", () => {
   assert.doesNotThrow(() => new vm.Script(serviceWorker));
-  assert.match(serviceWorker, /strayd-stage1-shell-v3/);
+  assert.match(serviceWorker, /social-maker-shell-v4/);
+  assert.match(serviceWorker, /strayd-stage1-shell-/);
   assert.match(serviceWorker, /self\.skipWaiting\(\)/);
   assert.match(serviceWorker, /self\.clients\.claim\(\)/);
   assert.match(serviceWorker, /fetch\(request, \{ cache: isAppShell \? "no-cache" : "default" \}\)/);
@@ -728,6 +730,12 @@ test("legacy catalogue URL prefixes are resolved centrally, not duplicated in so
   assert.match(socialBible, /does not grant commercial, advertising, brand, sync, sublicensing or AI-training rights/);
 });
 
+
+test("Social app uses main-branch campaign wording and independently runnable MP3 jobs", () => {
+  assert.doesNotMatch(html, /isolated branch workflow|isolated branch Actions run/i);
+  assert.match(html, /Social main-branch workflow/);
+  assert.doesNotMatch(ttsWorkflow, /^\s*concurrency:/m, "manual MP3 jobs must not be serialized by a workflow concurrency lock");
+});
 
 test("Groq result handoff is bound to the exact run and dispatch seed", () => {
   assert.match(html, /result\.run_id/);
