@@ -369,7 +369,8 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.doesNotMatch(groqWorkflow, /Use ASCII hyphens only; do not put dates in social posts/);
   assert.doesNotMatch(groqWorkflow, /video_component_instruction/);
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
-  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
+  assert.match(groqWorkflow, /video_heading not in section_names/);
+  assert.doesNotMatch(groqWorkflow, /campaignSubsections/);
 });
 test("the Groq prompt receives full laws and only the exact operational Bible excerpts within budget", () => {
   const extractSection = (source, headingName) => {
@@ -410,11 +411,6 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   };
   const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const videoSubsection = extractSubsection(
-    socialBible,
-    "4A. Reels and Shorts - promotional video, not playback selection",
-    "Required video-production brief structure"
-  );
   const paragraphAnchors = campaignManifest.campaignParagraphs[campaignManifest.platformPsychologyFile];
   const sourceRows = socialBible.split(String.fromCharCode(10));
   const selectedParagraphs = paragraphAnchors.map(anchor => {
@@ -437,7 +433,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     ...songsParagraphs,
     extractSection(songsBible, "5. Classification boundaries")
   ];
-  const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
+  const context = [...socialSections, ...selectedParagraphs, ...voiceContext, ...songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(campaignManifest.videoBriefRequirements.reels.includes("9:16"));
   assert.ok(campaignManifest.videoBriefRequirements.reels.includes("PUBLISHABLE CAPTION:"));
@@ -467,7 +463,13 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(context, /Do not read dates, copyright footers or metadata/);
   assert.match(context, /Groq may use only `verified` entries as factual claims/);
   assert.match(context, /Discovery suggestions .* are creative prompts, not proof/);
-  assert.doesNotMatch(context, /## 4B\. Hashtag requirement/);
+  assert.match(context, /## 4B\. Hashtag requirement - mandatory for publishable social copy/);
+  assert.match(context, /## 6\. Ethical promotional click psychology/);
+  assert.match(context, /## 7\. Song facts, artist facts and discovery/);
+  assert.match(context, /## 8\. Spoken-readiness and later radio dialogue/);
+  assert.match(context, /## 10\. Visual identity/);
+  assert.match(context, /## 2\. Authority and source of truth/);
+  assert.match(context, /## 3\. The campaign's psychological sequence/);
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
   assert.match(context, /sourceType.*describes the catalogue source class/i);
