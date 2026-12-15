@@ -80,11 +80,9 @@ test("new artist-approved source categories remain selectable without app or sch
   assert.equal(catalogueSchema.$defs.song.properties.sourceType.type, "string");
   assert.equal(catalogueSchema.$defs.song.properties.sourceType.minLength, 1);
   assert.match(songsBible, /social_only.*live_recording.*artist_material/);
-  assert.ok(html.includes("function populateCatalogueFilter()"));
-  assert.ok(html.includes("populateCatalogueFilter();"));
-  assert.ok(html.includes("types=[...new Set("));
+  assert.doesNotMatch(html, /catalogueFilter|populateCatalogueFilter|RELEASE CLASS/);
   const start = html.indexOf("function validateMasterCatalogue(data){");
-  const end = html.indexOf("function populateCatalogueFilter()", start);
+  const end = html.indexOf("function renderSongList", start);
   const context = vm.createContext({});
   vm.runInContext(html.slice(start, end), context);
   for (const sourceType of ["social_only", "live_recording", "artist_material", "future_artist_category"]) {
@@ -323,7 +321,7 @@ test("explicit Social song selection is resolved against the Social master catal
 test("Social artwork picker reads the one Social master catalogue without Radio filtering", () => {
   assert.match(html, /CATALOG_PATH="data\/catalog\.json"/);
   assert.match(html, /MASTER SONG JSON/);
-  assert.match(html, /catalogueFilter/);
+  assert.doesNotMatch(html, /catalogueFilter|populateCatalogueFilter|RELEASE CLASS|Source type:/);
   assert.doesNotMatch(html, /radioFilter|RADIO OFF|radio-controls\.json|radio-schedule\.json/);
   assert.match(html, /button\.dataset\.songId/);
   assert.match(html, /song\.art/);
