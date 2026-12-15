@@ -98,7 +98,17 @@ function validate(data){
  return data;
 }
 async function loadJson(url){const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Could not load "+url+" ("+response.status+")");return response.json()}
-function artwork(song){return typeof song.art==="string"&&/^https:\/\//i.test(song.art)?song.art:""}
+async function loadText(url){const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Could not load "+url+" ("+response.status+")");return response.text()}
+let socialBible="";
+function bibleValue(label){const line=socialBible.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():""}
+function artwork(song){
+ let url=typeof song.art==="string"&&/^https:\/\//i.test(song.art)?song.art:"";
+ for(const [oldLabel,newLabel] of [["Legacy artwork prefix","Canonical artwork base"],["Legacy artist portal prefix","Canonical artist portal base"]]){
+  const old=bibleValue(oldLabel),fresh=bibleValue(newLabel);
+  if(old&&fresh&&url.startsWith(old))url=fresh+url.slice(old.length);
+ }
+ return url;
+}
 function filtered(){
  const query=$("search").value.trim().toLowerCase(),type=$("sourceFilter").value;
  return catalogue.songs.filter(song=>(song.title+" "+song.id+" "+(song.sourceType||"")).toLowerCase().includes(query)&&(type==="all"||song.sourceType===type));
@@ -221,6 +231,8 @@ async function saveSocialEligibility(){
  setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. Review the branch and merge it into main to activate the changes in the live Social Maker.");
 }
 async function init(){
+ socialBible=await loadText(raw("main","bible/SOCIAL-BIBLE.md"));
+ if(!bibleValue("Legacy artwork prefix")||!bibleValue("Canonical artwork base"))throw Error("Social Bible is missing the canonical artwork URL rules. No artwork URLs were guessed.");
  catalogue=validate(await loadJson(raw(BRANCH,CATALOG_PATH)));
  publishedCatalogText=JSON.stringify(catalogue);
  selectedIds=new Set(catalogue.songs.filter(song=>song.socialEnabled!==false).map(song=>song.id));
