@@ -41,7 +41,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'remove live-test trigger')
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'remove live-test trigger') }}
     runs-on: ubuntu-latest
     steps:
       - name: Refuse production-branch execution
