@@ -128,7 +128,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
-  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1200/, "main campaign output reservation must fit the connected Groq TPM ceiling");
+  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1500/, "main campaign output reservation must fit the connected Groq TPM ceiling");
   assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,700}"strict": True/, "main campaign uses the proven strict structured-output contract");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
@@ -406,13 +406,14 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       "2A. Verified international radio reach",
       "6. Ethical promotional click psychology",
       "4B. Hashtag requirement - mandatory for publishable social copy",
+      "5. Originality law",
       "5A. Daily originality across campaign dates - mandatory",
       "8. Spoken-readiness and later radio dialogue",
       "10. Visual identity"
     ].includes(name))
     .filter(name => !name.startsWith("LAW #"));
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const dailyOriginality = "DAILY ORIGINALITY LAW (condensed from Social Media Bible section 5A): Write every day's five core written platforms from a fresh song-specific angle and confirmed context. Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. Always apply the within-day originality gate. Shared verified factual anchors are allowed. Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. Strategy: make each song a fresh entry into the wider STRAYD scene via verified destinations; use natural SEO and AI-discoverable context; adapt verified ideas to each platform without copying captions; sequence attention, trust, engagement, streaming and direct support.";
+  const dailyOriginality = "DAILY ORIGINALITY LAW (condensed from Social Media Bible sections 5 and 5A): Write every day's five core written platforms from a fresh song-specific angle and confirmed context. Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. Keep each platform genuinely native; never recycle one caption with only tags or format changed. Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. Always apply the within-day originality gate. Shared verified factual anchors are allowed. Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. Strategy: make each song a fresh entry into the wider STRAYD scene via verified destinations; use natural SEO and AI-discoverable context; adapt verified ideas to each platform without copying captions; sequence attention, trust, engagement, streaming and direct support.";
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
   const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
