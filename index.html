@@ -604,7 +604,7 @@ function campaignRequest(){
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
  const campaign=campaignRequest(),selectedIds=campaign.platforms.map(platform=>platform.id),expectedSongId=String(campaign.song.id||""),expectedSongTitle=String(campaign.song.title||""),started=Date.now(),seed=String(started),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
- const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:campaign.voice,seed,campaign_json:JSON.stringify(campaign)}};
+ const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:campaign.voice,seed,campaign_json:JSON.stringify(campaign),home_catalogue_ref:HOME_BRANCH}};
  const d=await fetch(REPO_API+"/actions/workflows/groq-campaign.yml/dispatches",{method:"POST",headers,body:JSON.stringify(body)});
  if(!d.ok)throw Error("GitHub rejected the Groq request ("+d.status+"): "+(await d.text()).slice(0,300));
  $("aiStatus").textContent="Groq request accepted. Waiting for the isolated branch workflow…";updateProgress("GROQ ACCEPTED / WAITING FOR RUNNER",20,"social");
