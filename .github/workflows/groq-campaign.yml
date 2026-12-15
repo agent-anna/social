@@ -438,7 +438,8 @@ jobs:
           support_destination = press_destinations.get("MP3 + cover art bundle", "") if support_cta else ""
           artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
           confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
-          radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "Verified world radio reach"))
+          _radio_reach_section = read_markdown_section(profile_path, "Verified world radio reach")
+          radio_reach = dash_clean(campaign.get("radio_reach") or next((line for line in _radio_reach_section.splitlines() if line.strip()), ""))
           artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("DVS RADIO / STRAYD SCENE") or "")
           if not artist_context or not radio_reach or not artist_hub:
               raise RuntimeError("Campaign is missing verified artist biography, radio reach or the Social-owned DVS RADIO destination.")
@@ -1202,10 +1203,10 @@ jobs:
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
               "The final A4 layout reserves 60mm cover artwork and a destination block; keep the story within the supplied editorial word range. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
-              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
+              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + radio_reach
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
-          approved_radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
+          approved_radio_reach = radio_reach
           press_brief = {
               "campaign": campaign_brief,
               "approved_artist_biography_verbatim": approved_artist_bio,
@@ -1248,6 +1249,9 @@ jobs:
               "max_tokens": 700
           }, ensure_ascii=False).encode("utf-8")
           import time
+          if int(usage_data.get("total_tokens") or 0) >= 2500:
+              print("Press generation waiting 65 seconds for the prior Groq request to clear the shared 8,000 TPM window.")
+              time.sleep(65)
           _press_started = time.perf_counter()
           _press_req = urllib.request.Request(
               api_url,
