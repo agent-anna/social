@@ -68,7 +68,7 @@ input[type=search],input[type=password]{width:100%;padding:13px;border-radius:9p
 </main>
 <script>
 "use strict";
-const OWNER="agent-anna",REPO="social",BRANCH="cleanup/two-bibles-one-catalogue";
+const OWNER="agent-anna",REPO="social",BRANCH=window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main";
 const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/data/catalog.json";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/data/catalog.json";
 const $=id=>document.getElementById(id);
