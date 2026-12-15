@@ -190,8 +190,9 @@ function pressDestinations(rights,includeBundle=false){
  return links.filter(m=>includeBundle||!/^MP3 \+ cover art bundle$/i.test(m[1].trim())).map(m=>m[1]+": "+m[2]).join("\n");
 }
 function buildFallbackDjIntro(song){
- const title=song.title,artist=catalogueArtist();
- return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+". That's the complete song title, exactly as it appears in the catalogue. I won't tell you what it has to mean - the song gets to make its own case. Have a listen, decide what stays with you, and explore the wider STRAYD catalogue at "+radioUrl+". Buy the MP3, keep it, share your purchased copy for noncommercial purposes. I'm Veg Anna - stay with us for the next daily discovery.";
+ const title=song.title,artist=catalogueArtist(),plays=getSongBibleInfo(song).radioPlays;
+ const proof=plays.length?" Its verified radio history includes "+plays.map(p=>p.station+" in "+p.country+" on "+p.date).join("; ")+".":"";
+ return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+"."+proof+" That's the complete song title, exactly as it appears in the catalogue. I won't tell you what it has to mean - the song gets to make its own case. Have a listen, decide what stays with you, and explore the wider STRAYD catalogue at "+radioUrl+". Buy the MP3, keep it, share your purchased copy for noncommercial purposes. I'm Veg Anna - stay with us for the next daily discovery.";
 }
 function fallbackHashtags(platformId,song){
  const platform=platforms.find(item=>item.id===platformId),rule=platform?platformRule(platform):{hashtags:0};
@@ -234,7 +235,268 @@ function buildFallbackPressRelease(song){
  const artistRadioContext=[bio,reach].filter(Boolean).join(" ");
  const angle=String($("aiAngle")?.value||$("angle")?.value||"").trim();
  const description=String(song.description||"").trim();
- const story=fallbackPressStory(title,angle||description,artist);
+ const songEvidence=getSongBibleInfo(song),radioStory=songEvidence.radioPlays.map(p=>"verified radio play: "+p.station+" ("+p.country+"), "+p.date+(p.programme&&p.programme!=="unknown"?", "+p.programme:"")).join("; ");
+ const story=fallbackPressStory(title,angle||description||radioStory,artist);
+ const destinationBlock=pressDestinations(rights,outputEnabled("bundle"));
+ const apple=song.platforms?.appleMusic||{},appleUrl=String(apple.url||"").trim(),appleTrackId=String(apple.trackId||"").trim();
+ const appleTrackUrl=/^https:\/\/music\.apple\.com\//i.test(appleUrl)&&/^\d+$/.test(appleTrackId)&&new RegExp("[?&]i="+appleTrackId+"(?:&|$)").test(appleUrl);
+ const youtubeUrl=String(song.youtube||"").trim();
+ const singleDestination=appleTrackUrl?"LISTEN TO THE SINGLE - APPLE MUSIC: "+appleUrl:/^https:\/\/(?:www\.)?youtube\.com\//i.test(youtubeUrl)||/^https:\/\/youtu\.be\//i.test(youtubeUrl)?"WATCH THE OFFICIAL SONG VIDEO: "+youtubeUrl:"";
+ const destinations=[singleDestination,destinationBlock].filter(Boolean).join("\n");
+ const programmeContext="The Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY, bringing each edition to listeners through DVS RADIO.";
+ const closing="Today's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.";
+ const required=[releaseMarker,campaignHeadline,subhead,standfirst,signoff,discovery,artistRadioContext,destinations,story];
+ const missing=required.map((value,index)=>({index,value:String(value||"").trim()})).filter(item=>!item.value);
+ if(missing.length)throw Error("The current Press Release Standard, approved artist facts or canonical destinations are incomplete. Missing required press fields: "+missing.map(item=>item.index).join(", ")+". The offline release was not replaced.");
+ const paragraphs=[releaseMarker,date,campaignHeadline,subhead,standfirst,story,artistRadioContext,programmeContext,signoff,discovery,destinations,closing];
+ return paragraphs.filter(Boolean).join("\n\n");
+}
+function fillStarterExtras(){
+ if(!selected)return;
+ if(!$("djIntro").value.trim())$("djIntro").value=buildFallbackDjIntro(selected);
+ if(!$("pressEditor").value.trim())$("pressEditor").value=buildFallbackPressRelease(selected);
+}
+function buildDrafts(song){
+ const title=String(song.title||"").trim(),artist=catalogueArtist(),radio=radioUrl;
+ <!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808">
+<title>STRAYD // Social Maker</title>
+<link rel="stylesheet" href="./social-maker.css"></head><body>
+<header><div class="brand">STRAYD <span>//</span> SOCIAL MAKER</div><div class="sub">INDEPENDENT SOCIAL CAMPAIGN STUDIO · MANUAL RELEASE</div></header>
+<main>
+<section class="booth-head"><div><div class="eyebrow">STRAYD // CAMPAIGN OPERATIONS</div><h1>THE SOCIAL CAMPAIGN BOOTH</h1><p class="subline">One song. One voice. Your selected channels. Human approval before anything is published.</p></div><div class="head-status"><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="videoCount">2 BIBLES · SOCIAL-OWNED</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">MANUAL RELEASE ONLY</span></div></section>
+<div id="sourceStatus" class="status" role="status" aria-live="polite">Loading the catalogue and campaign rules…</div>
+<nav class="step-tabs" role="tablist" aria-label="Campaign stages">
+<button type="button" class="step-tab active" data-tab-target="select" role="tab" id="tabButtonSelect" aria-controls="tabSelect" aria-selected="true" tabindex="0"><span class="step-no">01</span><span><strong>SELECT</strong><small>Song & artwork</small></span></button>
+<button type="button" class="step-tab" data-tab-target="configure" role="tab" id="tabButtonConfigure" aria-controls="tabConfigure" aria-selected="false" tabindex="-1"><span class="step-no">02</span><span><strong>CONFIGURE</strong><small>Voice & channels</small></span></button>
+<button type="button" class="step-tab" data-tab-target="produce" role="tab" id="tabButtonProduce" aria-controls="tabProduce" aria-selected="false" tabindex="-1"><span class="step-no">03</span><span><strong>PRODUCE</strong><small>Campaign assets</small></span></button>
+</nav>
+<section class="tab-panel active" data-tab-panel="select" id="tabSelect" role="tabpanel" aria-labelledby="tabButtonSelect" tabindex="-1">
+<div class="section-kicker">STAGE 01 / SOURCE MATERIAL</div><div class="section-heading"><div><h2>Choose your record</h2><p>Browse the Social-owned master catalogue. Song identity and canonical artwork references come directly from one JSON source.</p></div></div>
+<div class="catalogue-sourcebar"><div><strong>ONE SOCIAL CATALOGUE / TWO BIBLES</strong><span>This Social repository owns the master song JSON, Songs Bible and Social Media Bible. No Home or Radio repository is required to run this studio.</span></div><div class="catalogue-source-links"><a href="https://github.com/agent-anna/social/blob/main/bible/SOCIAL-BIBLE.md" target="_blank" rel="noopener noreferrer">SOCIAL MEDIA BIBLE ↗</a><a href="https://github.com/agent-anna/social/blob/main/bible/SONGS-BIBLE.md" target="_blank" rel="noopener noreferrer">SONGS BIBLE ↗</a><a href="https://github.com/agent-anna/social/blob/main/data/catalog.json" target="_blank" rel="noopener noreferrer">MASTER SONG JSON ↗</a><a href="./operator-admin.html" aria-label="Open the separate Social catalogue selection and advanced admin page">SOCIAL CATALOGUE SELECTION / ADVANCED ADMIN ↗</a></div></div><div class="record-booth"><section class="record-browser" aria-label="Visual STRAYD record catalogue"><div class="catalogue-search"><label for="songSearch">SEARCH YOUR STRAYD RECORDS</label><input id="songSearch" type="search" placeholder="Find a song by title or catalogue ID…" autocomplete="off"><span class="small" id="songHelp">Select the original CD artwork or complete title. The large preview shows the exact master-catalogue record.</span><p class="small" id="catalogueResults" role="status" aria-live="polite">Loading the master catalogue…</p></div><div id="songGrid" class="record-grid" role="group" aria-label="Song artwork and title choices" tabindex="0"><p class="small">Loading STRAYD record artwork…</p></div><select id="songSelect" class="visually-hidden-select" tabindex="-1" aria-hidden="true"></select></section><aside class="record-feature"><div class="feature-label">NOW SELECTED</div><div id="songDetails" class="song hero-song" aria-live="polite"><div class="meta">Original artwork appears here.</div><div><h3>No song selected</h3><p class="meta">Choose a record from the artwork gallery.</p></div></div></aside></div>
+<div class="brief-strip"><div><label for="objective">CAMPAIGN OBJECTIVE</label><select id="objective"><option value="discovery">Discover the song and STRAYD scene</option><option value="conversation">Start a real conversation</option><option value="identity">Build listener identity and connection</option><option value="return">Encourage listeners to return</option></select></div><div><label for="angle">CONFIRMED EDITORIAL ANGLE (OPTIONAL)</label><input id="angle" type="text" placeholder="Only add a fact or angle you know is true"></div></div>
+<div class="tab-footer"><span class="small">01 / 03 · Select the exact song before moving on.</span><button type="button" data-go-tab="configure">NEXT: VOICE & CHANNELS →</button></div>
+</section>
+<section class="tab-panel" data-tab-panel="configure" id="tabConfigure" role="tabpanel" aria-labelledby="tabButtonConfigure" tabindex="-1" hidden>
+<div class="section-kicker">STAGE 02 / VOICE & DISTRIBUTION PLAN</div><div class="section-heading"><div><h2>Choose the presenter voice</h2><p>One selected voice is used for spoken campaign assets. TEST VOICE and READ play directly; MP3 export is optional.</p></div><span class="pill" id="voiceCount">VOICE CATALOGUE / LOADING</span></div>
+<div class="voice-layout"><div class="voice-console"><label for="voiceSearch">FIND A VOICE BY NAME OR COUNTRY</label><input id="voiceSearch" type="search" placeholder="Search voice name or country"><label for="voiceGender">VOICE TYPE</label><select id="voiceGender"><option value="all">ALL VOICES</option><option value="Female">FEMALE VOICES</option><option value="Male">MALE VOICES</option></select><label for="voiceSelect">CHOOSE YOUR PRESENTER</label><select id="voiceSelect"><option value="">Loading voice choices…</option></select><p id="voiceStatus" class="small" role="status" aria-live="polite">Loading international voice choices…</p><label for="delivery">PRESENTER DELIVERY</label><select id="delivery"><option value="natural">Natural presenter</option><option value="warm">Warm broadcast</option><option value="bright">Bright and energetic</option><option value="calm">Late-night calm</option></select><label for="voiceTestText">VOICE TEST SCRIPT</label><textarea id="voiceTestText" rows="3">Hello, I'm Veg Anna. Welcome to The Daily Very Show. This is a quick voice check for the STRAYD campaign booth.</textarea><div class="row"><button id="testVoice" type="button">TEST VOICE</button><button id="stopPreview" class="secondary" type="button">STOP</button><button id="refreshVoices" class="secondary" type="button">RELOAD VOICE LIST</button></div><audio id="audioPreview" preload="none" aria-label="Selected voice test"></audio><p id="ttsStatus" class="small" role="status" aria-live="assertive" tabindex="-1">Choose a voice and press TEST VOICE to hear it.</p></div>
+<div class="distribution-console"><div class="section-kicker">REQUIRED ASSETS / SELECT SOCIAL CHANNELS</div><p class="small">The SINGLE OF THE DAY press release and short DJ intro are always included. Choose any combination of social channels; only selected channels are sent to Groq and generated. The optional MP3 bundle CTA is off unless you select it.</p><div class="output-checks">
+<div class="output-check required-output" role="note" aria-label="Press release required and always included"><span aria-hidden="true">✓</span><span><strong>PRESS RELEASE - REQUIRED</strong><small>Editorial / A4 publication</small></span></div>
+<label class="output-check"><input type="checkbox" id="outBundle"><span><strong>OPTIONAL MP3 + COVER ART BUNDLE CTA</strong><small>Paid purchase link / off by default</small></span></label>
+<label class="output-check"><input type="checkbox" id="outTiktok" checked><span><strong>TIKTOK</strong><small>Discovery / conversation</small></span></label>
+<label class="output-check"><input type="checkbox" id="outX" checked><span><strong>X</strong><small>Point of view / timely thought</small></span></label>
+<label class="output-check"><input type="checkbox" id="outYoutube" checked><span><strong>YOUTUBE VIDEO</strong><small>Search / context / trust</small></span></label>
+<label class="output-check"><input type="checkbox" id="outInstagram" checked><span><strong>INSTAGRAM</strong><small>Identity / saves / shares</small></span></label>
+<label class="output-check"><input type="checkbox" id="outFacebook" checked><span><strong>FACEBOOK</strong><small>Community / conversation</small></span></label>
+<label class="output-check"><input type="checkbox" id="outReels" checked><span><strong>INSTAGRAM REELS</strong><small>Visual hook / watch-through</small></span></label>
+<label class="output-check"><input type="checkbox" id="outShorts" checked><span><strong>YOUTUBE SHORTS</strong><small>Fast discovery / retention</small></span></label>
+<div class="output-check required-output" role="note" aria-label="Short DJ intro required and always included"><span aria-hidden="true">✓</span><span><strong>SHORT DJ INTRO - REQUIRED</strong><small>Veg Anna / campaign audio</small></span></div></div>
+<div class="token-box"><label for="ghPat">GITHUB PAT / SESSION ONLY</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste PAT to run Groq and export all campaign MP3s as a ZIP"><p class="small">Used in this browser session only. Never saved to the campaign or local storage. Required for Groq generation and the all-assets MP3 ZIP. TEST VOICE and READ audition the selected Neural voice directly in Microsoft Edge without creating an MP3 or dispatching a GitHub Actions job. Optional MP3 export uses the session token to dispatch the free GitHub Actions workflow.</p></div>
+<div><label for="aiAngle">CONFIRMED STORY ANGLE (OPTIONAL)</label><input id="aiAngle" type="text" placeholder="Only facts or angles you know are true"><label for="aiFacts">CONFIRMED SONG FACTS (OPTIONAL)</label><textarea id="aiFacts" rows="3" placeholder="Do not guess lyrics, instruments, recording details or credits."></textarea></div></div></div>
+<div class="tab-footer"><button type="button" class="secondary" data-go-tab="select">← BACK TO SONG</button><span class="small">02 / 03 · Check your voice and output manifest.</span><button id="nextToProduction" type="button">NEXT: START PRODUCTION →</button></div>
+</section>
+<section class="tab-panel" data-tab-panel="produce" id="tabProduce" role="tabpanel" aria-labelledby="tabButtonProduce" tabindex="-1" hidden>
+<div class="section-kicker">STAGE 03 / CAMPAIGN PRODUCTION</div><div class="section-heading"><div><h2>Your campaign workspace</h2><p>Offline starter copy is ready immediately. Groq can replace it with Bible-governed campaign copy when requested.</p></div><span class="pill" id="campaignVoiceStatus">VOICE NOT LOCKED</span><span class="pill" id="runTimer">READY / 00:00</span></div>
+<div class="progress-console" aria-live="polite"><div class="progress-top"><strong id="progressLabel">STANDING BY</strong><span id="progressTime">00:00</span></div><div class="progress-track"><span id="progressFill"></span></div><div class="progress-steps"><span id="phaseBrief">01 · BRIEF</span><span id="phaseSocial">02 · SOCIAL COPY</span><span id="phasePress">03 · PRESS RELEASE</span><span id="phaseValidate">04 · VALIDATION</span><span id="phaseReady">05 · READY</span></div><p id="aiStatus" class="small" role="status" aria-live="polite">Offline starter drafts are ready. Select NEXT to begin the requested production workflow.</p></div>
+<div class="row production-tools"><button id="generateAi">RETRY / GENERATE WITH GROQ</button><button id="loadStarter" class="secondary">RESET ALL STARTER COPY</button><label class="small" for="singleMp3Asset">VOICEOVER ASSET TO SAVE</label><select id="singleMp3Asset"><option value="">Choose a campaign asset…</option></select><button id="singleMp3" class="secondary">MAKE + DOWNLOAD SELECTED MP3</button><button id="batchMp3" class="secondary">MAKE + DOWNLOAD ALL MP3s (ZIP)</button><button id="saveNow" class="secondary">SAVE CAMPAIGN</button><button id="exportText" class="secondary">EXPORT SELECTED TXT</button><button id="exportJson" class="secondary">EXPORT CAMPAIGN JSON</button><button id="restore" class="secondary">RESTORE LAST SAVE</button></div><p id="ttsDownloadStatus" class="small" role="status" aria-live="polite">Voiceover generation and downloads will appear here.</p><p id="pdfStatus" class="small" role="status" aria-live="polite">PDF: SAVE PDF opens the designed A4 print layout. Choose SAVE AS PDF in the print dialog.</p><a id="ttsDownloadLink" class="secondary" hidden>DOWNLOAD MP3 NOW</a>
+<div id="djAssetPanel"><div class="editor-heading"><div><div class="section-kicker">RADIO ASSET</div><h3>Veg Anna / DJ introduction</h3></div><span class="pill">GLOBAL VOICE</span></div><textarea id="djIntro" rows="5" placeholder="The generated DJ introduction appears here."></textarea><div class="row asset-actions"><button id="copyDj" class="secondary">COPY</button><button id="previewDj" class="secondary">NEURAL PREVIEW</button><button id="openDj" class="secondary">OPEN ↗</button><button id="copyOpenDj" class="secondary">COPY + OPEN ↗</button><button id="readDj" class="secondary">READ</button><button id="saveDj" class="secondary">SAVE TXT</button><button id="pdfDj" class="secondary">SAVE PDF</button><button id="djMp3" class="secondary">SAVE MP3</button><button id="resetDj" class="secondary">RESET</button></div></div>
+<div id="pressAssetPanel"><div class="editor-heading"><div><div class="section-kicker">PUBLICATION ASSET</div><h3>Press release</h3></div><span class="pill">A4 / EDITABLE</span></div><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea><div class="row asset-actions"><button id="copyPress" class="secondary">COPY</button><button id="openPress" class="secondary">OPEN ↗</button><button id="copyOpenPress" class="secondary">COPY + OPEN ↗</button><button id="readPress" class="secondary">READ</button><button id="savePress" class="secondary">SAVE TXT</button><button id="pdfPress" class="secondary">SAVE PDF</button><button id="htmlPress" class="secondary">SAVE HTML</button><button id="pressMp3" class="secondary">SAVE MP3</button><button id="resetPress" class="secondary">RESET TO DAILY STANDARD</button><button id="restoreLegacyPress" class="secondary" hidden>VIEW PREVIOUS PRESS COPY</button></div><div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div><p class="small" id="pressAccessibilityNote">Accessibility: READ, SAVE TXT and SAVE HTML provide spoken or selectable text. SAVE PDF opens the designed A4 layout with selectable text and cover artwork; choose SAVE AS PDF in the print dialog.</p><div id="pressPreviewWrap" class="press-preview-wrap" role="region" aria-label="Scrollable A4 press release preview" tabindex="0" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div></div>
+<div class="editor-heading"><div><div class="section-kicker">PLATFORM ASSETS</div><h3>Selected social outputs</h3></div><span class="pill">BIBLE-DRIVEN / EDITABLE</span></div><div id="assets" class="cards"></div>
+<div class="row"><span id="saveStatus" class="small" role="status" aria-live="polite">Your work is saved locally on this device.</span></div><div class="tab-footer"><button type="button" class="secondary" data-go-tab="configure">← BACK TO CONFIGURATION</button><span class="small">03 / 03 · Review, edit, approve and publish manually.</span><button id="backToTop" type="button" class="secondary">BACK TO TOP ↑</button></div><div id="referenceStatus" class="small" hidden>Checking source references…</div>
+</section><div id="printOnly" aria-hidden="true"></div>
+</main><footer id="artistFooter">Artist rights reference loading…</footer>
+<script>
+(function(){
+"use strict";
+const SOCIAL_BRANCH="main";
+const SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
+document.querySelectorAll(".catalogue-source-links a").forEach(link=>{link.href=link.href.replace("/blob/main/","/blob/"+SOCIAL_BRANCH+"/");});
+const CATALOG_PATH="catalog.json";
+const CACHE_PREFIX="strayd_stage1_source_v9_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
+const platforms=[
+{id:"tiktok",name:"TikTok",ruleName:"TikTok"},
+{id:"instagram",name:"Instagram feed",ruleName:"Instagram"},
+{id:"x",name:"X",ruleName:"X"},
+{id:"facebook",name:"Facebook",ruleName:"Facebook"},
+{id:"reels",name:"Instagram Reels",ruleName:"Instagram Reels"},
+{id:"shorts",name:"YouTube Shorts",ruleName:"YouTube Shorts"},
+{id:"youtube",name:"YouTube Video",ruleName:"YouTube Video"}
+];
+let sources={},catalogue=null,selected=null,radioUrl="",songsBibleText="";
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
+function cached(path){try{const raw=localStorage.getItem(CACHE_PREFIX+path);if(!raw)return null;const item=JSON.parse(raw);if(item.version!==2||typeof item.text!=="string"||!Number.isFinite(item.savedAt))return null;return{text:item.text,stale:Date.now()-item.savedAt>CACHE_MAX_AGE_MS}}catch(e){return null}}
+function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,JSON.stringify({version:2,savedAt:Date.now(),text:value}))}catch(e){}}
+async function loadText(path,base=SOCIAL_RAW,cacheKey="social:"+path){try{const response=await fetch(base+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(cacheKey,text);return{text,source:"online"}}catch(error){const old=cached(cacheKey);if(old)return{text:old.text,source:old.stale?"saved offline - older than 7 days":"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
+function pressStandardText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}
+function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}
+async function loadSources(){try{
+ const requiredPaths=[CATALOG_PATH,"bible/SOCIAL-BIBLE.md","bible/SONGS-BIBLE.md"];
+ const loaded=await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
+ const campaignBible=socialBibleText();
+ if(!campaignBible.includes("# PART II — PRESS RELEASE STANDARD")||!campaignBible.includes("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD"))throw Error("The Social Media Bible is missing its press or presenter standards.");
+ if(!sources["bible/SONGS-BIBLE.md"].text.includes("data/catalog.json")||!sources["bible/SONGS-BIBLE.md"].text.includes("stable ID"))throw Error("The Songs Bible does not define the Social catalogue contract.");
+ catalogue=validateMasterCatalogue(JSON.parse(sources[CATALOG_PATH].text));
+ const rights=socialBibleText(),pressStart=rights.indexOf("## Press release destinations"),pressEnd=rights.indexOf("\n## ",pressStart+4),pressSection=pressStart>=0?rights.slice(pressStart,pressEnd<0?undefined:pressEnd):"",radioLine=pressSection.split("\n").find(line=>line.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
+ if(!radioLine)throw Error("The Social-owned links data is missing the DVS RADIO destination.");
+ radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
+ if(!/^https:\/\//i.test(radioUrl))throw Error("The Social-owned DVS RADIO destination is not a valid HTTPS URL.");
+ $("artistFooter").textContent=approvedOwnershipFooter();
+ renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" records";$("videoCount").textContent="2 BIBLES · SOCIAL-OWNED";
+ const offline=loaded.some(item=>item.source.startsWith("saved offline"));
+ const stale=loaded.some(item=>item.source.includes("older than 7 days"));
+ setStatus("Social master catalogue and its two Bibles loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved Social source copies are being used where needed.":"The catalogue, rules and campaign workflow are Social-owned. Artwork files load from the canonical artist asset host."),stale?"warn":"good");
+ $("referenceStatus").innerHTML=loaded.map(item=>"<div>✓ "+safe(item.path)+" <span class='count'>("+safe(item.source)+")</span></div>").join("");
+ const restored=restoreDraft();if(!restored&&catalogue.songs.some(song=>song.socialEnabled!==false)){selectSong(catalogue.songs.find(song=>song.socialEnabled!==false).id);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
+}catch(error){setStatus("Social repository source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The Social Maker will not fall back to Home or Radio. Check the Social-owned files and reload."}}
+function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
+function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artwork prefix","Canonical artwork base"],["Legacy artist portal prefix","Canonical artist portal base"]];
+for(const pair of pairs){const old=getSourceValue(rights,pair[0]),fresh=getSourceValue(rights,pair[1]);if(old&&fresh&&out.startsWith(old))out=fresh+out.slice(old.length)}return out}
+function renderSongList(filter=""){
+ const select=$("songSelect"),grid=$("songGrid");select.innerHTML="";grid.innerHTML="";
+ const q=filter.trim().toLowerCase();
+ const matches=catalogue.songs.filter(song=>song.socialEnabled!==false).filter(song=>(song.title+" "+song.id).toLowerCase().includes(q));
+ const result=$("catalogueResults");if(result)result.textContent="Showing "+matches.length+" of "+catalogue.songs.length+" Social master catalogue records.";
+ matches.forEach(song=>{
+  const option=document.createElement("option");option.value=song.id;option.textContent=song.title;select.appendChild(option);
+  const rights=socialBibleText(),art=song.art?resolveLegacyUrl(song.art,rights):"";
+  const button=document.createElement("button");button.type="button";button.className="record-card";button.dataset.songId=song.id;button.setAttribute("aria-pressed",String(!!selected&&selected.id===song.id));button.setAttribute("aria-label","Select "+song.title+(song.youtube?", catalogue video link available":""));
+  const image=document.createElement("img");image.loading="lazy";image.decoding="async";image.referrerPolicy="no-referrer";image.alt="Cover artwork for "+song.title;image.src=art||artworkPlaceholder(song.title);image.onerror=()=>{image.onerror=null;image.src=artworkPlaceholder(song.title);};
+  const title=document.createElement("span");title.className="record-title";title.textContent=song.title;
+  button.append(image,title);
+  grid.append(button);
+ });
+ if(!matches.length)grid.innerHTML="<p class='small'>No matching records. Try another search.</p>";
+ if(selected)select.value=selected.id;
+ const count=document.createElement("p");count.className="small";count.textContent=matches.length+" of "+catalogue.songs.length+" records shown";grid.append(count);
+}
+function artworkPlaceholder(title){
+ const label=String(title||"STRAYD").replace(/[&<>"]/g," ").slice(0,54);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" fill="#080808"/><rect x="18" y="18" width="604" height="604" rx="18" fill="none" stroke="#ff1e9c" stroke-width="5"/><text x="48" y="285" fill="#ff1e9c" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="7">STRAYD</text><foreignObject x="48" y="320" width="544" height="220"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#f7f7f7;font:700 30px/1.25 Arial,sans-serif;overflow-wrap:anywhere">'+label+'</div></foreignObject></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function selectSong(id){
+ selected=catalogue.songs.find(song=>song.id===id&&song.socialEnabled!==false);if(!selected)return;
+ $("songSelect").value=id;renderSongList($("songSearch").value);
+ const rights=socialBibleText(),art=selected.art?resolveLegacyUrl(selected.art,rights):"";
+ const image=art?"<img data-original-src='"+safe(art)+"' referrerpolicy='no-referrer' decoding='async' src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"'>":"<img src='"+artworkPlaceholder(selected.title)+"' alt='STRAYD artwork placeholder for "+safe(selected.title)+"'>";
+ const videoLine=selected.youtube?"<br><strong>Catalogue video link:</strong> <a href='"+safe(selected.youtube)+"' target='_blank' rel='noopener noreferrer'>Open listed video ↗</a>":"";
+ $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+videoLine+"</div><p class='small art-status' id='artStatus' aria-live='polite'>"+(art?"Loading original cover artwork…":"No artwork URL is recorded for this song.")+"</p></div>";
+ const cover=$("songDetails").querySelector("img");
+ if(cover&&art){const title=selected.title;cover.onload=()=>{const status=$("artStatus");if(status)status.textContent="Original cover artwork loaded.";};cover.onerror=()=>{cover.onerror=null;cover.src=artworkPlaceholder(title);const status=$("artStatus");if(status)status.textContent="Original cover did not load. Showing the STRAYD fallback instead.";};}
+}
+function titlePrompt(title){
+ return "the complete song title “"+String(title||"").trim()+"”, treated as one work identity";
+}
+function catalogueArtist(){const value=String(catalogue?.artist||"").trim();if(!value)throw Error("The master catalogue has no artist name. The campaign was stopped rather than inventing one.");return value;}
+function approvedCampaignHeadline(){const standard=pressStandardText();const value=readPressAnchor(standard,"Campaign headline");if(!value)throw Error("The Press Release Standard has no approved campaign headline.");return value;}
+function approvedDiscoveryHeading(){const standard=pressStandardText();const value=readPressAnchor(standard,"Discovery heading");if(!value)throw Error("The Press Release Standard has no approved discovery heading.");return value;}
+function approvedOwnershipFooter(){const value=readProfileSection(socialBibleText(),"Ownership footer");if(!value)throw Error("The Social Bible is missing its approved ownership footer.");return value;}
+function isArtistSubhead(line){const value=String(line||"").trim();const artist=catalogueArtist();return (value.startsWith(artist+"'s ")||value.startsWith(artist+"’s "))&&/spotlight|discovery/i.test(value);}
+function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Social master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Social master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(song.catalogCode!==id)throw Error("Catalogue code must equal stable ID for "+id);if(!String(song.title||"").trim())throw Error("Social master catalogue record "+id+" has no title.");if(typeof song.sourceType!=="string"||!song.sourceType.trim())throw Error("Social master catalogue record "+id+" needs a non-empty sourceType.");if(song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean")throw Error("Social eligibility must be true or false for "+id+".");}return data;}
+
+function songBibleHeadings(text){
+ return String(text||"").split("\n").map(line=>{const m=line.match(/^### SONG: ([^|]+) \| (.+)$/);return m?{id:m[1].trim(),title:m[2].trim()}:null}).filter(Boolean);
+}
+function validateSongBibleAgainstCatalogue(data,text){
+ const headings=songBibleHeadings(text),byId=new Map();
+ for(const entry of headings){if(byId.has(entry.id))throw Error("Songs Bible contains duplicate entry "+entry.id+".");byId.set(entry.id,entry.title);}
+ if(byId.size!==data.songs.length)throw Error("Songs Bible has "+byId.size+" song entries; the root JSON has "+data.songs.length+". Each song needs exactly one matching entry.");
+ for(const song of data.songs){const title=byId.get(song.id);if(title===undefined)throw Error("Songs Bible is missing "+song.id+" / "+song.title+".");if(title!==song.title)throw Error("Songs Bible title does not exactly match root JSON for "+song.id+".");}
+}
+function songBibleBlock(song){
+ const lines=songsBibleText.split("\n"),heading="### SONG: "+song.id+" | "+song.title,start=lines.indexOf(heading);
+ if(start<0)throw Error("Songs Bible entry is missing for "+song.id+".");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
+ if(end<0)end=lines.length;
+ return lines.slice(start,end).join("\n");
+}
+function songBibleSection(song,heading){
+ const lines=songBibleBlock(song).split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
+ if(start<0)throw Error("Songs Bible section "+heading+" is missing for "+song.id+".");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("#### "));
+ if(end<0)end=lines.length;
+ return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")).map(line=>line.slice(2));
+}
+function getSongBibleInfo(song){
+ const facts=songBibleSection(song,"Verified song facts").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<4||!/^https:\/\//i.test(p[3]))throw Error("Verified song fact needs a source and HTTPS evidence URL for "+song.id+".");return{text:p[1],source:p[2],sourceUrl:p[3]};});
+ const radioPlays=songBibleSection(song,"Radio play history").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<8||!/^\d{4}-\d{2}-\d{2}$/.test(p[1])||!/^https:\/\//i.test(p[6]))throw Error("Verified radio play needs a date and HTTPS evidence URL for "+song.id+".");return{date:p[1],station:p[2],country:p[3],programme:p[4],presenter:p[5],sourceUrl:p[6],note:p.slice(7).join(" | ")};});
+ return{facts,radioPlays};
+}
+
+function readProfileSection(text,heading){
+ const lines=String(text||"").split("\n"),start=lines.findIndex(line=>line.trim()==="## "+heading);
+ if(start<0)return "";
+ const out=[];for(let i=start+1;i<lines.length&&!/^##\s/.test(lines[i]);i++)if(lines[i].trim())out.push(lines[i].trim());
+ return out.join(" ").replace(/\s+/g," ").trim();
+}
+function readPressAnchor(standard,label){
+ const lines=String(standard||"").split("\n");
+ const section=lines.findIndex(line=>line.trim()==="## Approved recurring copy");
+ if(section<0)return "";
+ const start=lines.findIndex((line,index)=>index>section&&line.trim()==="**"+label+"**");
+ if(start<0)return "";
+ const value=lines.slice(start+1).find(line=>line.trim())?.trim()||"";
+ const match=value.match(/^"([\s\S]*)"$/);
+ return match?match[1].trim():"";
+}
+function pressDestinations(rights,includeBundle=false){
+ const text=String(rights||""),start=text.indexOf("## Press release destinations");
+ if(start<0)return "";
+ const end=text.indexOf("\n## ",start+4),section=text.slice(start,end<0?undefined:end);
+ const links=section.split("\n").map(line=>line.match(/^\s*-\s*([^:]+):\s*(https?:\/\/\S+)\s*$/)).filter(Boolean);
+ return links.filter(m=>includeBundle||!/^MP3 \+ cover art bundle$/i.test(m[1].trim())).map(m=>m[1]+": "+m[2]).join("\n");
+}
+function buildFallbackDjIntro(song){
+ const title=song.title,artist=catalogueArtist(),plays=getSongBibleInfo(song).radioPlays;
+ const proof=plays.length?" Its verified radio history includes "+plays.map(p=>p.station+" in "+p.country+" on "+p.date).join("; ")+".":"";
+ return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+"."+proof+" That's the complete song title, exactly as it appears in the catalogue. I won't tell you what it has to mean - the song gets to make its own case. Have a listen, decide what stays with you, and explore the wider STRAYD catalogue at "+radioUrl+". Buy the MP3, keep it, share your purchased copy for noncommercial purposes. I'm Veg Anna - stay with us for the next daily discovery.";
+}
+function fallbackHashtags(platformId,song){
+ const platform=platforms.find(item=>item.id===platformId),rule=platform?platformRule(platform):{hashtags:0};
+ const limit=Number(rule.hashtags||0);if(!limit)return"";
+ const slug=String(song?.title||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"");
+ const candidates=["#MartinStrayd","#STRAYD","#SingleOfTheDay",slug?"#"+slug:""].filter(Boolean);
+ const tags=[];for(const tag of candidates){if(!tags.includes(tag)&&tags.length<limit)tags.push(tag);}
+ const minimum=platformId==="x"?Math.min(2,limit):Math.min(3,limit);
+ if(tags.length<minimum)throw Error("The Social Bible hashtag allowance is too small for "+platformId+".");
+ return tags.join(" ");
+}
+function withFallbackHashtags(platformId,text,song){
+ const tags=fallbackHashtags(platformId,song);return tags?String(text||"").trim()+"\n\n"+tags:String(text||"").trim();
+}
+function fallbackPressStory(title,songContext,artist){
+ const context=String(songContext||"").trim();
+ const words=(context.match(/\b[\w’'-]+\b/g)||[]).length;
+ const first=context&&words>=10&&words<=28
+  ? "Today's selection, “"+title+"”, is placed in the spotlight as a complete work from "+artist+"'s wider catalogue. The supplied campaign note offers this additional point of entry: "+context.replace(/[.!?]+$/,"")+"."
+  : "Today's selection, “"+title+"”, is placed in the spotlight as a complete work from "+artist+"'s wider catalogue. The feature invites listeners to encounter this particular entry on its own terms, without an invented backstory or a prescribed interpretation.";
+ const second="That is the purpose of the SINGLE OF THE DAY: one selected title is brought forward, its official recording is offered for discovery, and listeners are invited to form their own response. Where documented history is not available, the release leaves that space open rather than manufacturing details about lyrics, sound or recording.";
+ const story=first+"\n\n"+second;
+ const count=(story.match(/\b[\w’'-]+\b/g)||[]).length;
+ if(count<70||count>100)throw Error("The offline press story failed the 70-100-word editorial rule.");
+ return story;
+}
+function buildFallbackPressRelease(song){
+ const title=String(song.title||"").trim(),artist=catalogueArtist();
+ const date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
+ const profile=socialBibleText();
+ const rights=socialBibleText();
+ const standard=pressStandardText();
+ const anchor=label=>readPressAnchor(standard,label);
+ const releaseMarker=anchor("Release marker"),campaignHeadline=approvedCampaignHeadline();
+ const subhead=anchor("Song subhead template").replace("[exact complete song title]",title).replaceAll("Martin Strayd",artist);
+ const standfirst=anchor("Approved standfirst").replaceAll("Martin Strayd",artist),signoff=anchor("Presenter sign-off");
+ const discovery=anchor("Discovery heading");
+ const bio=readProfileSection(profile,"Artist biography");
+ const reach=readPressAnchor(standard,"Approved international radio fact");
+ const artistRadioContext=[bio,reach].filter(Boolean).join(" ");
+ const angle=String($("aiAngle")?.value||$("angle")?.value||"").trim();
+ const description=String(song.description||"").trim();
+ const songEvidence=getSongBibleInfo(song),radioStory=songEvidence.radioPlays.map(p=>"verified radio play: "+p.station+" ("+p.country+"), "+p.date+(p.programme&&p.programme!=="unknown"?", "+p.programme:"")).join("; ");
+ const story=fallbackPressStory(title,angle||description||radioStory,artist);
  const destinationBlock=pressDestinations(rights,outputEnabled("bundle"));
  const apple=song.platforms?.appleMusic||{},appleUrl=String(apple.url||"").trim(),appleTrackId=String(apple.trackId||"").trim();
  const appleTrackUrl=/^https:\/\/music\.apple\.com\//i.test(appleUrl)&&/^\d+$/.test(appleTrackId)&&new RegExp("[?&]i="+appleTrackId+"(?:&|$)").test(appleUrl);
@@ -257,14 +519,15 @@ function fillStarterExtras(){
 function buildDrafts(song){
  const title=String(song.title||"").trim(),artist=catalogueArtist(),radio=radioUrl;
  const angle=String($("aiAngle")?.value||$("angle")?.value||"").trim(),description=String(song.description||"").trim();
+ const radioPlays=getSongBibleInfo(song).radioPlays,radioFact=radioPlays[0]?("Documented radio play: "+radioPlays[0].station+" in "+radioPlays[0].country+" ("+radioPlays[0].date+"). "):"";
  const standard=pressStandardText();
  const premise=angle||description||readPressAnchor(standard,"Title-led interpretation");
  const identity="“"+title+"”";
  const drafts={
-  tiktok:"A title like "+identity+" gives you a split second to make a prediction. Keep yours in mind, hear the song, then tell us what changed. Find today's STRAYD discovery: "+radio,
-  instagram:"Some discoveries deserve a place beyond the scroll. "+identity+" by "+artist+" is today's listening note: a complete work, open to your own interpretation. Save it for a quieter moment or share it with the person who always sends you something unexpected. Explore STRAYD: "+radio,
-  x:identity+" - "+artist+". First impressions are easy. The interesting part is what remains after you listen. What's yours? "+radio,
-  facebook:"There is always that one title that brings a place, a memory or a question straight to mind. Today's Single of the Day is "+identity+" by "+artist+". What did it make you think of before you pressed play? And did listening change that first thought? Hear it here: "+radio,
+  tiktok:radioFact+"A title like "+identity+" gives you a split second to make a prediction. Keep yours in mind, hear the song, then tell us what changed. Find today's STRAYD discovery: "+radio,
+  instagram:radioFact+"Some discoveries deserve a place beyond the scroll. "+identity+" by "+artist+" is today's listening note: a complete work, open to your own interpretation. Save it for a quieter moment or share it with the person who always sends you something unexpected. Explore STRAYD: "+radio,
+  x:radioFact+identity+" - "+artist+". First impressions are easy. The interesting part is what remains after you listen. What's yours? "+radio,
+  facebook:radioFact+"There is always that one title that brings a place, a memory or a question straight to mind. Today's Single of the Day is "+identity+" by "+artist+". What did it make you think of before you pressed play? And did listening change that first thought? Hear it here: "+radio,
   reels:"INSTAGRAM REELS / EDITABLE PRODUCTION BRIEF\nFORMAT: Vertical 9:16.\nSOURCE SONG: "+identity+" by "+artist+". Catalogue ID: "+String(song.id||"needs artist confirmation")+".\nOPENING FRAME / FIRST-SECOND HOOK: Show the exact song title over the STRAYD artwork. Voice hook: “You have the title. Now make your prediction.”\nSHOT SEQUENCE: 1) Start on the title and artwork. 2) Reveal the artist identity. 3) Cut into the artist-approved song excerpt with a visual change on the musical moment. 4) Return to the artwork for the close.\nON-SCREEN TEXT: "+title+" / "+artist.toUpperCase()+" / SINGLE OF THE DAY.\nVOICEOVER SCRIPT: You have the title. Now make your prediction. This is "+identity+" by "+artist+", today's SINGLE OF THE DAY on DVS RADIO.\nAPPROVED SONG EXCERPT: Insert the artist-approved excerpt from the selected full song. Excerpt timestamps and source media require artist confirmation; do not guess.\nEND CARD: "+title+" - "+artist+" / Hear the complete song: "+radio+"\nPUBLISHABLE CAPTION: "+identity+" by "+artist+" is today's visual discovery. Make your first call, listen, then replay with a fresh perspective. "+radio,
   shorts:"YOUTUBE SHORTS / EDITABLE PRODUCTION BRIEF\nSHORTS TITLE: "+title+" | "+artist+"\nFORMAT: Vertical 9:16.\nSOURCE SONG: "+identity+" by "+artist+". Catalogue ID: "+String(song.id||"needs artist confirmation")+".\nOPENING FRAME / FIRST-SECOND HOOK: Put the exact song title on screen immediately. Hook: “What would you expect from a title like this?”\nSHOT SEQUENCE: 1) Title and STRAYD artwork. 2) Artist identity reveal. 3) Artist-approved music excerpt with a distinct visual beat. 4) End card directing viewers to the complete official song.\nON-SCREEN TEXT: "+title+" / "+artist.toUpperCase()+" / HEAR THE FULL SONG.\nVOICEOVER SCRIPT: What would you expect from a title like this? This is "+identity+" by "+artist+", today's SINGLE OF THE DAY on DVS RADIO.\nAPPROVED SONG EXCERPT: Insert only the artist-approved excerpt from the selected full song. Do not invent timestamps, lyrics or source footage.\nEND CARD: "+title+" - "+artist+" / "+radio+"\nPUBLISHABLE DESCRIPTION: Today's SINGLE OF THE DAY: "+identity+" by "+artist+". Hear the complete official song and explore the STRAYD catalogue: "+radio,
   youtubeTitle:title+" - "+artist+" | SINGLE OF THE DAY",
@@ -597,7 +860,7 @@ function campaignRequest(){
  });
  const selectedSpecs=specs.filter(platform=>outputEnabled(platform.id));
  if(!selectedSpecs.length)throw Error("Select at least one social platform before starting production.");
- return {schema:"strayd.groq.campaign.v1",song,artist:catalogueArtist(),objective:$("objective").value,audience:"International music listeners discovering "+catalogueArtist()+"'s independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readPressAnchor(profile,"Approved international radio fact"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice,support_cta:outputEnabled("bundle"),platforms:selectedSpecs};
+ return {schema:"strayd.groq.campaign.v1",song,song_bible_entry_id:selected.id,artist:catalogueArtist(),objective:$("objective").value,audience:"International music listeners discovering "+catalogueArtist()+"'s independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readPressAnchor(profile,"Approved international radio fact"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice,support_cta:outputEnabled("bundle"),platforms:selectedSpecs};
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
