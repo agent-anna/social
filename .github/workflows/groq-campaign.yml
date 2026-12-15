@@ -489,7 +489,7 @@ jobs:
           voice_standard_text = canonical_laws["voice_standard"]
           voice_standard_context = "\n\n".join(
               read_markdown_section(canonical_laws["voice_path"], heading)
-              for heading in ("Presenter identity", "Spoken audio", "Broadcast workflow")
+              for heading in ("Presenter identity", "Spoken audio")
           )
           def extract_social_section(heading_name):
               rows = social_bible_text.splitlines()
@@ -553,16 +553,13 @@ jobs:
           ]
           social_sections = [extract_social_section(name) for name in section_names]
           daily_originality_context = (
-              "DAILY ORIGINALITY LAW (condensed from Social Media Bible section 5A): "
-              "Write every day's five core written platforms from a fresh song-specific angle and confirmed context. "
-              "Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. "
-              "Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. "
-              "Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. "
-              "Keep every platform genuinely native; never recycle one caption with only tags or format changed. "
-              "Always apply the within-day originality gate. Shared verified factual anchors are allowed. "
-              "Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. "
-              "Strategy: make each song a fresh entry into the wider STRAYD scene via verified destinations; use natural SEO and AI-discoverable context; "
-              "adapt verified ideas to each platform without copying captions; sequence attention, trust, engagement, streaming and direct support."
+              "DAILY ORIGINALITY LAW: Give each selected platform a fresh song-specific angle from verified context. "
+              "Never recycle hooks, openings, metaphors, questions, sentence structures, CTAs or sign-offs. "
+              "Keep platform psychology distinct; Reels and Shorts need different visual hooks and edit plans. "
+              "Compare recent approved campaigns only when records are available; never claim a comparison that was not performed. "
+              "Apply the within-day originality gate. Shared verified facts are allowed. "
+              "Use curiosity, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. "
+              "Use natural SEO and AI-discoverable context without copying one caption across platforms."
           )
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           purpose_heading = "1. Purpose: one song, a coordinated media campaign"
@@ -576,7 +573,6 @@ jobs:
                   "1. One catalogue, one structured source",
                   "4. Song facts and evidence - inside the same JSON",
                   "5. Classification boundaries",
-                  "6. Optional operator campaign switch"
               )
           )
           if len(songs_bible_prompt) < 2500:
@@ -1237,12 +1233,13 @@ jobs:
           except Exception as _press_parse_error:
               raise RuntimeError("Groq press-release response was not valid JSON: " + str(_press_parse_error)[:220])
           _press_standfirst = dash_clean(press_anchor("Approved standfirst"))
-          _press_story = ensure_two_paragraphs(_press_map.get("song_story"))
+          _press_story = enforce_catalogue_title(ensure_two_paragraphs(_press_map.get("song_story")), title)
           _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
+          _story_complete = bool(re.search(r"[.!?][\"”’']?\s*$", _press_story))
           if not _press_standfirst or "\n" in _press_standfirst:
               raise RuntimeError("The Bible-approved press standfirst is missing or malformed.")
-          if not _story_word_min <= _story_words <= _story_word_max:
-              print("Groq press story failed the Bible word-count check:", _story_words, "words; using the Bible-approved offline story fallback.")
+          if not _story_word_min <= _story_words <= _story_word_max or not _story_complete:
+              print("Groq press story failed the Bible word-count or complete-sentence check:", _story_words, "words; using the Bible-approved offline story fallback.")
               _press_story = (
                   "“" + title + "” is today's selected STRAYD work, drawn from " + artist + "'s wider catalogue. "
                   "Its place in the daily spotlight is an invitation to encounter the song on its own terms, rather than assume a story from its title alone. "
