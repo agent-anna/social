@@ -123,9 +123,11 @@ jobs:
 
           def normalize_title_spacing(value, exact_title):
               text = str(value or "")
+              exact_title = str(exact_title or "")
               if not exact_title:
                   return text
-              return normalize_title_spacing(text, exact_title)
+              title_pattern = r"\\s+".join(re.escape(part) for part in exact_title.split())
+              return re.sub(title_pattern, lambda _match: exact_title, text, flags=re.IGNORECASE)
 
           def clean_line(ln):
               # Preserve the Bible's headings, list structure and punctuation.
