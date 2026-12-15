@@ -1505,24 +1505,24 @@ jobs:
           # sounds. The title may be interpreted; instruments, vocals, tempo and
           # production details may not be invented.
           _unverified_sound_pattern = re.compile(
-              r"\\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
+              r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
               r"violin|strings|horn section|horns|percussion|chords?|backing vocals?|lead vocals?|"
               r"vocals?|singing|melody|lyricism|lyrical|cadence|chord progression|harmonies|instrumentation|vocal delivery|melodic|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
               r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
               r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem|"
               r"indie[- ]rock|pop rock|anti[- ]pop|post[- ]punk|hard rock|new wave|synth[- ]pop|indie pop|"
-              r"rock|pop|punk|alternative|metal|country|folk|soul|jazz|blues|electronic|dance|hip[- ]hop|rap|reggae|ska|disco|funk|classical|ambient|experimental|psychedelic|grunge)\\b",
+              r"rock|pop|punk|alternative|metal|country|folk|soul|jazz|blues|electronic|dance|hip[- ]hop|rap|reggae|ska|disco|funk|classical|ambient|experimental|psychedelic|grunge)\b",
               re.I
           )
           _unverified_visual_pattern = re.compile(
-              r"\\b(?:coffee|cup|mug|sunrise|sunset|sunlit|golden hour|beach|ocean|seaside|"
+              r"\b(?:coffee|cup|mug|sunrise|sunset|sunlit|golden hour|beach|ocean|seaside|"
               r"city skyline|street scene|night drive|rainy street|mountain|forest|silhouette|"
               r"studio session|concert stage|live performance|crowd|dancer|dancing|neon sign|"
-              r"window scene|car headlights|cafe|café|desert road|rooftop|waterfront)\\b",
+              r"window scene|car headlights|cafe|café|desert road|rooftop|waterfront)\b",
               re.I
           )
           _trusted_claim_text = " ".join(
-              [confirmed_facts, approved_artist_bio, approved_radio_reach]
+              [confirmed_facts, approved_artist_bio, approved_radio_reach, title, dash_clean(campaign.get("angle") or angle)]
               + [str(item) for item in (song_bible_context.get("verified_facts") or [])]
           ).casefold()
 
@@ -1532,7 +1532,7 @@ jobs:
               if any(match.group(0).casefold() not in _trusted_claim_text for match in matches):
                   return True
               return bool(re.search(
-                  r"(?i)\\b(?:new|latest|brand[- ]new|just landed|fresh)\\s+(?:single|track|release)\\b|\\b(?:already turning heads|taking the world by storm|everyone is talking about)\\b",
+                  r"(?i)\b(?:new|latest|brand[- ]new|just landed|fresh)\s+(?:single|track|release)\b|\b(?:already turning heads|taking the world by storm|everyone is talking about)\b",
                   text
               ))
 
@@ -1563,11 +1563,11 @@ jobs:
               else:
                   lines.append("SHORTS TITLE: " + title + " - Martin Strayd | SINGLE OF THE DAY")
                   lines.append("PUBLISHABLE DESCRIPTION: Discover " + title + " by Martin Strayd, today's SINGLE OF THE DAY. Explore the wider STRAYD catalogue through DVS RADIO.")
-              return "\\n".join(lines)
+              return "\n".join(lines)
 
           def sanitize_unverified_sound_claims(value, safe_replacement):
               text = str(value or "").replace("sonic snapshot", "title-led reflection")
-              sentences = re.split(r"(?<=[.!?])\\s+(?=[A-Z\\\"'🚨🎧🎬])", text)
+              sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'🚨🎧🎬])", text)
               kept = []
               removed = False
               for sentence in sentences:
