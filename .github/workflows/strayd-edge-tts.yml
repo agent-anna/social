@@ -44,10 +44,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: strayd-edge-tts-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   generate:
     runs-on: ubuntu-latest
