@@ -329,7 +329,7 @@ test("Advanced Admin edits the shared Home catalogue and saves Social-only eligi
   assert.match(operatorAdmin, /agent-anna\/home/);
   assert.match(operatorAdmin, /strayd\/core-catalog\.json/);
   assert.match(operatorAdmin, /data\/social-selection\.json/);
-  assert.match(operatorAdmin, /Authorization:\\s*["']Bearer /);
+  assert.match(operatorAdmin, /Authorization:\s*["']Bearer /);
   assert.match(operatorAdmin, /session only|session/i);
   assert.match(operatorAdmin, /SAVE MASTER CATALOGUE TO HOME/);
   assert.match(operatorAdmin, /SAVE SOCIAL SELECTION/);
@@ -363,7 +363,7 @@ test("Groq runs only on main or its explicitly approved draft review branch; Edg
   assert.match(ttsWorkflow, /Production branches are protected/);
 });
 test("app workflow dispatch targets main and voice labels omit provider branding", () => {
-  assert.match(html, /const BRANCH_NAME="main"/);
+  assert.match(html, /params.get\("workflowBranch"\)\|\|"main"/);
   assert.match(html, /const TTS_BRANCH_NAME="main"/);
   assert.match(html, /voiceChoiceName\(chosen\)/);
   assert.match(html, /voiceChoiceCountry\(chosen\)/);
