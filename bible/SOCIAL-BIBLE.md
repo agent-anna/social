@@ -11,9 +11,12 @@
 - `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's optional knowledge record alongside the master JSON and this Social Media Bible.
 - `operator-admin.html` is the unlisted Social catalogue operator workspace. It displays the same master records and artwork as Social Maker and saves the optional `socialEnabled` eligibility field back into this exact `data/catalog.json`. Missing `socialEnabled` means enabled; `false` hides a song from Social Maker selection but does not delete it, alter ownership, grant a licence or approve Radio playback.
 - Operator saves require a GitHub token entered for the current browser session and write to the configured working branch. Never persist the token in localStorage, sessionStorage, campaign JSON or the catalogue.
+- `operator-admin.html` is the unlisted Social catalogue operator workspace. It displays the same master records and artwork as Social Maker and saves the optional `socialEnabled` eligibility field back into this exact `data/catalog.json`. Missing `socialEnabled` means enabled; `false` hides a song from Social Maker selection but does not delete it, alter ownership, grant a licence or approve Radio playback.
+- Operator saves require a GitHub token entered for the current browser session and write to the configured working branch. Never persist the token in localStorage, sessionStorage, campaign JSON or the catalogue.
 - The artist profile and verified link/reference data are stored locally in this Social repository. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
+- Social catalogue eligibility is owned by Social. Radio may later consume the same canonical song JSON, but Radio playback controls, schedule and allowlist remain separate operational data. Do not test or modify Radio as part of Social acceptance.
 - Social catalogue eligibility is owned by Social. Radio may later consume the same canonical song JSON, but Radio playback controls, schedule and allowlist remain separate operational data. Do not test or modify Radio as part of Social acceptance.
 
 ## NON-NEGOTIABLE IMPLEMENTATION RULES
