@@ -543,6 +543,7 @@ test("Social Pages workflow checks the full master catalogue and voice package",
   assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/);
   assert.match(previewWorkflow, /bible\/SONGS-BIBLE\.md/);
   assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
+  assert.match(previewWorkflow, /for path in README\.md bible campaign-output data index\.html operator-admin\.html social-maker\.css sw\.js voice-data/);
   assert.match(previewWorkflow, /cp -a "\$path" _site\//);
 });;
 
