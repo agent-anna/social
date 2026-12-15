@@ -374,6 +374,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes('return "\\n".join('), "nested platform fields use real line breaks, not literal backslash-n text");
   assert.ok(groqWorkflow.includes('key_text.casefold() == "platforms"'), "nested platform JSON is explicitly unpacked into Social asset fields");
+  assert.ok(groqWorkflow.includes('key_text.casefold() in ("youtube", "youtubevideo", "yt")'), "nested and top-level YouTube fields map to the exact title and description assets");
   assert.ok(groqWorkflow.includes("do not nest them inside a platforms object"), "Groq is asked for the exact flat response keys");
   assert.ok(groqWorkflow.includes("replace_video_publishable_section"), "original Reels/Shorts production sections survive caption repair");
   assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
