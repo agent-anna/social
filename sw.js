@@ -1,4 +1,4 @@
-const CACHE = "strayd-stage1-shell-v3";
+const CACHE = "social-maker-shell-v4";
 const SHELL = ["./", "./index.html", "./social-maker.css"];
 
 self.addEventListener("install", event => {
@@ -14,7 +14,7 @@ self.addEventListener("activate", event => {
     caches.keys()
       .then(keys => Promise.all(
         keys
-          .filter(key => key.startsWith("strayd-stage1-shell-") && key !== CACHE)
+          .filter(key => (key.startsWith("strayd-stage1-shell-") || key.startsWith("social-maker-shell-")) && key !== CACHE)
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
