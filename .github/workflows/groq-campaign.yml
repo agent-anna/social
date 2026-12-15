@@ -607,6 +607,17 @@ jobs:
           print("All 19 complete master laws included; selected platform psychology is bound once per selected platform.")
           print("Exact Songs Bible classification section included; full Songs Bible validated.")
           print("Combined Bible rule bundle:", social_context_bytes, "bytes.")
+          press_revision_section_names = manifest.get("pressRevisionSections", [])
+          if (
+              not isinstance(press_revision_section_names, list)
+              or not press_revision_section_names
+              or len(press_revision_section_names) != len(set(press_revision_section_names))
+              or any(name not in section_names for name in press_revision_section_names)
+          ):
+              raise RuntimeError("Social config must select unique, valid canonical sections for the A4 press-revision stage.")
+          press_revision_context = "\n\n".join(
+              extract_social_section(name) for name in press_revision_section_names
+          )
           run_mode = (os.environ.get("RUN_MODE") or "text_only").strip().lower()
           if run_mode not in {"text_only", "press_fit_revision"}:
               raise RuntimeError("Unsupported Groq workflow mode: " + run_mode)
@@ -690,8 +701,7 @@ jobs:
                   "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. The original catalogue release date is metadata, not editorial content; do not introduce it or repeat it during revision unless essential to a specific, verified historical story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
                   "If too long, remove repetition, throat-clearing and secondary wording before removing meaningful context. If too short, deepen the confirmed human/cultural/editorial angle using only supplied material; do not invent meaning by splitting or comparing the song title and any subtitle or parenthetical wording. "
                   "The song story must remain exactly two substantial paragraphs totalling " + str(_revision_story_min) + "-" + str(_revision_story_max) + " words. Preserve the Bible-approved standfirst and every fixed Bible paragraph in their original order. "
-                  "Use standard ASCII hyphens only. Return strict JSON with exactly one string field: story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines."
-                  "\n\nCANONICAL SOCIAL MEDIA RULES:\n" + laws_corpus + "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
+                  "Use standard ASCII hyphens only. Return strict JSON with exactly one string field: story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines.""\\n\\nCANONICAL PRESS-REVISION RULES (exact selected Bible sections):\\n" + press_revision_context + "\\n\\nPRESS RELEASE STANDARD (complete source):\\n" + press_standard_text
               )
               revision_user = {
                   "song_title": title,
@@ -708,11 +718,24 @@ jobs:
                   "measured_difference_mm": round(delta_mm, 1),
                   "task": "Revise only the song-specific story to fit the measured A4 page while preserving the exact Bible-approved standfirst and all other protected content."
               }
+              revision_user_json = json.dumps(revision_user, ensure_ascii=False)
+              revision_max_tokens = 1000
+              revision_prompt_bytes = len(revision_system.encode("utf-8")) + len(revision_user_json.encode("utf-8"))
+              revision_estimated_input_tokens = (revision_prompt_bytes + 3) // 4
+              print(
+                  "A4 revision preflight:",
+                  "request_context_bytes=", revision_prompt_bytes,
+                  "estimated_input_tokens=", revision_estimated_input_tokens,
+                  "max_output_tokens=", revision_max_tokens,
+                  "estimated_total_tokens=", revision_estimated_input_tokens + revision_max_tokens
+              )
+              if revision_prompt_bytes > 32000 or revision_estimated_input_tokens + revision_max_tokens > 7800:
+                  raise RuntimeError("A4 press revision stopped before Groq billing: selected canonical press context exceeds the 32 KB / 7,800-token operational budget.")
               request_body = json.dumps({
                   "model": "openai/gpt-oss-120b",
                   "messages": [
                       {"role": "system", "content": revision_system},
-                      {"role": "user", "content": json.dumps(revision_user, ensure_ascii=False)}
+                      {"role": "user", "content": revision_user_json}
                   ],
                   "temperature": 0.35,
                   "reasoning_effort": "low",
@@ -731,7 +754,7 @@ jobs:
                           }
                       }
                   },
-                  "max_tokens": 1800
+                  "max_tokens": revision_max_tokens
               }, ensure_ascii=False).encode("utf-8")
               import time
               revision_started = time.perf_counter()
