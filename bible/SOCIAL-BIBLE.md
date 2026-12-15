@@ -8,7 +8,7 @@
 
 - This Social Media Bible contains the shared DVS operating laws, platform-specific campaign rules, SINGLE OF THE DAY press rules, and presenter voice/broadcast rules.
 - The separate Songs Bible is the canonical `bible/SONGS-BIBLE.md`. Every song fact and structured field belongs in the single `data/catalog.json`; there are no per-song sidecar files or second song records.
-- `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's optional knowledge record alongside the master JSON and this Social Media Bible.
+- `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's verified `facts` array from that same JSON record alongside this Social Media Bible. No per-song knowledge file or sidecar exists.
 - The artist profile and verified link/reference data are stored locally in this Social repository. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
