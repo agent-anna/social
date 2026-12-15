@@ -93,7 +93,7 @@ function render(){
  const q=$("search").value.trim().toLowerCase(),grid=$("grid");grid.replaceChildren();
  const rows=catalogue.songs.filter(song=>(song.title+" "+song.id).toLowerCase().includes(q));
  const active=catalogue.songs.filter(song=>song.socialEnabled!==false).length;
- const review=catalogue.songs.filter(song=>String(song.sourceType||"").toLowerCase()==="youtube_only"&&(!song.youtube||song.platforms?.appleMusic?.url)).length;
+ const review=catalogue.songs.filter(song=>String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube).length;
  $("stats").textContent=active+" ENABLED · "+(catalogue.songs.length-active)+" EXCLUDED · "+catalogue.songs.length+" TOTAL RECORDS · "+review+" CLASSIFICATION/LINK CHECKS · showing "+rows.length;
  rows.forEach(song=>{
   const card=document.createElement("article");card.className="card"+(song.socialEnabled===false?" off":"");
@@ -103,7 +103,7 @@ function render(){
   const release=document.createElement("div");release.className="id";release.textContent="RELEASE CLASS: "+String(song.sourceType||"not recorded").replace(/[_-]+/g," ").toUpperCase();
   const video=document.createElement("div");video.className="id";video.textContent="YOUTUBE VIDEO LINK: "+(song.youtube?"RECORDED":"NOT RECORDED");
   const apple=document.createElement("div");apple.className="id";apple.textContent="APPLE MUSIC LISTING: "+(song.platforms?.appleMusic?.url?"RECORDED":"NOT RECORDED");
-  const review=document.createElement("div");review.className="id";review.textContent=String(song.sourceType||"").toLowerCase()==="youtube_only"&&song.platforms?.appleMusic?.url?"REVIEW: YOUTUBE-ONLY CLASS + APPLE MUSIC METADATA":String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube?"REVIEW: NO SONG-SPECIFIC YOUTUBE URL":"";
+  review.textContent=String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube?"REVIEW: NO SONG-SPECIFIC YOUTUBE URL":"";
   const label=document.createElement("label");label.className="switch";
   const input=document.createElement("input");input.type="checkbox";input.checked=song.socialEnabled!==false;input.setAttribute("aria-label","Use "+song.title+" in Social Maker");
   const text=document.createElement("span");text.textContent=input.checked?"USE IN SOCIAL":"EXCLUDED";
