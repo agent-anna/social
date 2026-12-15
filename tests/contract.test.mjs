@@ -554,6 +554,23 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
 });
 
 
+test("A4 press revision uses selected canonical Bible sections and has a hard Groq budget", () => {
+  const revisionStart = groqWorkflow.indexOf('if run_mode == "press_fit_revision":');
+  const revisionEnd = groqWorkflow.indexOf('caller_seed =', revisionStart);
+  assert.ok(revisionStart >= 0 && revisionEnd > revisionStart, "A4 revision branch exists");
+  const revision = groqWorkflow.slice(revisionStart, revisionEnd);
+  assert.match(campaignManifest.pressRevisionSections.join("\n"), /LAW #1/);
+  assert.match(campaignManifest.pressRevisionSections.join("\n"), /5A\. Daily originality/);
+  assert.match(revision, /press_revision_context/);
+  assert.match(revision, /revision_user_json/);
+  assert.match(revision, /revision_prompt_bytes > 32000/);
+  assert.match(revision, /revision_estimated_input_tokens \+ revision_max_tokens > 7800/);
+  assert.match(revision, /"max_tokens": revision_max_tokens/);
+  assert.doesNotMatch(revision, /laws_corpus/);
+  assert.doesNotMatch(revision, /social_laws_corpus/);
+  for (const section of campaignManifest.pressRevisionSections) assert.ok(socialBible.includes("## " + section), "missing canonical press revision section: " + section);
+});
+
 test("the Groq workflow rejects unsupported run modes instead of silently falling through", () => {
   assert.match(groqWorkflow, /run_mode not in \{"text_only", "press_fit_revision"\}/);
   assert.match(groqWorkflow, /Unsupported Groq workflow mode/);
