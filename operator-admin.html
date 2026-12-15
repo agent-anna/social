@@ -151,7 +151,7 @@ function replaceSongBibleTitle(text,id,oldTitle,newTitle){
 }
 function bibleRows(block,heading){
  const lines=block.split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
- if(start<0)throw Error("Songs Bible section missing: "+heading);
+ if(start<0)throw Error("Song-page section missing: "+heading);
  let end=lines.findIndex((line,index)=>index>start&&line.startsWith("#### "));
  if(end<0)end=lines.length;
  return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")&&!line.startsWith("- [none]")).map(line=>line.slice(2)).join("\n");
@@ -227,7 +227,7 @@ function refreshSourceTypes(){
  if(types.includes(previous))select.value=previous;
 }
 function selectRecord(id){
- if(selectedId&&(recordChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue or Songs Bible edits for the current record?"))return;
+ if(selectedId&&(recordChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue or individual song-page edits for the current record?"))return;
  selectedId=id;const song=catalogue.songs.find(item=>item.id===id);if(!song)return;
  publishedRecord=JSON.parse(JSON.stringify(song));
  const bibleBlock=selectedSongBibleBlock(id,song.title);
@@ -273,16 +273,16 @@ async function apiWrite(path,branch,content,message,expectedText){
 async function apiWriteText(path,branch,content,message,expectedText){
  const existing=await apiRead(path,branch);
  if(!existing?.sha)throw Error("The target Bible is missing on "+branch+"; reload before saving.");
- if(expectedText!==undefined&&decodeFileContent(existing.content)!==expectedText)throw Error("Another operator changed the Songs Bible after it was loaded. Nothing was overwritten. Reload and review the latest version.");
+ if(expectedText!==undefined&&decodeFileContent(existing.content)!==expectedText)throw Error("Another operator changed the song page after it was loaded. Nothing was overwritten. Reload and review the latest version.");
  const body={message,branch,content:b64(content),sha:existing.sha};
  const response=await fetch(API+"/contents/"+path,{method:"PUT",headers:headers(),body:JSON.stringify(body)});
- if(!response.ok)throw Error("Songs Bible save failed ("+response.status+"): "+(await response.text()).slice(0,400));
+ if(!response.ok)throw Error("Song-page save failed ("+response.status+"): "+(await response.text()).slice(0,400));
  return response.json();
 }
 function replaceSongBibleBlock(text,id,title,facts,plays,artist){
  const lines=text.split("\n"),prefix="### SONG: "+id+" | ",start=lines.findIndex(line=>line.startsWith(prefix));
- if(start<0)throw Error("Songs Bible entry is missing for "+id+".");
- if(lines[start]!==prefix+title)throw Error("Songs Bible title mismatch for "+id+". Nothing was saved.");
+ if(start<0)throw Error("Individual song page is missing for "+id+".");
+ if(lines[start]!==prefix+title)throw Error("Song-page title mismatch for "+id+". Nothing was saved.");
  let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
  if(end<0)end=lines.length;
  const oldBlock=lines.slice(start,end).join("\n"),editorial=bibleRows(oldBlock,"Artist-approved editorial notes");
@@ -306,7 +306,7 @@ async function saveMaster(){
  next.total=next.songs.length;
  setStatus("Saving selected metadata to the Social main catalogue…");
  if(updated.title!==current.title){
-  const renamed=replaceSongBibleTitle(songDocs,selectedId,current.title,updated.title);
+  const renamed=replaceSongBibleTitle(songDocs[selectedId],selectedId,current.title,updated.title);
   await apiWriteText(current.doc,BRANCH,renamed,"Update individual song page title",publishedSongDocs[selectedId]);
   songDocs[selectedId]=renamed;publishedSongDocs[selectedId]=renamed;
  }
@@ -323,7 +323,7 @@ async function saveSongBibleEntry(){
  const facts=$("songFacts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const plays=$("radioHistory").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const next=replaceSongBibleBlock(songDocs[selectedId],selectedId,song.title,facts,plays,song.artist||catalogue.artist);
- setStatus("Saving the selected song's evidence and radio history to the Social Songs Bible…");
+ setStatus("Saving the selected song's evidence and radio history to its individual Markdown page…");
  await apiWriteText(song.doc,BRANCH,next,"Update individual song page evidence and radio history",publishedSongDocs[selectedId]);
  songDocs[selectedId]=next;publishedSongDocs[selectedId]=next;
  $("songFacts").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Verified song facts");
@@ -340,7 +340,7 @@ function discardSongBible(){
 }
 async function saveSocialEligibility(){
  if(!token())throw Error("Paste your GitHub PAT first.");
- if(recordChanged()||bibleEntryChanged())throw Error("Save or discard the selected catalogue and Songs Bible edits before saving Social eligibility.");
+ if(recordChanged()||bibleEntryChanged())throw Error("Save or discard the selected catalogue and song-page edits before saving Social eligibility.");
  const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>({...song,socialEnabled:selectedIds.has(song.id)}))};
  next.total=next.songs.length;
  setStatus("Saving Social eligibility into the one master catalogue…");
@@ -371,7 +371,7 @@ async function init(){
  $("sourceFilter").addEventListener("change",render);
  $("selectVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.add(song.id));render()});
  $("clearVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.delete(song.id));render()});
- $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue, Songs Bible and Social eligibility changes and reload?"))return;location.reload()});
+ $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue, individual song pages and Social eligibility changes and reload?"))return;location.reload()});
  const backLink=document.querySelector('a[href="./index.html"]');
  if(backLink)backLink.addEventListener("click",event=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Leave this page and discard unsaved catalogue or Songs Bible changes?"))event.preventDefault()});
  $("saveMaster").addEventListener("click",()=>saveMaster().catch(error=>setStatus(error.message,true)));
