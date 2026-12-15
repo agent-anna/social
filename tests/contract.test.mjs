@@ -124,7 +124,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
 });
 
 test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
-  assert.match(groqWorkflow, /branches:\\s*\\n\\s*- main/);
+  assert.match(groqWorkflow, /branches:\s*\n\s*- main/);
   assert.ok(groqWorkflow.includes("remove live-test trigger"), "deleting the one-shot trigger cannot launch a second campaign");
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
@@ -337,7 +337,7 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
-test("Groq and Edge TTS workflows run only from main or the isolated Social review branch", () => {
+test("Groq campaign and Edge TTS workflows run only from the public Social main branch", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
   assert.match(groqWorkflow, /cleanup\/two-bibles-one-catalogue/);
