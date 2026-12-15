@@ -130,7 +130,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1300/, "main campaign output reservation must fit the connected Groq TPM ceiling");
   assert.match(groqWorkflow, /"model": "openai\/gpt-oss-20b"[\s\S]{0,500}"name": "strayd_daily_campaign"/, "main campaign uses GPT-OSS with flattened structured values");
-  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,700}"strict": False/, "main campaign allows best-effort structured JSON for nested video brief values");
+  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,700}"type": "json_object"/, "main campaign uses JSON object mode and validates the returned fields locally");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota model");
   assert.ok(groqWorkflow.includes("def flatten_campaign_value(value):"), "nested video brief objects must be converted into editable text");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
