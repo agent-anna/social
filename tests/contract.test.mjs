@@ -752,6 +752,9 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(!html.includes("Source type: "));
   assert.ok(!html.includes("RELEASE CLASS: "));
   assert.ok(!html.includes("catalogueFilter"));
+  assert.ok(!html.includes("YOUTUBE VIDEO LINK: "));
+  assert.ok(!html.includes("APPLE MUSIC LISTING: "));
+  assert.ok(!html.includes("REVIEW: NO SONG-SPECIFIC YOUTUBE URL"));
   assert.ok(songsBible.includes("do not infer or rewrite it from a YouTube URL"));
   assert.ok(songsBible.includes("preserve the artist-confirmed `sourceType`"));
   assert.ok(html.includes('window.location.pathname.includes("/social-preview/")'), "the isolated preview defaults to its own draft branch");
