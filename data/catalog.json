@@ -2,7 +2,7 @@
   "artist": "Martin Strayd",
   "minSeconds": 70,
   "total": 125,
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-15T00:00:00.000Z",
   "songs": [
     {
       "id": "STRAYD-ID-001",
@@ -3113,6 +3113,34 @@
       }
     },
     {
+      "id": "STRAYD-ID-121",
+      "catalogCode": "STRAYD-ID-121",
+      "isrc": "",
+      "iswc": "",
+      "title": "Anti Pop Rock (Invitation Only)",
+      "sourceType": "licensed",
+      "promoStatus": "unqueued",
+      "releaseDate": "2026-01-01",
+      "doc": null,
+      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/45/6a/c7456abe-843d-bc09-2f63-556e4f32e06b/859728044120_cover.jpg/1000x1000bb.jpg",
+      "audio": null,
+      "portal": "https://martinstrayd.github.io/artist/",
+      "youtube": null,
+      "liveAlbum": null,
+      "platforms": {
+        "appleMusic": {
+          "trackId": 1866819792,
+          "collectionId": 1866819791,
+          "url": "https://music.apple.com/us/album/anti-pop-rock-invitation-only/1866819791?i=1866819792&uo=4",
+          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/68/e1/98/68e1980b-18ec-f5cf-af73-667db8b43c54/mzaf_3051884912829116667.plus.aac.p.m4a",
+          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/45/6a/c7456abe-843d-bc09-2f63-556e4f32e06b/859728044120_cover.jpg/100x100bb.jpg",
+          "artworkUrlHighRes": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/45/6a/c7456abe-843d-bc09-2f63-556e4f32e06b/859728044120_cover.jpg/1000x1000bb.jpg",
+          "releaseDate": "2026-01-01T12:00:00Z",
+          "genre": "Pop"
+        }
+      }
+    },
+    {
       "id": "STRAYD-ID-122",
       "catalogCode": "STRAYD-ID-122",
       "isrc": "",
@@ -3187,34 +3215,6 @@
       "portal": "https://martinstrayd.github.io/artist/",
       "youtube": "https://www.youtube.com/watch?v=I35JNHcENyI",
       "liveAlbum": null
-    },
-    {
-      "id": "STRAYD-ID-121",
-      "catalogCode": "STRAYD-ID-121",
-      "isrc": "",
-      "iswc": "",
-      "title": "Anti Pop Rock (Invitation Only)",
-      "sourceType": "licensed",
-      "promoStatus": "unqueued",
-      "releaseDate": "2026-01-01",
-      "doc": null,
-      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/45/6a/c7456abe-843d-bc09-2f63-556e4f32e06b/859728044120_cover.jpg/1000x1000bb.jpg",
-      "audio": null,
-      "portal": "https://martinstrayd.github.io/artist/",
-      "youtube": null,
-      "liveAlbum": null,
-      "platforms": {
-        "appleMusic": {
-          "trackId": 1866819792,
-          "collectionId": 1866819791,
-          "url": "https://music.apple.com/us/album/anti-pop-rock-invitation-only/1866819791?i=1866819792&uo=4",
-          "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/68/e1/98/68e1980b-18ec-f5cf-af73-667db8b43c54/mzaf_3051884912829116667.plus.aac.p.m4a",
-          "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/45/6a/c7456abe-843d-bc09-2f63-556e4f32e06b/859728044120_cover.jpg/100x100bb.jpg",
-          "artworkUrlHighRes": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c7/45/6a/c7456abe-843d-bc09-2f63-556e4f32e06b/859728044120_cover.jpg/1000x1000bb.jpg",
-          "releaseDate": "2026-01-01T12:00:00Z",
-          "genre": "Pop"
-        }
-      }
     }
   ]
 }
