@@ -147,8 +147,8 @@ function validateSongBibleAgainstCatalogue(){
 function replaceSongBibleTitle(text,id,oldTitle,newTitle){
  const oldHeading="### SONG: "+id+" | "+oldTitle,newHeading="### SONG: "+id+" | "+newTitle;
  if(text.split(oldHeading).length-1!==1)throw Error("individual song page must contain exactly one heading for "+id+".");
- const pageHeading="# "+oldTitle+"\\n";
- const updatedPage=text.startsWith(pageHeading)?"# "+newTitle+"\\n"+text.slice(pageHeading.length):text;
+ const pageHeading="# "+oldTitle+"\n";
+ const updatedPage=text.startsWith(pageHeading)?"# "+newTitle+"\n"+text.slice(pageHeading.length):text;
  return updatedPage.replace(oldHeading,newHeading);
 }
 function bibleRows(block,heading){
