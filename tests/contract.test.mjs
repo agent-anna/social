@@ -372,6 +372,8 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('"9. Platform limits"'));
   assert.ok(groqWorkflow.includes('item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")'));
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
+  assert.ok(groqWorkflow.includes('return "\\n".join('), "nested platform fields use real line breaks, not literal backslash-n text");
+  assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
 });
 
 test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
