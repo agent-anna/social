@@ -325,6 +325,20 @@ jobs:
                                           result["ytDesc"] = flatten_campaign_value(platform_value.get("description") or platform_value.get("desc") or "")
                                       elif platform_id:
                                           result[platform_id] = flatten_campaign_value(platform_value)
+                              elif key_text.casefold() in ("youtube", "youtubevideo", "yt"):
+                                  if isinstance(value, dict):
+                                      result["ytTitle"] = flatten_campaign_value(value.get("title") or value.get("ytTitle") or "")
+                                      result["ytDesc"] = flatten_campaign_value(value.get("description") or value.get("ytDesc") or value.get("desc") or "")
+                                  else:
+                                      youtube_text = flatten_campaign_value(value)
+                                      title_match = re.search(r"(?im)^\s*(?:YOUTUBE )?TITLE\s*:\s*(.+)$", youtube_text)
+                                      description_match = re.search(r"(?im)^\s*(?:YOUTUBE )?DESCRIPTION\s*:\s*([\s\S]+)$", youtube_text)
+                                      if title_match:
+                                          result["ytTitle"] = title_match.group(1).strip()
+                                      if description_match:
+                                          result["ytDesc"] = description_match.group(1).strip()
+                                      if not title_match and not description_match:
+                                          result["ytDesc"] = youtube_text
                               else:
                                   result[key_text] = flatten_campaign_value(value)
                           return result
