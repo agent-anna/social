@@ -732,6 +732,9 @@ test("Social Maker publishes directly at the /social/ Pages root from main", () 
 });;
 
 test("Social catalogue selection is a separate admin page and release class is distinct from video availability", () => {
+  assert.match(catalog, /"title": "One Two Threesome \\(Club Dominance MIX\\)",\\s*"sourceType": "official-release"/);
+  assert.match(catalog, /"title": "Queen Meets King \\(Queen of Click Bait Free Drink\\)",\\s*"sourceType": "official-release"/);
+
   assert.ok(html.includes('href="./operator-admin.html"'), "Social Maker links to the separate catalogue selection/admin page");
   assert.ok(operatorAdmin.includes("Choose which records Social Maker may use"));
   assert.ok(operatorAdmin.includes("song.socialEnabled!==false"));
