@@ -156,6 +156,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + run_id + ".json"'));
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + source_run_id + ".json"'));
+  assert.ok(groqWorkflow.includes("A4 revision also requires source_run_id"));
   assert.ok(!groqWorkflow.includes("concurrency:"), "manual campaign runs must not be serialized by a concurrency lock");
   assert.ok(groqWorkflow.includes('"campaign-usage-" + (os.environ.get("GITHUB_RUN_ID") or "manual") + ".json"'));
   assert.ok(groqWorkflow.includes('glob("campaign-usage-*.json")'));
