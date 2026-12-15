@@ -1,7 +1,19 @@
 name: Social Maker isolated test preview
 
-# Manual only. Preserve the existing root site and add the complete draft under /social-preview/.
+# Publish the isolated Social review branch under /social-preview/ while preserving the existing root site.
 on:
+  push:
+    branches:
+      - cleanup/two-bibles-one-catalogue
+    paths:
+      - "index.html"
+      - "operator-admin.html"
+      - "social-maker.css"
+      - "sw.js"
+      - "bible/**"
+      - "data/**"
+      - "voice-data/**"
+      - ".github/workflows/social-maker-preview.yml"
   workflow_dispatch:
 
 permissions:
