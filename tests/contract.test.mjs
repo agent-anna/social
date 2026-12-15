@@ -127,7 +127,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
-  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1600/, "main campaign output reservation must fit the connected Groq TPM ceiling");
+  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1200/, "main campaign output reservation must fit the connected Groq TPM ceiling");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
