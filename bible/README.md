@@ -17,7 +17,8 @@ This directory is the single canonical home for the Social system's two rule aut
 
 - The two files above are the only Bibles. Do not create competing rulebooks, copies, or shadow manifests.
 - The Social Media Bible governs campaign behavior and editorial output. The Songs Bible governs song records and catalogue maintenance. Where a song fact is concerned, the Songs Bible and verified catalogue data control; campaign copy must not invent or override facts.
-- `data/social-selection.json` stores operator-approved stable IDs for Social campaigns only; it does not grant Radio playback permission. `radio-admin-advanced.html` is the separate operator page for catalogue edits and Social eligibility.\n- `data/social-config.json` is execution configuration only. It points to the Social Media Bible and selects the campaign sections; it is not a third authority.
+- `data/social-selection.json` stores operator-approved stable IDs for Social campaigns only; it does not grant Radio playback permission. `radio-admin-advanced.html` is the separate operator page for catalogue edits and Social eligibility. 
+- `data/social-config.json` is execution configuration only. It points to the Social Media Bible and selects the campaign sections; it is not a third authority.
 - The app and Groq workflow must load these exact paths. Tests enforce the paths and reject root-level duplicate Bibles.
 - Update the relevant authority first, then update its consumers and contract tests in the same change. Never silently fork a rule.
 - Preserve unknown facts as unknown. Never invent release dates, lyrics, credits, artwork, rights, or platform URLs.
