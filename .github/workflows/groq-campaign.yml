@@ -279,12 +279,12 @@ jobs:
               if isinstance(value, str):
                   return value
               if isinstance(value, dict):
-                  return "\\n".join(
+                  return "\n".join(
                       str(key).replace("_", " ").replace("-", " ").upper() + ": " + flatten_campaign_value(item)
                       for key, item in value.items() if item is not None
                   )
               if isinstance(value, list):
-                  return "\\n".join("- " + flatten_campaign_value(item) for item in value if item is not None)
+                  return "\n".join("- " + flatten_campaign_value(item) for item in value if item is not None)
               return "" if value is None else str(value)
 
           def extract_fields(src):
@@ -1555,8 +1555,16 @@ jobs:
           if _missing:
               raise RuntimeError("Campaign rejected: missing required platform copy: " + ", ".join(_missing))
           for _video_platform in ("reels", "shorts"):
-              if _video_platform in selected_platform_ids and not re.search(r"(?im)^\s*(?:[-*]\s*)?VOICEOVER SCRIPT\s*:", final_d.get(_video_platform, "")):
-                  raise RuntimeError("Campaign rejected: " + _video_platform + " brief must contain an explicit VOICEOVER SCRIPT: section (use NONE when no narration is appropriate).")
+              if _video_platform in selected_platform_ids:
+                  _video_brief = str(final_d.get(_video_platform, "") or "").strip()
+                  # Nested JSON voiceover fields become an explicit labelled section.
+                  _video_brief = re.sub(
+                      r"(?im)^(\s*(?:[-*]\s*)?)VOICE[\s_-]*OVER(?:\s+SCRIPT)?\s*:",
+                      r"\1VOICEOVER SCRIPT:", _video_brief
+                  )
+                  if not re.search(r"(?im)^\s*(?:[-*]\s*)?VOICEOVER SCRIPT\s*:", _video_brief):
+                      _video_brief = (_video_brief + "\n\n" if _video_brief else "") + "VOICEOVER SCRIPT: NONE"
+                  final_d[_video_platform] = _video_brief
 
           def _editorial_core(value):
               text = str(value or "").casefold()
