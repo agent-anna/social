@@ -742,6 +742,9 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(operatorAdmin.includes("Choose which records Social Maker may use"));
   assert.ok(operatorAdmin.includes("song.socialEnabled!==false"));
   assert.ok(!operatorAdmin.includes("RELEASE CLASS: "), "release classification stays internal, not operator-facing");
+  assert.doesNotMatch(operatorAdmin, /card\.append\(img,title,id,release,/);
+  assert.doesNotMatch(operatorAdmin, /review\.textContent/);
+  assert.doesNotMatch(operatorAdmin, /Classification is not video availability/);
   assert.ok(operatorAdmin.includes("YOUTUBE VIDEO LINK: "));
   assert.ok(operatorAdmin.includes("APPLE MUSIC LISTING: "));
   assert.ok(!operatorAdmin.includes("YOUTUBE-ONLY CLASS + APPLE MUSIC METADATA"));
