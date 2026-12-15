@@ -117,7 +117,7 @@ Social Maker and its Groq workflow are built and maintained inside `agent-anna/s
 - Licensed releases and YouTube/social-only bonus songs remain eligible for Social selection when present in `agent-anna/home/strayd/core-catalog.json`. Radio eligibility is outside this application.
 - Reels and Shorts are promotional outputs, never song records or playback selections.
 - Social campaigns are drafts. Nothing is automatically posted or published.
-- Preserve every imported record and document unresolved data issues; the current 125-record reconciled operational snapshot does not prove that the public 150+ catalogue has been fully reconciled.
+- Preserve every imported record and document unresolved data issues. The current shared master contains 125 stable-ID records, each with an HTTPS artwork reference; this does not prove that the artist-stated 150+ song collection is fully reconciled. Do not mark the catalogue complete until the remaining titles are identified and verified. The 285-video YouTube intake and scraped artist-site inventory are candidate sources, not confirmed complete song lists; never promote candidates into the master without catalogue verification.
 
 ### Operator Admin and Social eligibility law
 
