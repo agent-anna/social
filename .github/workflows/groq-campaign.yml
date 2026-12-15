@@ -696,7 +696,7 @@ jobs:
               "Follow the complete ten-part Social Media Bible workflow and all seven platform psychology rules. "
               "Follow the canonical Voice and Broadcast Standard. The Press Release Standard is a separate supporting standard handled in its own generation stage. "
               "The Social master catalogue JSON is the only song-identity, structured-metadata and song-fact authority; "
-              "the Social-owned artist profile and Links and Rights data supply verified artist, radio and destination facts. "
+              "the Social Media Bible supplies verified artist, radio, destination, contact and rights facts. "
               "Do not invent, replace, shorten or override canonical rules. "
               "The Songs Bible governs the single master catalogue supplied below. The selected song's optional facts array is part of that same JSON record. Use only facts marked verified as factual claims. If no verified facts exist, proceed with confirmed catalogue and artist-supplied facts only. Never look for per-song sidecar files or a second knowledge database. "
               "Treat the complete catalogue title string as the exact identity of one song. Preserve it in full, including parentheses, subtitles, mix/version notes, colons, slashes and dashes. "
