@@ -743,12 +743,15 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(html.includes('href="./operator-admin.html"'), "Social Maker links to the separate catalogue selection/admin page");
   assert.ok(operatorAdmin.includes("Choose which records Social Maker may use"));
   assert.ok(operatorAdmin.includes("song.socialEnabled!==false"));
-  assert.ok(operatorAdmin.includes("RELEASE CLASS: "));
+  assert.ok(!operatorAdmin.includes("RELEASE CLASS: "), "release classification stays internal, not operator-facing");
   assert.ok(operatorAdmin.includes("YOUTUBE VIDEO LINK: "));
   assert.ok(operatorAdmin.includes("APPLE MUSIC LISTING: "));
   assert.ok(!operatorAdmin.includes("YOUTUBE-ONLY CLASS + APPLE MUSIC METADATA"));
   assert.ok(operatorAdmin.includes("REVIEW: NO SONG-SPECIFIC YOUTUBE URL"));
-  assert.ok(html.includes("RELEASE CLASSIFICATION (NOT VIDEO LINK)"));
+  assert.ok(!html.includes("RELEASE CLASSIFICATION (NOT VIDEO LINK)"));
+  assert.ok(!html.includes("Source type: "));
+  assert.ok(!html.includes("RELEASE CLASS: "));
+  assert.ok(!html.includes("catalogueFilter"));
   assert.ok(songsBible.includes("do not infer or rewrite it from a YouTube URL"));
   assert.ok(songsBible.includes("preserve the artist-confirmed `sourceType`"));
   assert.ok(html.includes('window.location.pathname.includes("/social-preview/")'), "the isolated preview defaults to its own draft branch");
