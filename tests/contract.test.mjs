@@ -716,3 +716,27 @@ test("Facebook exception and DJ TTS law are sourced from the Bible and enforced"
   assert.ok(groqWorkflow.includes("def _validate_dj_intro():"));
   assert.ok(groqWorkflow.includes("mandatory spoken DVS RADIO purchase/share call to action"));
 });
+
+test("Social operator page edits the same canonical catalogue used by Social Maker", async () => {
+  const operator = await readFile(new URL("../operator-admin.html", import.meta.url), "utf8");
+  const start = operator.indexOf("<script>");
+  const end = operator.lastIndexOf("</script>");
+  assert.ok(start >= 0 && end > start, "operator application script exists");
+  assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
+  assert.ok(operator.includes('"/contents/data/catalog.json"'));
+  assert.ok(operator.includes('data/catalog.json'));
+  assert.ok(operator.includes('BRANCH="migration/operator-social-admin"'));
+  assert.ok(operator.includes('Authorization:"Bearer "+token()'));
+  assert.ok(operator.includes('method:"PUT"'));
+  assert.ok(operator.includes('song.socialEnabled!==false'));
+  assert.ok(!/localStorage|sessionStorage/.test(operator));
+  assert.match(operator, /noindex,nofollow,noarchive/);
+  assert.match(operator, /GitHub Pages is public hosting/);
+  assert.ok(html.includes('song.socialEnabled!==false'));
+  assert.ok(html.includes('s.socialEnabled!==false'));
+  assert.ok(html.includes('socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean"'));
+  assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.type, "boolean");
+  assert.equal(catalogueSchema.$defs.song.properties.socialEnabled.default, true);
+  assert.match(songsBible, /Optional operator campaign switch/);
+  assert.match(socialBible, /operator-admin\.html/);
+});
