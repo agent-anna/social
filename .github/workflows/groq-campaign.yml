@@ -1070,7 +1070,7 @@ jobs:
               "You are Agent Anna, the senior international press editor for Martin Strayd / STRAYD. "
               "Follow the complete Press Release Standard supplied below. The workflow owns the recurring campaign headline, verified artist biography, international radio fact, destinations and presenter sign-off, all sourced from the Social Media Bible. "
               "Never include masters, publishing, ownership, licensing, royalty, permissions or rights-management statements in the press release. "
-              "Write only the song-specific editorial story in exactly two substantial paragraphs, totalling approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words, separated by one blank line. "
+              "Write only the song-specific editorial story in exactly two substantial paragraphs, targeting 90-100 words while staying within the complete Bible range of " + str(_story_word_min) + "-" + str(_story_word_max) + " words, separated by one blank line. "
               "The workflow inserts the approved standfirst; do not generate or rewrite it. "
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
@@ -1087,7 +1087,7 @@ jobs:
               "editorial_anchors": {
                   "approved_standfirst": press_anchor("Approved standfirst")
               },
-              "song_story_instruction": str(_story_word_min) + "-" + str(_story_word_max) + " words, exactly two substantial paragraphs. Make this selected song the editorial centre. Use confirmed song facts or clearly labelled interpretation only."
+              "song_story_instruction": "Target 90-100 words within the Bible range of " + str(_story_word_min) + "-" + str(_story_word_max) + " words, exactly two substantial paragraphs. Make this selected song the editorial centre with a specific, meaningful angle; do not add filler. Use confirmed song facts or clearly labelled interpretation only."
           }
           press_only_user = (
               "Write the song_story field only. The workflow inserts the standfirst, verified artist biography, verified international radio fact, campaign headline, destinations and sign-off. "
