@@ -436,9 +436,9 @@ jobs:
           artist = dash_clean(campaign.get("artist") or catalogue_data.get("artist") or track.get("artist") or "")
           if not artist:
               raise RuntimeError("Campaign artist is missing from the master-catalogue payload; no artist name will be invented.")
-          topic = dash_clean(campaign.get("angle") or angle or track.get("topic") or track.get("theme") or track.get("mood") or track.get("genre") or "")
+          topic = dash_clean(campaign.get("angle") or angle or "")
           objective = dash_clean(campaign.get("objective") or "catalogue_discovery")
-          audience = dash_clean(campaign.get("audience") or "Music listeners discovering independent rock and anti-pop songwriting")
+          audience = dash_clean(campaign.get("audience") or "Music listeners discovering the STRAYD catalogue")
           def read_markdown_section(path, heading_name):
               source = pathlib.Path(path).read_text(encoding="utf-8", errors="ignore").splitlines()
               active = False
@@ -477,7 +477,7 @@ jobs:
               }
           support_destination = press_destinations.get("MP3 + cover art bundle", "") if support_cta else ""
           artist_context = dash_clean(campaign.get("artist_context") or read_markdown_section(profile_path, "Artist biography"))
-          confirmed_facts = dash_clean(campaign.get("confirmed_facts") or track.get("description") or "")
+          confirmed_facts = "\n".join(item["text"] for item in verified_facts if item.get("text"))
           radio_reach = dash_clean(campaign.get("radio_reach") or read_markdown_section(profile_path, "2A. Verified international radio reach"))
           artist_hub = dash_clean(campaign.get("artist_hub") or press_destinations.get("DVS RADIO / STRAYD SCENE") or "")
           if not artist_context or not radio_reach or not artist_hub:
@@ -821,7 +821,7 @@ jobs:
           # and other transport metadata stay in the catalogue, not in the AI prompt.
           song_brief = {
               field: track.get(field) for field in
-              ("id", "catalogCode", "title", "genre", "theme", "mood", "description", "sourceType", "releaseDate")
+              ("id", "catalogCode", "title", "sourceType", "releaseDate")
               if track.get(field) not in (None, "")
           }
           platform_law_labels = {
@@ -971,6 +971,13 @@ jobs:
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
               "catalogue_video_source": catalogue_video_source,
               "title_integrity_rule": "Preserve the exact complete catalogue title; never split or reinterpret subtitles or parenthetical phrases.",
+              "is_new_release_today": campaign.get("is_new_release_today") is True,
+              "song_evidence_rule": (
+                  "Use only the verified facts supplied in verified_song_facts and the catalogue-linked public video metadata. Do not add unsupported genre, sound, instrument, vocal, lyric, production, recording, mood, scene, event or listener-reaction claims."
+                  if verified_facts or catalogue_video_source else
+                  "NO VERIFIED SONG-SPECIFIC FACTS OR APPROVED SONG VIDEO SOURCE ARE AVAILABLE. Use only the exact song title, artist, catalogue context and SINGLE OF THE DAY framing. Do not describe genre, sound, instruments, vocals, lyrics, production, recording, mood, song sections, scenes, events or listener reactions. Do not call this a new, fresh, latest or just-released track. A title-led open question is allowed; do not claim the title proves the song's meaning."
+              ),
+              "video_evidence_rule": "Reels and Shorts may propose original abstract or typographic production concepts, clearly labelled as proposed creative direction. Do not invent existing footage, performance scenes, lyrics, audio, instruments, song sections or excerpt timestamps. If no approved excerpt is supplied, say the artist must select the approved excerpt.",
               "platform_requirements": platform_brief
           }
           usr_msg = "Write one native output for each selected platform only, plus the separate DJ intro. Use these exact top-level JSON keys and do not nest them inside a platforms object: " + json.dumps(response_required, ensure_ascii=False) + ". Every platform must have a different opening, information order, rhythm and audience action; do not reuse a hook or CTA across platforms. Reels and Shorts are complete, distinct vertical 9:16 production briefs. For BOTH, include the literal heading VOICEOVER SCRIPT: and write narration or NONE. Also include OPENING FRAME, FIRST-SECOND HOOK, numbered SHOT-BY-SHOT VISUAL SEQUENCE with durations, EXACT ON-SCREEN TEXT, ARTIST-APPROVED EXCERPT INSTRUCTION, END CARD and a separate PUBLISHABLE CAPTION/DESCRIPTION. Shorts also needs its own TITLE. Do not omit headings. YouTube Video needs a separate exact-title field and description. Use the paid MP3 + cover-art CTA only when support_cta is true and only with support_destination; the approved wording is BUY THE MP3. KEEP IT. SHARE IT. Buyers may share purchased MP3 copies for noncommercial purposes only. Never imply commercial, advertising, brand, sync, sublicensing or AI-training rights. If support_cta is false, make no payment ask. The press release is generated separately. Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
@@ -1375,6 +1382,7 @@ jobs:
               if not exact_title:
                   return text
               pattern = re.escape(exact_title).replace(r"\ ", r"\s+")
+              text = re.sub(r'(["“\'])\s+' + pattern + r'(?=["”\'])', lambda match: match.group(1) + exact_title, text, flags=re.I)
               return re.sub(pattern, lambda _match: exact_title, text, flags=re.I)
 
           for _field in final_d:
@@ -1751,6 +1759,17 @@ jobs:
                       hashtag_count = len(re.findall(r"(?<!\w)#[\w]+", checked_text, flags=re.UNICODE))
                       if hashtag_count > hashtag_limit:
                           issues.append(field + " / " + field + " (hashtag count " + str(hashtag_count) + " exceeds " + str(hashtag_limit) + ")")
+              evidence_fields = list(_platform_texts) + ["djIntro"]
+              new_release_pattern = re.compile(r"\b(?:brand[- ]new|new (?:single|song|track|release|album)|fresh (?:single|song|track|release)|just released|newly released|released today|out now|latest (?:single|song|track|release)|premiere|debut)\b", re.I)
+              if campaign.get("is_new_release_today") is not True:
+                  for field in evidence_fields:
+                      if new_release_pattern.search(str(final_d.get(field) or "")):
+                          issues.append(field + " / " + field + " (unsupported new-release wording for a catalogue feature)")
+              if not verified_facts:
+                  unsupported_audio_pattern = re.compile(r"\b(?:indie rock|alternative rock|guitar (?:intro|riff|solo|line|part|sound|chord)|drum (?:intro|beat|part)|bass (?:line|riff)|piano (?:intro|part)|synth(?:esizer)? (?:intro|part)|riff|solo|vocals?|lyrics?|tempo|chorus|verse|bridge|instrumental|recording|recorded in the studio)\b", re.I)
+                  for field in evidence_fields:
+                      if unsupported_audio_pattern.search(str(final_d.get(field) or "")):
+                          issues.append(field + " / " + field + " (unsupported song-specific audio or genre claim; no verified song facts supplied)")
               return issues
 
           original_video_drafts = {field: str(final_d.get(field) or "") for field in ("reels", "shorts")}

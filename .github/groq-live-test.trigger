@@ -1,1 +1,1 @@
-One-shot live Groq acceptance test with 2,200-token main response budget and compact presenter context. Validate all platform outputs and press. Remove after run.
+One-shot live Groq audit: verified facts only, no invented genre/audio or false new-release language, and exact title spacing. Remove after run.
