@@ -843,7 +843,7 @@ body.printing-one #printOnly .print-body {
 .press-sheet {
   box-sizing:border-box;
   width:210mm;
-  min-height:180mm;
+  min-height:297mm;
   margin:0 auto;
   padding:11mm 13mm;
   background:#f5f2eb;
@@ -1013,7 +1013,7 @@ body.printing-one #printOnly .print-body {
 .press-sheet {
     width:210mm;
     max-width:none;
-    min-height:180mm;
+    min-height:297mm;
     padding:10mm 11mm
   }
 
