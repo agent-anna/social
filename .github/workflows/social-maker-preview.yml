@@ -1,7 +1,19 @@
-name: Social Maker isolated test preview
+name: Social Maker - publish the /social/ root
 
-# Manual only. This workflow never runs on a push and never replaces the root site.
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "operator-admin.html"
+      - "social-maker.css"
+      - "sw.js"
+      - "bible/**"
+      - "data/**"
+      - "voice-data/**"
+      - "campaign-output/**"
+      - ".github/workflows/social-maker-preview.yml"
   workflow_dispatch:
 
 permissions:
@@ -10,18 +22,17 @@ permissions:
   id-token: write
 
 concurrency:
-  group: social-maker-isolated-test
+  group: social-maker-pages
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the current Social home
+      - name: Check out Social main
         uses: actions/checkout@v7
         with:
           ref: main
-          path: social-home
           persist-credentials: false
 
       - name: Verify the complete Social Maker package
@@ -30,54 +41,45 @@ jobs:
           set -euo pipefail
           required=(
             index.html
+            operator-admin.html
             social-maker.css
             sw.js
-            bible/README.md
             bible/SOCIAL-BIBLE.md
             bible/SONGS-BIBLE.md
             data/catalog.json
             data/catalog.schema.json
-            data/song-record.schema.json
             data/social-config.json
-            data/artist-profile.md
-            data/links-and-rights.md
             voice-data/edge-tts-voices.json
             .github/workflows/groq-campaign.yml
-            .github/workflows/strayd-edge-tts.yml
           )
           for file in "${required[@]}"; do
-            test -s "social-home/$file" || { echo "::error::Missing required Social Maker file: $file"; exit 1; }
+            test -s "$file" || { echo "::error::Missing required Social file: $file"; exit 1; }
           done
-          node -e "const c=require('./social-home/data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Catalogue records:',c.songs.length)"
-          node -e "const v=require('./social-home/voice-data/edge-tts-voices.json'); if(!Array.isArray(v)||v.length<300) process.exit(1); console.log('Voice records:',v.length)"
-          grep -q 'const SOCIAL_BRANCH="main"' social-home/index.html
-          grep -q 'const BRANCH_NAME="main"' social-home/index.html
-          grep -q 'const TTS_BRANCH_NAME="main"' social-home/index.html
-          echo "Complete Social Maker home verified."
+          node -e "const c=require('./data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Single master catalogue records:',c.songs.length)"
+          node -e "const v=require('./voice-data/edge-tts-voices.json'); if(!Array.isArray(v)||v.length<300) process.exit(1); console.log('Voice records:',v.length)"
+          test -s index.html
+          test -s operator-admin.html
+          echo "Social Maker and separate operator admin verified for the public /social/ root."
 
-      - name: Assemble isolated preview without changing the root site
+      - name: Assemble the repository root as the /social/ website
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p _site/social-preview
-          cp social-home/index.html social-home/social-maker.css social-home/sw.js \
-            _site/social-preview/
-          cp -a social-home/bible social-home/data social-home/voice-data \
-            _site/social-preview/
-          touch _site/.nojekyll _site/social-preview/.nojekyll
-          cat > _site/social-preview/robots.txt <<'EOF'
-          User-agent: *
-          Disallow: /
-          EOF
-          test -s _site/social-preview/index.html
-          test -s _site/social-preview/bible/SOCIAL-BIBLE.md
-          test -s _site/social-preview/data/catalog.json
-          test -s _site/social-preview/voice-data/edge-tts-voices.json
+          mkdir -p _site
+          cp -a . _site/
+          rm -rf _site/.git _site/.github _site/node_modules
+          touch _site/.nojekyll
+          test -s _site/index.html
+          test -s _site/operator-admin.html
+          test -s _site/bible/SOCIAL-BIBLE.md
+          test -s _site/bible/SONGS-BIBLE.md
+          test -s _site/data/catalog.json
+          test -s _site/voice-data/edge-tts-voices.json
 
-      - name: Configure Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Upload isolated test site
+      - name: Upload the Social root site
         uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -85,10 +87,10 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}social-preview/
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Publish isolated test path only
+      - name: Publish /social/ from main
         id: deployment
         uses: actions/deploy-pages@v5
