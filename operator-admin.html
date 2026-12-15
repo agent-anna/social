@@ -62,14 +62,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <div><label for="youtube">OFFICIAL YOUTUBE URL</label><input id="youtube" type="url" disabled></div>
 </div>
 <div class="actions"><button id="saveMaster" class="primary" disabled>SAVE MASTER CATALOGUE</button><button id="discardEdit" disabled>DISCARD RECORD EDITS</button></div>
-<p class="small">This saves metadata to data/catalog.json on main. The Social Maker reads this same master JSON.</p>
+<p class="small">This saves metadata to catalog.json on main. The Social Maker reads this same master JSON.</p>
+<hr>
+<h3>Song Bible - editorial facts and radio history</h3>
+<p class="small">Selected song evidence record. Only verified, sourced facts and song-specific radio plays can be used as factual campaign claims.</p>
+<label for="songFacts">SONG-SPECIFIC VERIFIED FACTS - ONE LINE PER FACT</label>
+<textarea id="songFacts" rows="4" disabled placeholder="[verified] | exact fact | source | https://evidence-link"></textarea>
+<label for="radioHistory">SONG-SPECIFIC RADIO PLAYS - ONE PLAY PER LINE</label>
+<textarea id="radioHistory" rows="5" disabled placeholder="[verified] | YYYY-MM-DD | station | country | programme/show | presenter/DJ or unknown | https://evidence-link | optional note"></textarea>
+<p class="small">Use [pending] until sourced and [disputed] when sources conflict. Do not enter artist-wide spins as song-specific plays. Verified radio entries require the actual date, station, country, programme, presenter field and HTTPS evidence link.</p>
+<div class="actions"><button id="saveSongBible" class="primary" disabled>SAVE SONG BIBLE ENTRY</button><button id="discardSongBible" disabled>DISCARD BIBLE EDITS</button></div>
+<p class="small">Saving updates only this song's entry in bible/SONGS-BIBLE.md. The Social Maker and Groq read that same entry next time they load or generate.</p>
 </section>
 <section class="panel">
 <h2>3. Save Social eligibility</h2>
-<p>Choose which records Social Maker may use in campaigns. Eligibility is saved as socialEnabled flags in the same data/catalog.json - no second approval file.</p>
+<p>Choose which records Social Maker may use in campaigns. Eligibility is saved as socialEnabled flags in the same catalog.json - no second approval file.</p>
 <div class="stats" id="saveSummary" role="status" aria-live="polite">No changes yet.</div>
 <div class="actions"><button id="saveSelection" class="primary">SAVE SOCIAL ELIGIBILITY</button><button id="discardSelection">DISCARD SELECTION CHANGES</button></div>
-<p class="small">Saves socialEnabled true/false flags into the same data/catalog.json on main. The Social Maker reads this same master JSON.</p>
+<p class="small">Saves socialEnabled true/false flags into the same catalog.json on main. The Social Maker reads this same master JSON.</p>
 </section>
 </section>
 </main>
@@ -77,9 +87,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 "use strict";
 const OWNER="agent-anna",REPO="social",BRANCH="main";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
-const CATALOG_PATH="data/catalog.json";
+const CATALOG_PATH="catalog.json",SONGS_BIBLE_PATH="bible/SONGS-BIBLE.md";
 const $=id=>document.getElementById(id);
-let catalogue=null,selectedId="",publishedCatalogText="",publishedRecord=null;
+let catalogue=null,selectedId="",publishedCatalogText="",publishedRecord=null,songsBible="",publishedSongsBible="";
 let selectedIds=new Set(),publishedIds=new Set();
 const token=()=>$("pat").value.trim();
 const headers=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+token(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"});
@@ -117,6 +127,47 @@ function recordChanged(){
  const song=catalogue?.songs.find(item=>item.id===selectedId);
  return !!song&&(song.title!==$("title").value.trim()||song.sourceType!==$("sourceType").value.trim()||(song.art||"")!==$("art").value.trim()||(song.youtube||"")!==$("youtube").value.trim());
 }
+
+function selectedSongBibleBlock(id,title){
+ const lines=songsBible.split("\n"),prefix="### SONG: "+id+" | ",start=lines.findIndex(line=>line.startsWith(prefix));
+ if(start<0)throw Error("Songs Bible entry is missing for "+id+".");
+ if(lines[start]!==prefix+title)throw Error("Songs Bible exact title does not match the catalogue for "+id+".");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
+ if(end<0)end=lines.length;
+ return lines.slice(start,end).join("\n");
+}
+function bibleRows(block,heading){
+ const lines=block.split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
+ if(start<0)throw Error("Songs Bible section missing: "+heading);
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("#### "));
+ if(end<0)end=lines.length;
+ return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")).map(line=>line.slice(2)).join("\n");
+}
+function bibleEntryChanged(){
+ const song=catalogue?.songs.find(item=>item.id===selectedId);if(!song)return false;
+ try{const block=selectedSongBibleBlock(selectedId,song.title);return bibleRows(block,"Verified song facts")!==$("songFacts").value.trim()||bibleRows(block,"Radio play history")!==$("radioHistory").value.trim()}catch(e){return false}
+}
+function updateBibleButton(){
+ if(!$("saveSongBible"))return;
+ $("saveSongBible").disabled=!token()||!selectedId||!bibleEntryChanged();
+ $("discardSongBible").disabled=!selectedId||!bibleEntryChanged();
+}
+function validateBibleEditor(){
+ const factRows=$("songFacts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ for(const row of factRows){
+  const p=row.split("|").map(x=>x.trim());
+  if(!/^\[(verified|pending|disputed)\]$/.test(p[0]||"")||p.length<4||!p[1]||!p[2])throw Error("Each song fact must be: [status] | fact | source | evidence URL.");
+  if(p[0]==="[verified]"&&!/^https:\/\//i.test(p[3]))throw Error("Verified song facts require an HTTPS evidence URL.");
+ }
+ const playRows=$("radioHistory").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ for(const row of playRows){
+  const p=row.split("|").map(x=>x.trim());
+  if(!/^\[(verified|pending|disputed)\]$/.test(p[0]||"")||p.length<8||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(p[1])||!p[2]||!p[3]||!p[4]||!p[5])throw Error("Each radio play must be: [status] | YYYY-MM-DD | station | country | programme | presenter | evidence URL | note.");
+  if(p[0]==="[verified]"&&!/^https:\/\//i.test(p[6]))throw Error("Verified radio plays require an HTTPS evidence URL.");
+  if(p[6]&&!/^https:\/\//i.test(p[6]))throw Error("Evidence URLs must use HTTPS.");
+ }
+}
+
 function selectionChanged(){return [...selectedIds].sort().join("|")!==[...publishedIds].sort().join("|")}
 function updateSelectionStatus(){
  const changed=selectionChanged(),metadataDirty=recordChanged();
@@ -166,12 +217,15 @@ function selectRecord(id){
  if(selectedId&&recordChanged()&&!confirm("Discard unsaved metadata edits for the current record?"))return;
  selectedId=id;const song=catalogue.songs.find(item=>item.id===id);if(!song)return;
  publishedRecord=JSON.parse(JSON.stringify(song));
+ const bibleBlock=selectedSongBibleBlock(id,song.title);
+ $("songFacts").value=bibleRows(bibleBlock,"Verified song facts");$("radioHistory").value=bibleRows(bibleBlock,"Radio play history");
+ $("songFacts").disabled=false;$("radioHistory").disabled=false;
  $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record";
  $("title").value=song.title||"";$("sourceType").value=song.sourceType||"";
  $("art").value=song.art||"";$("youtube").value=song.youtube||"";
  $("cover").src=artwork(song)||"";$("cover").hidden=!artwork(song);
  ["title","sourceType","art","youtube","discardEdit"].forEach(field=>$(field).disabled=false);
- render();
+ updateBibleButton();render();
 }
 function discardRecord(){
  if(!selectedId||!publishedRecord)return;
@@ -202,6 +256,30 @@ async function apiWrite(path,branch,content,message,expectedText){
  if(!response.ok)throw Error("GitHub save failed ("+response.status+"): "+(await response.text()).slice(0,400));
  return response.json();
 }
+
+async function apiWriteText(path,branch,content,message,expectedText){
+ const existing=await apiRead(path,branch);
+ if(!existing?.sha)throw Error("The target Bible is missing on "+branch+"; reload before saving.");
+ if(expectedText!==undefined&&decodeFileContent(existing.content)!==expectedText)throw Error("Another operator changed the Songs Bible after it was loaded. Nothing was overwritten. Reload and review the latest version.");
+ const body={message,branch,content:b64(content),sha:existing.sha};
+ const response=await fetch(API+"/contents/"+path,{method:"PUT",headers:headers(),body:JSON.stringify(body)});
+ if(!response.ok)throw Error("Songs Bible save failed ("+response.status+"): "+(await response.text()).slice(0,400));
+ return response.json();
+}
+function replaceSongBibleBlock(text,id,title,facts,plays,artist){
+ const lines=text.split("\n"),prefix="### SONG: "+id+" | ",start=lines.findIndex(line=>line.startsWith(prefix));
+ if(start<0)throw Error("Songs Bible entry is missing for "+id+".");
+ if(lines[start]!==prefix+title)throw Error("Songs Bible title mismatch for "+id+". Nothing was saved.");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
+ if(end<0)end=lines.length;
+ const oldBlock=lines.slice(start,end).join("\n"),editorial=bibleRows(oldBlock,"Artist-approved editorial notes");
+ const factsText=facts.length?facts.map(x=>"- "+x).join("\n"):"- [none] No song-specific verified editorial facts are recorded in this Bible yet.";
+ const playsText=plays.length?plays.map(x=>"- "+x).join("\n"):"- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.";
+ const editorialText=editorial?editorial.split("\n").map(x=>"- "+x).join("\n"):"- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.";
+ const fresh="### SONG: "+id+" | "+title+"\n\n- Artist: "+(artist||catalogue.artist||"Artist to be confirmed from the master catalogue.")+"\n\n#### Verified song facts\n"+factsText+"\n\n#### Radio play history\n"+playsText+"\n\n#### Artist-approved editorial notes\n"+editorialText+"\n";
+ return [...lines.slice(0,start),fresh.trimEnd(),...lines.slice(end)].join("\n");
+}
+
 async function saveMaster(){
  if(!token())throw Error("Paste your GitHub PAT first.");
  if(!selectedId||!recordChanged())throw Error("Choose a record and make a metadata change first.");
@@ -218,6 +296,29 @@ async function saveMaster(){
  refreshSourceTypes();selectRecord(selectedId);
  setStatus("Master catalogue metadata saved to "+BRANCH+". The live Social Maker reads this same main catalogue. Refresh the Maker to load saved changes.");
 }
+
+async function saveSongBibleEntry(){
+ if(!token())throw Error("Paste your Social repository GitHub PAT first.");
+ const song=catalogue?.songs.find(item=>item.id===selectedId);if(!song)throw Error("Choose a song first.");
+ validateBibleEditor();
+ const facts=$("songFacts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const plays=$("radioHistory").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const next=replaceSongBibleBlock(songsBible,selectedId,song.title,facts,plays,song.artist||catalogue.artist);
+ setStatus("Saving the selected song's evidence and radio history to the Social Songs Bible…");
+ await apiWriteText(SONGS_BIBLE_PATH,BRANCH,next,"Update selected song entry in Social Songs Bible",publishedSongsBible);
+ songsBible=next;publishedSongsBible=next;
+ $("songFacts").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Verified song facts");
+ $("radioHistory").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Radio play history");
+ updateBibleButton();
+ setStatus("Saved "+song.title+" to bible/SONGS-BIBLE.md. The next Social Maker load and Groq generation can use these verified facts.");
+}
+function discardSongBible(){
+ const song=catalogue?.songs.find(item=>item.id===selectedId);if(!song)return;
+ const block=selectedSongBibleBlock(selectedId,song.title);
+ $("songFacts").value=bibleRows(block,"Verified song facts");
+ $("radioHistory").value=bibleRows(block,"Radio play history");
+ updateBibleButton();
+}
 async function saveSocialEligibility(){
  if(!token())throw Error("Paste your GitHub PAT first.");
  if(recordChanged())throw Error("Save or discard the selected record's metadata edits before saving Social eligibility.");
@@ -228,7 +329,7 @@ async function saveSocialEligibility(){
  catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedIds=new Set(selectedIds);
  if(selectedId)publishedRecord=JSON.parse(JSON.stringify(catalogue.songs.find(song=>song.id===selectedId)));
  render();
- setStatus("Social eligibility saved to "+BRANCH+" in data/catalog.json. No second selection file was created. The live Social Maker reads this same main catalogue. Refresh the Maker to load saved changes.");
+ setStatus("Social eligibility saved to "+BRANCH+" in catalog.json. No second selection file was created. The live Social Maker reads this same main catalogue. Refresh the Maker to load saved changes.");
 }
 async function init(){
  socialBible=await loadText(raw("main","bible/SOCIAL-BIBLE.md"));
@@ -246,16 +347,19 @@ async function init(){
  const backLink=document.querySelector('a[href="./index.html"]');
  if(backLink)backLink.addEventListener("click",event=>{if((recordChanged()||selectionChanged())&&!confirm("Leave this page and discard unsaved catalogue changes?"))event.preventDefault()});
  $("saveMaster").addEventListener("click",()=>saveMaster().catch(error=>setStatus(error.message,true)));
+ $("saveSongBible").addEventListener("click",()=>saveSongBibleEntry().catch(error=>setStatus(error.message,true)));
+ $("discardSongBible").addEventListener("click",discardSongBible);
+ $("songFacts").addEventListener("input",updateBibleButton);$("radioHistory").addEventListener("input",updateBibleButton);
  $("discardEdit").addEventListener("click",discardRecord);
  $("saveSelection").addEventListener("click",()=>saveSocialEligibility().catch(error=>setStatus(error.message,true)));
  $("discardSelection").addEventListener("click",()=>{selectedIds=new Set(publishedIds);render()});
- $("pat").addEventListener("input",updateSelectionStatus);
+ $("pat").addEventListener("input",()=>{updateSelectionStatus();updateBibleButton()});
  ["title","sourceType","art","youtube"].forEach(id=>$(id).addEventListener("input",()=>{
   if(id==="art"){$("cover").src=$("art").value.trim()||"";$("cover").hidden=!$("art").value.trim()}
   updateSelectionStatus();
  }));
  render();updateSelectionStatus();
- setStatus("Loaded "+catalogue.songs.length+" records from the Social main branch "+BRANCH+". "+selectedIds.size+" are enabled for Social. The live Social Maker reads this same main catalogue.");
+ setStatus("Loaded "+catalogue.songs.length+" records from root catalog.json and "+SONGS_BIBLE_PATH+". "+selectedIds.size+" are enabled for Social.");
 }
 init().catch(error=>setStatus(error.message,true));
 </script></body></html>
