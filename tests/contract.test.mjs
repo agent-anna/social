@@ -357,10 +357,10 @@ test("Advanced Admin edits the shared Home catalogue and saves Social-only eligi
   assert.doesNotMatch(operatorAdmin, /localStorage|sessionStorage/);
   assert.ok(Array.isArray(socialSelection.selectedSongIds));
   assert.deepEqual(socialSelection.selectedSongIds, []);
-  assert.match(operatorAdmin, /params.get\\("catalogBranch"\\)\\|\\|"feature\\/shared-social-catalogue"/);
-  assert.match(operatorAdmin, /params.get\\("socialBranch"\\)\\|\\|"fix\\/groq-prompt-budget"/);
-  assert.match(operatorAdmin, /Nothing was overwritten/);
-  assert.match(operatorAdmin, /sameJson\\(decodeFileContent/);
+  assert.ok(operatorAdmin.includes('params.get("catalogBranch")||"feature/shared-social-catalogue"'));
+  assert.ok(operatorAdmin.includes('params.get("socialBranch")||"fix/groq-prompt-budget"'));
+  assert.ok(operatorAdmin.includes("Nothing was overwritten"));
+  assert.ok(operatorAdmin.includes("sameJson(decodeFileContent"));
 });
 
 test("rendered selected platform cards fall back to offline starter copy when saved copy is blank", () => {
