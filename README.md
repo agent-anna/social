@@ -27,7 +27,7 @@ The browser-side Microsoft Edge Neural WebSocket preview lets the operator audit
 
 ## Operator catalogue admin
 
-`operator-admin.html` is the unlisted Advanced Admin page. It restores the CD-artwork grid, search and source filters, multi-song selection, selected-record metadata editor (title, source type, artwork URL and official YouTube URL), plus separate SAVE MASTER CATALOGUE and SAVE SOCIAL ELIGIBILITY actions. Both actions write to the same `data/catalog.json` on `operator/catalogue-review`: metadata remains in the record and eligibility is stored as `socialEnabled`. It does not read Home or create `social-selection.json`. Saves use optimistic concurrency checks and a session-only GitHub token. Changes do not affect the live Social Maker until the branch is reviewed and merged into `main`. GitHub Pages is public hosting; unlisted does not mean private.
+`operator-admin.html` is the unlisted Advanced Admin page. It restores the CD-artwork grid, search and source filters, multi-song selection, selected-record metadata editor (title, source type, artwork URL and official YouTube URL), plus separate SAVE MASTER CATALOGUE and SAVE SOCIAL ELIGIBILITY actions. Both actions write directly to the same live `data/catalog.json` on `main`: metadata remains in the record and eligibility is stored as `socialEnabled`. The Social Maker reads that same JSON. The Admin reads the Social Bible for canonical artwork URL rules and does not depend on Home or create `social-selection.json`. Saves use optimistic concurrency checks and a session-only GitHub token; a GitHub token with repository Contents write permission is required. GitHub Pages is public hosting; unlisted does not mean private.
 
 ## Groq
 
