@@ -1,1 +1,1 @@
-Live validation request: production GPT-OSS 120B main campaign, all 19 strategic Social Bible laws, 4,200-4,800 character YouTube Video description (hard minimum 3,800), separate Qwen press release. This hidden file is a deliberate trigger; do not edit casually.
+Live validation retry after fixing exact-title whitespace normalization. All 19 strategic laws; GPT-OSS 120B; YouTube Video description 4,200-4,800 chars, hard minimum 3,800; distinct social assets; separate Qwen press release.
