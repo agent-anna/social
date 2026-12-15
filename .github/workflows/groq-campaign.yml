@@ -1595,12 +1595,23 @@ jobs:
               "instagram": f"Some titles stay with you before the first note. Save this thought for the next time you need a little perspective: {title} by Martin Strayd.",
               "x": f"Can a song title change the way you hear a day? Martin Strayd - {title}. What does it suggest to you?",
               "facebook": f"Veg Anna here. Martin Strayd's {title} is today's SINGLE OF THE DAY. What memory or moment does that title bring to mind? Search the exact title and artist wherever you listen.",
-              "reels": "Show the exact song title. Use only artist-approved artwork and footage; leave the song excerpt pending artist approval.",
-              "shorts": "Introduce the exact song title and artist, then direct viewers to discover the complete official song.",
+              "reels": safe_video_brief("reels"),
+              "shorts": safe_video_brief("shorts"),
+              "ytTitle": _yt_identity,
               "ytDesc": f"Discover {title} by Martin Strayd and explore the wider artist catalogue."
           }
           for _asset_id, _safe_line in _safe_editorial_replacements.items():
-              final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
+              _raw_asset = final_d.get(_asset_id)
+              if _asset_id in ("reels", "shorts"):
+                  if has_unverified_claim(_raw_asset):
+                      final_d[_asset_id] = safe_video_brief(_asset_id)
+                      print("Video brief replaced with the approved-artwork-only fallback after an unverified claim was detected.")
+                  else:
+                      final_d[_asset_id] = sanitize_unverified_sound_claims(_raw_asset, safe_video_brief(_asset_id))
+              elif _asset_id == "ytTitle":
+                  final_d[_asset_id] = _yt_identity
+              else:
+                  final_d[_asset_id] = sanitize_unverified_sound_claims(_raw_asset, _safe_line)
 
           # A successful Groq response must still include the Social Bible's required hashtags.
           _tag_specs_by_platform = {
