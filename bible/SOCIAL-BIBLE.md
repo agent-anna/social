@@ -128,6 +128,22 @@ Social Maker is built and maintained inside `agent-anna/social`; Home and Radio 
 6. Confirm all voice audition is direct browser playback and optional MP3 export is a separate GitHub Actions action.
 7. Run the contract suite and workflow Python compile. Report browser, Groq API and audio tests separately; never claim static checks prove those live behaviours.
 
+### Official-release catalogue ingestion and duration eligibility
+
+The 125-record JSON is an operational snapshot, not a complete discography. Never call it complete, use its count as the artist's release count, or treat absence from it as evidence that a song is not official.
+
+The artist's stated inclusion rule is exact: every official individual song release with a verified duration **greater than 1:10 (70 seconds) and less than 8:00 (480 seconds)** must be included in the one root `catalog.json`, whether it is YouTube-only or also distributed to Apple Music, Spotify, iTunes or other streaming services. The boundaries are strict: 70 seconds and 480 seconds do not qualify.
+
+Use this source order for a complete reconciliation:
+1. YouTube Official Artist Channel **Releases** tab as the primary public release inventory.
+2. The artist's ordinary **Videos** uploads to identify official standalone releases missing from the Releases tab. Do not treat Shorts, clips, compilations or live-session collections as individual song releases unless the track itself is separately published as an official release.
+3. Apple Music/iTunes and Spotify artist discographies and track pages to cross-check release identity, release date, artwork, duration and canonical destinations. These services are corroborating sources, not a reason to exclude YouTube-only official songs.
+4. Match by exact recording identity and title variants. Never fuzzy-merge different recordings or alternate mixes. Preserve existing stable IDs.
+
+Every candidate must be checked for artist identity, official-release status, standalone track identity and exact duration. Store the measured `durationSeconds` and the source URL used to verify it. Only records with durationSeconds > 70 and < 480 qualify for Social song selection. Keep out-of-range official releases documented in the reconciliation audit with the reason; do not mislabel them as unknown, unofficial or missing. Never guess a duration from a rounded storefront label.
+
+Do not declare the catalogue reconciled until the Releases inventory, eligible standalone Videos, Apple Music/iTunes and Spotify cross-checks have been compared, every qualifying release is represented once, and every catalogue record has a stable ID, duration evidence, canonical source links and matching Songs Bible entry. A passing contract test only proves internal consistency; it does not prove external discography completeness.
+
 ### Architecture acceptance test
 
 The project is compliant only when adding a song once to the master JSON makes that record available to the visual catalogue, Social Maker and (when explicitly selected and playback-verified) Radio, without re-entering the song in another list. All original useful data remains accounted for, and the live Radio remains undisturbed until cutover.
