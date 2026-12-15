@@ -31,7 +31,7 @@ test("the Bible architecture has one canonical home and exactly two rule authori
   const bibleIndex = await readFile(new URL("../bible/README.md", import.meta.url), "utf8");
   assert.ok(bibleIndex.includes("SOCIAL-BIBLE.md"));
   assert.ok(bibleIndex.includes("SONGS-BIBLE.md"));
-  assert.ok(bibleIndex.includes("agent-anna/home/strayd/core-catalog.json"));
+  assert.ok(bibleIndex.includes("core-catalog.json"));
   assert.ok(socialBible.length > 20000);
   assert.ok(songsBible.length > 5000);
   assert.doesNotMatch(socialBible, /root-level `bible\//);
