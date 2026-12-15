@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808">
-<title>STRAYD // Social Maker - Stage 1</title>
+<title>STRAYD // Social Maker</title>
 <link rel="stylesheet" href="./social-maker.css"></head><body>
-<header><div class="brand">STRAYD <span>//</span> SOCIAL MAKER</div><div class="sub">STRAYD SOCIAL CAMPAIGN STUDIO · DRAFTS ONLY</div></header>
+<header><div class="brand">STRAYD <span>//</span> SOCIAL MAKER</div><div class="sub">INDEPENDENT SOCIAL CAMPAIGN STUDIO · MANUAL RELEASE</div></header>
 <main>
 <section class="booth-head"><div><div class="eyebrow">STRAYD // CAMPAIGN OPERATIONS</div><h1>THE SOCIAL CAMPAIGN BOOTH</h1><p class="subline">One song. One voice. Your selected channels. Human approval before anything is published.</p></div><div class="head-status"><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="videoCount">2 BIBLES · SOCIAL-OWNED</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">MANUAL RELEASE ONLY</span></div></section>
 <div id="sourceStatus" class="status" role="status" aria-live="polite">Loading the catalogue and campaign rules…</div>
@@ -49,8 +49,7 @@
 <script>
 (function(){
 "use strict";
-const requestedSourceBranch=new URLSearchParams(window.location.search).get("sourceBranch")||(window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main");
-const SOCIAL_BRANCH=requestedSourceBranch==="cleanup/two-bibles-one-catalogue"?"cleanup/two-bibles-one-catalogue":"main";
+const SOCIAL_BRANCH="main";
 const SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
 document.querySelectorAll(".catalogue-source-links a").forEach(link=>{link.href=link.href.replace("/blob/main/","/blob/"+SOCIAL_BRANCH+"/");});
 const CATALOG_PATH="data/catalog.json";
@@ -568,7 +567,7 @@ function campaignRequest(){
  });
  const selectedSpecs=specs.filter(platform=>outputEnabled(platform.id));
  if(!selectedSpecs.length)throw Error("Select at least one social platform before starting production.");
- return {schema:"strayd.groq.campaign.v1",song,artist:catalogueArtist(),objective:$("objective").value,audience:"International music listeners discovering "+catalogueArtist()+"'s independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice,support_cta:outputEnabled("bundle"),platforms:selectedSpecs};
+ return {schema:"strayd.groq.campaign.v1",song,artist:catalogueArtist(),objective:$("objective").value,audience:"International music listeners discovering "+catalogueArtist()+"'s independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readPressAnchor(profile,"Approved international radio fact"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice,support_cta:outputEnabled("bundle"),platforms:selectedSpecs};
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
