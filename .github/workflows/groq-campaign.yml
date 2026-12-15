@@ -940,23 +940,11 @@ jobs:
                       ],
                       "temperature": 0.7,
                       "reasoning_effort": "low",
-                      "response_format": {
-                          "type": "json_schema",
-                          "json_schema": {
-                              "name": "strayd_daily_campaign",
-                              "strict": False,
-                              "schema": {
-                                  "type": "object",
-                                  "properties": response_properties,
-                                  "required": response_required,
-                                  "additionalProperties": False
-                              }
-                          }
-                      },
-                      "max_tokens": 1300
+                       "response_format": {"type": "json_object"},
+                       "max_tokens": 1200
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1300")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1200")
                   if len(request_body) > 100000 or estimated_input_tokens > 24000:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 100 KB / 24,000 estimated input-token safety budget.")
                   import time
