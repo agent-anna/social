@@ -999,7 +999,7 @@ jobs:
               "catalogue_video_source": catalogue_video_source,
               "platform_requirements": platform_brief
           }
-          usr_msg = "Return a flat JSON object with djIntro and exactly the selected platform fields in platform_requirements. Follow the complete Bible and each attached platform rule. Reels and Shorts must use their exact required labeled brief sections. Do not generate press copy.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Return each output field as one plain-text string in a flat JSON object. Include djIntro and exactly the selected platform fields in platform_requirements. Follow the complete Bible and each attached platform rule. Reels and Shorts must use their exact required labeled brief sections. Include optional bundle CTA only when support_cta is true using support_destination; otherwise omit the bundle and payment ask. Do not generate press copy.\n"+ json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
