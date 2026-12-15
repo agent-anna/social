@@ -486,7 +486,7 @@ jobs:
           social_laws_corpus = "\n\n".join(social_sections + [voice_standard_context, songs_bible_rules_context])
           laws_corpus = social_laws_corpus
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
-          if social_context_bytes > 40000:
+          if social_context_bytes > 48000:
               raise RuntimeError("Selected Social Media Bible, Songs Bible and presenter-standard sections exceed the safe prompt budget; refine the Social config section map before calling Groq.")
           print("Groq Social Media Bible + Songs Bible context loaded from this repository:", social_context_bytes, "bytes.")
           print("Selected platform psychology is supplied separately from the same Social Media Bible in platform_requirements.")
