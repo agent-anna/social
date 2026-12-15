@@ -363,7 +363,7 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /all 19 complete master-law sections/);
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
-  assert.ok(groqWorkflow.includes("do not put dates in social posts or YouTube titles/descriptions"));
+  assert.ok(socialBible.includes("Do not add dates to social posts, YouTube titles or descriptions."));
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
 });
@@ -706,7 +706,7 @@ test("Groq result handoff is bound to the exact run and dispatch seed", () => {
 
 
 test("Facebook exception and DJ TTS law are sourced from the Bible and enforced", () => {
-  assert.ok(bible.includes("FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL"));
+  assert.ok(socialBible.includes("FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL"));
   assert.ok(bible.includes("SINGLE OF THE DAY"));
   assert.ok(bible.includes("Vegch Anna"));
   assert.ok(bible.includes("Buy the MP3, keep it, share your purchased copy for noncommercial purposes"));
