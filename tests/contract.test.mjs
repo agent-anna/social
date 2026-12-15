@@ -144,7 +144,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.doesNotMatch(groqWorkflow, /artist-profile\.md|links-and-rights\.md/);
   assert.ok(!groqWorkflow.includes("data/song-knowledge"));
   assert.ok(groqWorkflow.includes("track.get(\"facts\")"));
-  assert.ok(groqWorkflow.includes("Use only facts marked verified as factual claims"));
+  assert.ok(groqWorkflow.includes("Use only verified song facts"));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
   assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
@@ -366,7 +366,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /social_context_bytes > 32000/);
   assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
   assert.match(groqWorkflow, /Do not put dates in social posts or YouTube titles\/descriptions/);
-  assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
+  assert.match(groqWorkflow, /obey every supplied character and hashtag limit/);
 });
 
 test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
@@ -507,10 +507,10 @@ test("isolated preview includes the dedicated Social Maker stylesheet", () => {
   assert.ok(html.includes('href="./social-maker.css"'));
 });
 
-test("preview deployment is manual-only and carries the complete Social Maker package", () => {
+test("preview deploys automatically from the isolated branch and carries the complete Social Maker package", () => {
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.ok(previewWorkflow.includes("ref: main"));
-  assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
+  assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
   assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
   assert.ok(previewWorkflow.includes("cp -a social-draft/bible social-draft/data social-draft/voice-data"));
   assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/ );

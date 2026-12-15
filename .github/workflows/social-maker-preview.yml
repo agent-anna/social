@@ -67,7 +67,7 @@ jobs:
           node -e "const c=require('./social-draft/data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Single master catalogue records:',c.songs.length)"
           node -e "const v=require('./social-draft/voice-data/edge-tts-voices.json'); if(!Array.isArray(v)||v.length<300) process.exit(1); console.log('Voice records:',v.length)"
           grep -q 'cleanup/two-bibles-one-catalogue' social-draft/index.html
-          grep -q 'const BRANCH="cleanup/two-bibles-one-catalogue"' social-draft/operator-admin.html
+          grep -q 'BRANCH="cleanup/two-bibles-one-catalogue"' social-draft/operator-admin.html
           echo "Complete two-Bible Social Maker and operator package verified."
 
       - name: Assemble isolated preview while preserving the root site
