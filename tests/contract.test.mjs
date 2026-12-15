@@ -675,7 +675,7 @@ test("Groq result handoff is bound to the exact run and dispatch seed", () => {
 });
 
 
-test("operator artwork admin edits the same catalogue and can only save to the isolated draft", async () => {
+test("operator artwork admin edits the same catalogue at the correct root branch", async () => {
   const operator = await readFile(new URL("../operator-admin.html", import.meta.url), "utf8");
   const start = operator.indexOf("<script>");
   const end = operator.lastIndexOf("</script>");
@@ -687,7 +687,7 @@ test("operator artwork admin edits the same catalogue and can only save to the i
   assert.ok(operator.includes('method:"PUT"'));
   assert.ok(operator.includes('originalEligibility=new Map'));
   assert.ok(operator.includes("Another operator changed Social eligibility"));
-  assert.ok(operator.includes("index.html?sourceBranch=cleanup%2Ftwo-bibles-one-catalogue"));
+  assert.ok(operator.includes('href="./index.html">BACK TO SOCIAL MAKER</a>'));
   assert.ok(!/localStorage|sessionStorage/.test(operator));
   assert.match(operator, /noindex,nofollow,noarchive/);
   assert.match(operator, /GitHub Pages is public hosting/);
@@ -733,5 +733,5 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(songsBible.includes("do not infer or rewrite it from a YouTube URL"));
   assert.ok(songsBible.includes("preserve the artist-confirmed `sourceType`"));
   assert.ok(html.includes('window.location.pathname.includes("/social-preview/")'), "the isolated preview defaults to its own draft branch");
-  assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
+  assert.match(previewWorkflow, /branches:\s*\n\s*- main/);
 });
