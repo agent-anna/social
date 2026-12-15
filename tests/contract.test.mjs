@@ -82,7 +82,7 @@ test("new artist-approved source categories remain selectable without app or sch
   assert.match(songsBible, /social_only.*live_recording.*artist_material/);
   assert.doesNotMatch(html, /catalogueFilter|populateCatalogueFilter|RELEASE CLASS/);
   const start = html.indexOf("function validateMasterCatalogue(data){");
-  const end = html.indexOf("function renderSongList", start);
+  const end = html.indexOf("function readProfileSection", start);
   const context = vm.createContext({});
   vm.runInContext(html.slice(start, end), context);
   for (const sourceType of ["social_only", "live_recording", "artist_material", "future_artist_category"]) {
