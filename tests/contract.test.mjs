@@ -398,6 +398,9 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       "2. Authority and source of truth",
       "3. The campaign's psychological sequence",
       "2A. Verified international radio reach",
+      "4B. Hashtag requirement - mandatory for publishable social copy",
+      "5A. Daily originality across campaign dates - mandatory",
+      "8. Spoken-readiness and later radio dialogue",
       "10. Visual identity"
     ].includes(name))
     .filter(name => !name.startsWith("LAW #") || [
@@ -409,6 +412,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       "LAW #19 - THE STRAYD SCENE IS THE DESTINATION"
     ].includes(name));
   const socialSections = names.map(name => extractSection(socialBible, name));
+  const dailyOriginality = "DAILY ORIGINALITY LAW (condensed from Social Media Bible section 5A): Write every day's five core written platforms from a fresh song-specific angle and confirmed context. Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. Always apply the within-day originality gate. Shared verified factual anchors are allowed.";
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
   const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
@@ -418,7 +422,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     "5. Classification boundaries",
     "6. Optional operator campaign switch"
   ].map(name => extractSection(songsBible, name)).join(String.fromCharCode(10)+String.fromCharCode(10));
-  const context = [...socialSections, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
+  const context = [...socialSections, dailyOriginality, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 32000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
   assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
