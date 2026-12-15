@@ -377,6 +377,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('key_text.casefold() in ("youtube", "youtubevideo", "yt")'), "nested and top-level YouTube fields map to the exact title and description assets");
   assert.ok(groqWorkflow.includes("do not nest them inside a platforms object"), "Groq is asked for the exact flat response keys");
   assert.ok(groqWorkflow.includes("replace_video_publishable_section"), "original Reels/Shorts production sections survive caption repair");
+  assert.ok(groqWorkflow.includes('return original.rstrip() + "\\n\\n" + heading + ": " + replacement_text'), "missing publishable video sections are added without replacing the production brief");
   assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
   assert.ok(groqWorkflow.includes("comparison_drafts"), "targeted repair receives only the drafts involved in failed comparisons");
   assert.ok(groqWorkflow.includes("required_video_sections"), "targeted repair receives the exact mandatory Reels and Shorts section checklist");
