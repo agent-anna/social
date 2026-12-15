@@ -1,1 +1,0 @@
-Live validation using the original Groq GPT-OSS 120B model. Preserve all 19 strategic LAW sections from bible/SOCIAL-BIBLE.md, the Songs Bible constraints, and inspect all nine campaign outputs. No model substitution.
