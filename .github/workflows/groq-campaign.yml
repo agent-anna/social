@@ -1501,6 +1501,8 @@ jobs:
                       match.group(0) for match in _unverified_sound_pattern.finditer(sentence)
                       if match.group(0).casefold() not in confirmed_facts.casefold()
                   ]
+                  if re.search(r"(?i)\\b(?:new|latest|brand[- ]new|just landed|fresh)\\s+(?:single|track|release)\\b|\\b(?:already turning heads|taking the world by storm|everyone is talking about)\\b", sentence):
+                      unsupported.append("unverified release-age or popularity claim")
                   if unsupported:
                       removed = True
                   else:
@@ -1513,14 +1515,14 @@ jobs:
               return result
 
           _safe_editorial_replacements = {
-              "djIntro": "We have the exact song title; now let the song tell its own story.",
-              "tiktok": "Here is the complete song title. Listen, then tell us what the song actually made you think about.",
-              "instagram": "One complete song title, one listening moment, and room for your own interpretation.",
-              "x": "A song title can start a first impression. The song gets the final word.",
-              "facebook": "A song can mean something different to everyone who hears it. What did this one bring to mind?",
-              "reels": "Show the complete song title exactly as written. Let the song and visual carry the reveal.",
-              "shorts": "Discover the song by its exact title, then decide what stays with you.",
-              "ytDesc": "Discover this song and explore Martin Strayd's wider catalogue."
+              "djIntro": f"Hey listeners, Vegch Anna here on DVS RADIO. Today's SINGLE OF THE DAY is Martin Strayd with {title}. Give it a listen and decide what it means to you. Buy the MP3, keep it, share your purchased copy for noncommercial purposes.",
+              "tiktok": f"Martin Strayd's {title}: what did the title make you expect, and what did the song leave you thinking about? Listen and tell us.",
+              "instagram": f"Some titles stay with you before the first note. Save this thought for the next time you need a little perspective: {title} by Martin Strayd.",
+              "x": f"Can a song title change the way you hear a day? Martin Strayd - {title}. What does it suggest to you?",
+              "facebook": f"Veg Anna here. Martin Strayd's {title} is today's SINGLE OF THE DAY. What memory or moment does that title bring to mind? Search the exact title and artist wherever you listen.",
+              "reels": "Show the exact song title. Use only artist-approved artwork and footage; leave the song excerpt pending artist approval.",
+              "shorts": "Introduce the exact song title and artist, then direct viewers to discover the complete official song.",
+              "ytDesc": f"Discover {title} by Martin Strayd and explore the wider artist catalogue."
           }
           for _asset_id, _safe_line in _safe_editorial_replacements.items():
               final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
