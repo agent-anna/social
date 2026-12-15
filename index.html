@@ -49,7 +49,9 @@
 <script>
 (function(){
 "use strict";
-const SOCIAL_BRANCH="main",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
+const requestedSourceBranch=new URLSearchParams(window.location.search).get("sourceBranch")||"main";
+const SOCIAL_BRANCH=requestedSourceBranch==="cleanup/two-bibles-one-catalogue"?"cleanup/two-bibles-one-catalogue":"main";
+const SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
 const CATALOG_PATH="data/catalog.json";
 const CACHE_PREFIX="strayd_stage1_source_v9_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
@@ -465,9 +467,9 @@ $("exportJson").addEventListener("click",()=>{if(selected)download("STRAYD-"+sel
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 const REPO_API="https://api.github.com/repos/agent-anna/social";
-const BRANCH_NAME="main";
+const BRANCH_NAME=SOCIAL_BRANCH;
 const TTS_REPO_API="https://api.github.com/repos/agent-anna/social";
-const TTS_BRANCH_NAME="main";
+const TTS_BRANCH_NAME=SOCIAL_BRANCH;
 let edgeVoiceList=[];
 let campaignVoice="";
 let campaignSong=null;
