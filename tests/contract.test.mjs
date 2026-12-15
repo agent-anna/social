@@ -395,6 +395,18 @@ test("platform selection has one implementation and no unused selector helper", 
 });
 
 
+test("Groq blocks unverified genres and invented video scenes", () => {
+  assert.match(groqWorkflow, /_unverified_visual_pattern/);
+  assert.match(groqWorkflow, /indie\[- \]rock/);
+  assert.match(groqWorkflow, /def safe_video_brief\(platform_id\)/);
+  assert.match(groqWorkflow, /Use only the official catalogue CD cover artwork/);
+  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT INSERT AUDIO OR ASSUME A TIME RANGE/);
+  assert.match(groqWorkflow, /if has_unverified_claim\(_raw_asset\)/);
+  assert.match(groqWorkflow, /for _press_index in range\(6, min\(8,/);
+  assert.match(socialBible, /Never invent props, objects, locations, weather, time of day/);
+  assert.match(socialBible, /Never assign a genre, instrument, vocal style, tempo/);
+});
+
 test("Groq compiles full Bible sections once and binds selected platform laws separately", () => {
   assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
