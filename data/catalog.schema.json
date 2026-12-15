@@ -234,6 +234,11 @@
               }
             }
           }
+        },
+        "socialEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Operator-controlled Social campaign eligibility. Missing means enabled; false excludes from Social Maker without deleting the song."
         }
       }
     }
