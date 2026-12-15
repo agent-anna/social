@@ -364,6 +364,7 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
   assert.match(groqWorkflow, /social_paragraph_context = \[extract_social_paragraph/);
+  assert.match(groqWorkflow, /"Punctuation & Style Rule:"/);
   assert.doesNotMatch(groqWorkflow, /Keep URLs and hashtags out of djIntro/);
   assert.doesNotMatch(groqWorkflow, /Use ASCII hyphens only; do not put dates in social posts/);
   assert.doesNotMatch(groqWorkflow, /video_component_instruction/);
