@@ -122,8 +122,8 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
 });
 
 test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
-  assert.match(groqWorkflow, /branches:\s*\n\s*- main/);
-  assert.ok(groqWorkflow.includes(".github/groq-live-test.trigger"), "a deliberate push-only trigger is available for live verification");
+  assert.match(groqWorkflow, /^on:\s*\n\s+workflow_dispatch:/m, "Groq must remain manually initiated");
+  assert.doesNotMatch(groqWorkflow, /^\s{2}(?:push|schedule):/m, "code pushes and schedules must never launch Groq");
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
@@ -229,6 +229,21 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
   assert.ok(html.includes('fetch("./social-maker.css",{cache:"no-cache"})'));
   assert.ok(html.includes("const styles=await response.text()"));
   assert.ok(html.includes('download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone'));
+});
+
+test("press PDF uses the designed A4 HTML publication rather than the legacy canvas renderer", () => {
+  const start = html.indexOf("function savePdf(title,text,kind){");
+  const end = html.indexOf("\\nfunction printOneAsset", start);
+  const save = html.slice(start, end);
+  const pressStart = save.indexOf("if(pressMode)");
+  const pressEnd = save.indexOf(" try{\\n  const song=", pressStart);
+  const press = save.slice(pressStart, pressEnd);
+  assert.ok(press.includes("renderPressPreview();"));
+  assert.ok(press.includes("window.print();"));
+  assert.ok(!press.includes("makePdfBlob("));
+  assert.ok(press.includes("Choose SAVE AS PDF in the print dialog"));
+  assert.ok(stylesheet.includes("min-height:297mm"));
+  assert.ok(html.includes('id="pressPreview"'));
 });
 
 test("press artwork uses the workflow's 60mm A4 layout standard", () => {
@@ -695,7 +710,10 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   assert.ok(start >= 0 && end > start);
   assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
   assert.ok(operator.includes('/contents/data/catalog.json'));
-  assert.ok(operator.includes('BRANCH=window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main"'));
+  assert.ok(operator.includes('BRANCH="operator/catalogue-review"'));
+  assert.ok(operator.includes("live Social Maker is unchanged"));
+  assert.ok(operator.includes("merge it into main"));
+  assert.doesNotMatch(operator, /BRANCH=.*"main"/);
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
   assert.ok(operator.includes('method:"PUT"'));
   assert.ok(operator.includes('originalEligibility=new Map'));
@@ -704,7 +722,6 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   assert.ok(!/localStorage|sessionStorage/.test(operator));
   assert.match(operator, /noindex,nofollow,noarchive/);
   assert.match(operator, /GitHub Pages is public hosting/);
-  assert.ok(operator.includes('BRANCH=window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main"'));
 });
 
 test("Social Maker and Groq both enforce the operator switch in the one catalogue", () => {
