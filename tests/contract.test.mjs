@@ -129,7 +129,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1200/, "main campaign output reservation must fit the connected Groq TPM ceiling");
-  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,100}"model": "openai\/gpt-oss-20b"/, "main campaign uses the reliable strict-JSON model with available daily quota");
+  assert.match(groqWorkflow, /"model": "openai\/gpt-oss-20b"[\s\S]{0,500}"name": "strayd_daily_campaign"/, "main campaign uses the reliable strict-JSON model with available daily quota");
   assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,700}"strict": True/, "main campaign uses the proven strict structured-output contract");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota structured-output model");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
