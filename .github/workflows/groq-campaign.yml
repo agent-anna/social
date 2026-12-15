@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - fix/groq-prompt-budget
+      - migration/operator-social-admin-v2
   workflow_dispatch:
     inputs:
       song_index:
@@ -2250,15 +2251,13 @@ jobs:
                           )
                           print("Targeted repair strict JSON generation failed; one bounded retry using JSON-object mode.")
                           continue
-                      if repair_attempt == 1:
-                          _safe_repair_result = {field: _safe_repair_asset(field) for field in repair_targets}
-                          repair_response = {
-                              "choices": [{"message": {"content": json.dumps(_safe_repair_result, ensure_ascii=False)}}],
-                              "usage": {}
-                          }
-                          print("Targeted Groq repair unavailable; using Bible-bounded deterministic fallback for:", ", ".join(repair_targets))
-                          break
-                      raise RuntimeError("Targeted originality repair failed: HTTP " + str(repair_error.code) + ": " + str(repair_detail or repair_error.reason)[:500])
+                      _safe_repair_result = {field: _safe_repair_asset(field) for field in repair_targets}
+                      repair_response = {
+                          "choices": [{"message": {"content": json.dumps(_safe_repair_result, ensure_ascii=False)}}],
+                          "usage": {}
+                      }
+                      print("Targeted Groq repair unavailable; using Bible-bounded deterministic fallback for:", ", ".join(repair_targets), "HTTP", repair_error.code)
+                      break
               repair_ms = int((time.perf_counter() - repair_started) * 1000)
               repair_choices = (repair_response or {}).get("choices") or []
               repair_raw = ((repair_choices[0].get("message") or {}).get("content") or "") if repair_choices else ""
