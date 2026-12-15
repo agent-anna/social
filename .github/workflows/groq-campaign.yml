@@ -1521,15 +1521,16 @@ jobs:
               r"window scene|car headlights|cafe|café|desert road|rooftop|waterfront)\b",
               re.I
           )
-          _trusted_claim_text = " ".join(
-              [confirmed_facts, approved_artist_bio, approved_radio_reach, title, dash_clean(campaign.get("angle") or angle)]
+          _trusted_song_claim_text = " ".join(
+              [confirmed_facts, dash_clean(campaign.get("angle") or angle)]
               + [str(item) for item in (song_bible_context.get("verified_facts") or [])]
           ).casefold()
 
           def has_unverified_claim(value):
               text = str(value or "")
-              matches = list(_unverified_sound_pattern.finditer(text)) + list(_unverified_visual_pattern.finditer(text))
-              if any(match.group(0).casefold() not in _trusted_claim_text for match in matches):
+              claim_text = re.sub(re.escape(title), "", text, flags=re.I)
+              matches = list(_unverified_sound_pattern.finditer(claim_text)) + list(_unverified_visual_pattern.finditer(claim_text))
+              if any(match.group(0).casefold() not in _trusted_song_claim_text for match in matches):
                   return True
               return bool(re.search(
                   r"(?i)\b(?:new|latest|brand[- ]new|just landed|fresh)\s+(?:single|track|release)\b|\b(?:already turning heads|taking the world by storm|everyone is talking about)\b",
@@ -1571,10 +1572,11 @@ jobs:
               kept = []
               removed = False
               for sentence in sentences:
+                  claim_sentence = re.sub(re.escape(title), "", sentence, flags=re.I)
                   unsupported = [
                       match.group(0) for pattern in (_unverified_sound_pattern, _unverified_visual_pattern)
-                      for match in pattern.finditer(sentence)
-                      if match.group(0).casefold() not in _trusted_claim_text
+                      for match in pattern.finditer(claim_sentence)
+                      if match.group(0).casefold() not in _trusted_song_claim_text
                   ]
                   if re.search(r"(?i)\b(?:new|latest|brand[- ]new|just landed|fresh)\s+(?:single|track|release)\b|\b(?:already turning heads|taking the world by storm|everyone is talking about)\b", sentence):
                       unsupported.append("unverified release-age or popularity claim")
@@ -1667,7 +1669,7 @@ jobs:
                   "The song is presented under its complete catalogue title, with its meaning left open to the listener."
               )
           _press_sound_claim_removed = False
-          for _press_index in range(3, _signoff_index_for_sound_check):
+          for _press_index in range(6, min(8, _signoff_index_for_sound_check)):
               _original_press_paragraph = _press_parts_for_sound_check[_press_index]
               _press_parts_for_sound_check[_press_index] = sanitize_unverified_sound_claims(
                   _original_press_paragraph, ""
