@@ -703,3 +703,15 @@ test("Groq result handoff is bound to the exact run and dispatch seed", () => {
   assert.match(groqWorkflow, /"run_id": os\.environ\.get\("GITHUB_RUN_ID"/);
   assert.match(groqWorkflow, /"dispatch_seed": caller_seed/);
 });
+
+
+test("Facebook exception and DJ TTS law are sourced from the Bible and enforced", () => {
+  assert.match(bible, /FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL/);
+  assert.match(bible, /SINGLE OF THE DAY/);
+  assert.match(bible, /spoken presenter spelling \\*\\*Vegch Anna\\*\\*/);
+  assert.match(bible, /Buy the MP3, keep it, share your purchased copy for noncommercial purposes/);
+  assert.match(groqWorkflow, /def _find_policy_issues\\(\\)/);
+  assert.match(groqWorkflow, /Facebook must contain no URL, hyperlink or HTML/);
+  assert.match(groqWorkflow, /def _validate_dj_intro\\(\\)/);
+  assert.match(groqWorkflow, /mandatory spoken DVS RADIO purchase\\/share call to action/);
+});
