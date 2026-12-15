@@ -1,4 +1,4 @@
-name: Social Maker - publish the /social/ root
+name: Social Maker - publish the live /social/ root
 
 on:
   push:
