@@ -1878,11 +1878,11 @@ jobs:
           def _find_policy_issues():
               issues = []
               facebook = str(final_d.get("facebook") or "")
-              if facebook and re.search(r"https?://|www\\.|<\\s*/?\\s*[a-z][^>]*>|\\[[^]]+\\]\\(https?://", facebook, flags=re.I):
+              if facebook and re.search(r"https?://|www\.|<\s*/?\s*[a-z][^>]*>|\[[^]]+\]\(https?://", facebook, flags=re.I):
                   issues.append("facebook / facebook (Facebook must contain no URL, hyperlink or HTML)")
               meta_copy = re.compile(
-                  r"(?i)\\b(?:here is the complete song title|one complete song title|this caption|platform copy|"
-                  r"copy and paste|the hashtag section|the hook is|the first-second hook)\\b"
+                  r"(?i)\b(?:here is the complete song title|one complete song title|this caption|platform copy|"
+                  r"copy and paste|the hashtag section|the hook is|the first-second hook)\b"
               )
               for field in _platform_texts:
                   checked = final_d[field]
@@ -1907,22 +1907,22 @@ jobs:
               missing = [label for value, label in required.items() if value and value.casefold() not in spoken.casefold()]
               if missing:
                   raise RuntimeError("Campaign rejected: DJ TTS intro is missing " + ", ".join(missing) + ".")
-              if re.search(r"https?://|www\\.|<\\s*/?\\s*[a-z][^>]*>|(?<!\\w)#[\\w]+", spoken, flags=re.I):
+              if re.search(r"https?://|www\.|<\s*/?\s*[a-z][^>]*>|(?<!\w)#[\w]+", spoken, flags=re.I):
                   raise RuntimeError("Campaign rejected: DJ TTS intro must be plain spoken text with no URLs, HTML or hashtags.")
               unsupported_release_claim = re.search(
-                  r"(?i)\\b(?:new|latest|brand[- ]new|just landed|fresh)\\s+(?:single|track|release)\\b|"
-                  r"\\b(?:already turning heads|taking the world by storm|everyone is talking about)\\b|"
-                  r"\\b(?:feels like|sounds like|captures the sound of|blends)\\b",
+                  r"(?i)\b(?:new|latest|brand[- ]new|just landed|fresh)\s+(?:single|track|release)\b|"
+                  r"\b(?:already turning heads|taking the world by storm|everyone is talking about)\b|"
+                  r"\b(?:feels like|sounds like|captures the sound of|blends)\b",
                   spoken
               )
               if unsupported_release_claim:
                   raise RuntimeError("Campaign rejected: DJ TTS intro makes an unsupported new-release, popularity or sound claim.")
               confirmed = str(confirmed_facts or "").casefold()
-              sound_terms = re.findall(r"(?i)\\b(?:guitars?|drums?|bass|synths?|vocals?|beat|tempo|melody|riff|rhythm|indie[- ]rock|rock|pop|acoustic|electronic)\\b", spoken)
+              sound_terms = re.findall(r"(?i)\b(?:guitars?|drums?|bass|synths?|vocals?|beat|tempo|melody|riff|rhythm|indie[- ]rock|rock|pop|acoustic|electronic)\b", spoken)
               unverified = sorted({term.casefold() for term in sound_terms if term.casefold() not in confirmed})
               if unverified:
                   raise RuntimeError("Campaign rejected: DJ TTS intro contains unverified sound or genre claims: " + ", ".join(unverified) + ".")
-              if re.search(r"(?i)\\b(?:here is the complete song title|one complete song title|this caption|platform copy)\\b", spoken):
+              if re.search(r"(?i)\b(?:here is the complete song title|one complete song title|this caption|platform copy)\b", spoken):
                   raise RuntimeError("Campaign rejected: DJ TTS intro contains internal prompt language.")
 
           def _find_video_brief_issues():
