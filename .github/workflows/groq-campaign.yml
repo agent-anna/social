@@ -1188,7 +1188,9 @@ jobs:
           }
           press_only_user = (
               "Return JSON only, containing the requested song_story field. "
-              "The workflow inserts the other approved release elements.\n" + json.dumps(press_brief, ensure_ascii=False)
+              "The workflow inserts the other approved release elements. "
+              "Do not mention a paid MP3 bundle or payment unless campaign.support_cta is true; if true, use only the supplied canonical support_destination. "
+              "\n" + json.dumps(press_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
               "model": "openai/gpt-oss-20b",
