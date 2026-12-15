@@ -363,7 +363,10 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /all 19 complete master-law sections/);
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
-  assert.ok(groqWorkflow.includes("do not put dates in social posts or YouTube titles/descriptions"));
+  assert.match(groqWorkflow, /social_paragraph_context = \[extract_social_paragraph/);
+  assert.doesNotMatch(groqWorkflow, /Keep URLs and hashtags out of djIntro/);
+  assert.doesNotMatch(groqWorkflow, /Use ASCII hyphens only; do not put dates in social posts/);
+  assert.doesNotMatch(groqWorkflow, /video_component_instruction/);
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
 });
@@ -418,7 +421,10 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     assert.equal(matches.length, 1, "Bible paragraph anchor is unique: " + anchor);
     return matches[0].trim();
   });
-  const voiceContext = [extractSection(voiceStandard, "Presenter identity")];
+  const voiceContext = [
+    extractSection(voiceStandard, "Presenter identity"),
+    extractSection(voiceStandard, "Spoken audio")
+  ];
   const songsAnchors = campaignManifest.songsBibleParagraphs["bible/SONGS-BIBLE.md"];
   const songsRows = songsBible.split(String.fromCharCode(10));
   const songsParagraphs = songsAnchors.map(anchor => {
@@ -455,6 +461,9 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(context, /Every publishable social caption must include relevant, searchable hashtags/);
   assert.match(context, /Prefer a useful mix of artist identity, the daily Single of the Day campaign/);
   assert.match(context, /Place hashtags at the end of the publishable caption or description/);
+  assert.match(context, /Punctuation & Style Rule: Use standard ASCII hyphens/);
+  assert.match(context, /Remove URLs, hashtags, raw symbols and visual-only labels before speech/);
+  assert.match(context, /Do not read dates, copyright footers or metadata/);
   assert.match(context, /Groq may use only `verified` entries as factual claims/);
   assert.match(context, /Discovery suggestions .* are creative prompts, not proof/);
   assert.doesNotMatch(context, /## 4B\. Hashtag requirement/);
@@ -473,10 +482,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /repair_max_tokens = 1500/);
   assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 4000/);
   assert.match(groqWorkflow, /required_video_labels/);
-  assert.match(groqWorkflow, /video_label_instruction/);
   assert.match(groqWorkflow, /video_brief_rule/);
-  assert.match(groqWorkflow, /required_labels/);
-  assert.match(groqWorkflow, /video_component_instruction/);
   assert.match(groqWorkflow, /video_required_components/);
   assert.match(groqWorkflow, /_find_video_brief_issues/);
   assert.match(groqWorkflow, /missing full video brief components/);
