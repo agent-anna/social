@@ -497,7 +497,7 @@ jobs:
           voice_standard_text = canonical_laws["voice_standard"]
           voice_standard_context = "\n\n".join(
               read_markdown_section(canonical_laws["voice_path"], heading)
-              for heading in ("Presenter identity", "Spoken audio")
+              for heading in ("Presenter identity",)
           )
           def extract_social_section(heading_name):
               rows = social_bible_text.splitlines()
@@ -997,7 +997,7 @@ jobs:
               api_error = ""
               try:
                   request_body = json.dumps({
-                      "model": "qwen/qwen3.8-27b",
+                      "model": "openai/gpt-oss-120b",
                       "messages": [
                           {"role": "system", "content": sys_msg},
                           {"role": "user", "content": usr_msg}
@@ -1005,12 +1005,12 @@ jobs:
                       "temperature": 0.7,
                       "reasoning_effort": "low",
                        "response_format": {"type": "json_object"},
-                       "max_tokens": 1700
+                       "max_tokens": 2400
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
                   calibrated_input_tokens = int(estimated_input_tokens * 0.85 + 0.999)
-                  estimated_total_tokens = calibrated_input_tokens + 1700
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "calibrated_input_tokens=", calibrated_input_tokens, "max_output_tokens=1700", "estimated_total_tokens=", estimated_total_tokens)
+                  estimated_total_tokens = calibrated_input_tokens + 2400
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "calibrated_input_tokens=", calibrated_input_tokens, "max_output_tokens=2400", "estimated_total_tokens=", estimated_total_tokens)
                   if len(request_body) > 100000 or estimated_total_tokens > 7900:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the calibrated 7,900-token input/output safety budget; estimated total was " + str(estimated_total_tokens) + " tokens.")
                   import time
@@ -1873,7 +1873,7 @@ jobs:
                       "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 4,000-token safety budget."
                   )
               repair_body = json.dumps({
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "messages": [
                       {"role": "system", "content": repair_system},
                       {"role": "user", "content": repair_user}
