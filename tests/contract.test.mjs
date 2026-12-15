@@ -110,7 +110,6 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(html.includes("SOCIAL MEDIA BIBLE ↗"));
   assert.ok(html.includes("SONGS BIBLE ↗"));
   assert.ok(html.includes('REPO_API="https://api.github.com/repos/agent-anna/social"'));
-  assert.ok(html.includes('/contents/campaign-output/manual-groq-preview.json'));
   assert.ok(socialBible.length > 20000);
   assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
@@ -155,6 +154,11 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("Use only verified song facts"));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
+  assert.ok(groqWorkflow.includes('"manual-groq-preview-" + run_id + ".json"'));
+  assert.ok(groqWorkflow.includes('"manual-groq-preview-" + source_run_id + ".json"'));
+  assert.ok(!groqWorkflow.includes("concurrency:"), "manual campaign runs must not be serialized by a concurrency lock");
+  assert.ok(groqWorkflow.includes('"campaign-usage-" + (os.environ.get("GITHUB_RUN_ID") or "manual") + ".json"'));
+  assert.ok(groqWorkflow.includes('glob("campaign-usage-*.json")'));
   assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
   assert.doesNotMatch(contractWorkflow, /repository: agent-anna\/home|path: home-data/);
