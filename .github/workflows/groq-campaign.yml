@@ -311,7 +311,13 @@ jobs:
               item_id = str(item.get("id") or "").strip()
               if not item_id or item.get("catalogCode") != item_id or item_id in seen_ids or not str(item.get("title") or "").strip():
                   raise RuntimeError("Social master catalogue has a missing/duplicate ID, title, or mismatched catalogCode.")
+              if "socialEnabled" in item and not isinstance(item.get("socialEnabled"), bool):
+                  raise RuntimeError("Social catalogue socialEnabled must be a boolean when present: " + item_id)
               seen_ids.add(item_id)
+
+          eligible_songs = [item for item in songs if item.get("socialEnabled") is not False]
+          if not eligible_songs:
+              raise RuntimeError("Every Social catalogue record is excluded by the operator; enable at least one song before generating a campaign.")
 
           submitted_song = campaign.get("song") if isinstance(campaign.get("song"), dict) else None
           if submitted_song:
@@ -319,6 +325,8 @@ jobs:
               track = next((item for item in songs if str(item.get("id") or "") == submitted_id), None)
               if not submitted_id or not track:
                   raise RuntimeError("The explicitly selected Social song is not present in the canonical Social master catalogue.")
+              if track.get("socialEnabled") is False:
+                  raise RuntimeError("The selected song is EXCLUDED from Social by the operator. Choose an enabled catalogue record.")
               submitted_title = dash_clean(submitted_song.get("title") or "")
               canonical_title = dash_clean(track.get("title") or "")
               if submitted_title and submitted_title != canonical_title:
@@ -326,11 +334,14 @@ jobs:
               idx = songs.index(track)
           else:
               if idx is None:
-                  idx = local_today.toordinal() % len(songs)
+                  track = eligible_songs[local_today.toordinal() % len(eligible_songs)]
+                  idx = songs.index(track)
               if idx < 0 or idx >= len(songs):
                   raise RuntimeError("The requested Social catalogue index is outside the current catalogue.")
               track = songs[idx]
 
+          if track.get("socialEnabled") is False:
+              raise RuntimeError("The selected song is EXCLUDED from Social by the operator. Choose an enabled catalogue record.")
           song_id = str(track.get("id") or "").strip()
           if not song_id:
               raise RuntimeError("Selected catalogue song has no stable ID.")
