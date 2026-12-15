@@ -1505,23 +1505,76 @@ jobs:
           # sounds. The title may be interpreted; instruments, vocals, tempo and
           # production details may not be invented.
           _unverified_sound_pattern = re.compile(
-              r"\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
+              r"\\b(?:guitar riff|drumbeat|drum beat|bassline|bass line|piano|synth(?:esizer)?|"
               r"violin|strings|horn section|horns|percussion|chords?|backing vocals?|lead vocals?|"
               r"vocals?|singing|melody|lyricism|lyrical|cadence|chord progression|harmonies|instrumentation|vocal delivery|melodic|riff|groove|beat|tempo|rhythm|rhythmic|rhythms|sonic|soundscape|"
               r"sound|sounds|recording|recorded|studio|production|arrangement|instrumental|"
-              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem)\b",
+              r"acoustic|electric|catchy|anthem|dedicated following|cult following|loyal following|fanbase|fans worldwide|dance[- ]floor anthem|"
+              r"indie[- ]rock|pop rock|anti[- ]pop|post[- ]punk|hard rock|new wave|synth[- ]pop|indie pop|"
+              r"rock|pop|punk|alternative|metal|country|folk|soul|jazz|blues|electronic|dance|hip[- ]hop|rap|reggae|ska|disco|funk|classical|ambient|experimental|psychedelic|grunge)\\b",
               re.I
           )
+          _unverified_visual_pattern = re.compile(
+              r"\\b(?:coffee|cup|mug|sunrise|sunset|sunlit|golden hour|beach|ocean|seaside|"
+              r"city skyline|street scene|night drive|rainy street|mountain|forest|silhouette|"
+              r"studio session|concert stage|live performance|crowd|dancer|dancing|neon sign|"
+              r"window scene|car headlights|cafe|café|desert road|rooftop|waterfront)\\b",
+              re.I
+          )
+          _trusted_claim_text = " ".join(
+              [confirmed_facts, approved_artist_bio, approved_radio_reach]
+              + [str(item) for item in (song_bible_context.get("verified_facts") or [])]
+          ).casefold()
+
+          def has_unverified_claim(value):
+              text = str(value or "")
+              matches = list(_unverified_sound_pattern.finditer(text)) + list(_unverified_visual_pattern.finditer(text))
+              if any(match.group(0).casefold() not in _trusted_claim_text for match in matches):
+                  return True
+              return bool(re.search(
+                  r"(?i)\\b(?:new|latest|brand[- ]new|just landed|fresh)\\s+(?:single|track|release)\\b|\\b(?:already turning heads|taking the world by storm|everyone is talking about)\\b",
+                  text
+              ))
+
+          def safe_video_brief(platform_id):
+              artwork_instruction = (
+                  "Use only the official catalogue CD cover artwork recorded for this song."
+                  if track.get("art") else
+                  "No official artwork URL is recorded. Use a plain text-only card with approved Social styling; do not invent or source replacement artwork."
+              )
+              lines = [
+                  "FORMAT: 9:16 vertical",
+                  "SOURCE SONG ID: " + song_id,
+                  "SOURCE SONG TITLE: " + title,
+                  "OPENING FRAME: " + artwork_instruction,
+                  "FIRST-SECOND HOOK: Reveal the exact song title and Martin Strayd immediately.",
+                  "SHOT-BY-SHOT VISUAL SEQUENCE:",
+                  "1. " + artwork_instruction,
+                  "2. Use restrained movement on the same approved artwork or text-only card; no new scene.",
+                  "3. Display the exact song title and artist identity.",
+                  "4. Finish with a DVS RADIO title card using approved brand styling only.",
+                  "ON-SCREEN TEXT: " + title + " | Martin Strayd | SINGLE OF THE DAY | DVS RADIO",
+                  "ARTIST-APPROVED SONG EXCERPT: PENDING ARTIST APPROVAL - DO NOT INSERT AUDIO OR ASSUME A TIME RANGE.",
+                  "END CARD: DVS RADIO | THE DAILY VERY SHOW | SINGLE OF THE DAY | Martin Strayd - " + title,
+                  "VOICEOVER SCRIPT: Vegch Anna: Today's SINGLE OF THE DAY is " + title + " by Martin Strayd. Discover the song and explore DVS RADIO."
+              ]
+              if platform_id == "reels":
+                  lines.append("PUBLISHABLE CAPTION: Today's SINGLE OF THE DAY is " + title + " by Martin Strayd. What does the title bring to mind? Explore DVS RADIO.")
+              else:
+                  lines.append("SHORTS TITLE: " + title + " - Martin Strayd | SINGLE OF THE DAY")
+                  lines.append("PUBLISHABLE DESCRIPTION: Discover " + title + " by Martin Strayd, today's SINGLE OF THE DAY. Explore the wider STRAYD catalogue through DVS RADIO.")
+              return "\\n".join(lines)
 
           def sanitize_unverified_sound_claims(value, safe_replacement):
               text = str(value or "").replace("sonic snapshot", "title-led reflection")
-              sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'🚨🎧🎬])", text)
+              sentences = re.split(r"(?<=[.!?])\\s+(?=[A-Z\\\"'🚨🎧🎬])", text)
               kept = []
               removed = False
               for sentence in sentences:
                   unsupported = [
-                      match.group(0) for match in _unverified_sound_pattern.finditer(sentence)
-                      if match.group(0).casefold() not in confirmed_facts.casefold()
+                      match.group(0) for pattern in (_unverified_sound_pattern, _unverified_visual_pattern)
+                      for match in pattern.finditer(sentence)
+                      if match.group(0).casefold() not in _trusted_claim_text
                   ]
                   if re.search(r"(?i)\b(?:new|latest|brand[- ]new|just landed|fresh)\s+(?:single|track|release)\b|\b(?:already turning heads|taking the world by storm|everyone is talking about)\b", sentence):
                       unsupported.append("unverified release-age or popularity claim")
