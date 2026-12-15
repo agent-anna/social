@@ -128,8 +128,10 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
-  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1500/, "main campaign output reservation must fit the connected Groq TPM ceiling");
+  assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,1400}"max_tokens": 1200/, "main campaign output reservation must fit the connected Groq TPM ceiling");
+  assert.match(groqWorkflow, /"model": "openai\/gpt-oss-20b"/, "main campaign uses the reliable strict-JSON model with available daily quota");
   assert.match(groqWorkflow, /"name": "strayd_daily_campaign"[\s\S]{0,700}"strict": True/, "main campaign uses the proven strict structured-output contract");
+  assert.match(groqWorkflow, /"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota structured-output model");
   assert.ok(groqWorkflow.includes("Social Media Bible loaded from this repository"));
   assert.ok(groqWorkflow.includes('pathlib.Path("bible/SOCIAL-BIBLE.md")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/catalog.json")'));
@@ -405,6 +407,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       "3. The campaign's psychological sequence",
       "2A. Verified international radio reach",
       "6. Ethical promotional click psychology",
+      "4A. Reels and Shorts production brief - mandatory",
       "4B. Hashtag requirement - mandatory for publishable social copy",
       "5. Originality law",
       "5A. Daily originality across campaign dates - mandatory",
@@ -417,13 +420,14 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
   const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
+  const videoBrief = "VIDEO BRIEF LAW: Reels and Shorts are distinct vertical 9:16 production briefs, not captions alone. Include opening frame and first-second hook, shot-by-shot visual sequence, exact on-screen text, optional VOICEOVER SCRIPT (or NONE), artist-approved excerpt instruction, end card, and separate publishable caption/description. Shorts also requires a separate title. Keep the two formats creatively distinct.";
   const songsRules = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + [
     "1. One catalogue, one structured source",
     "4. Song facts and evidence - inside the same JSON",
     "5. Classification boundaries",
     "6. Optional operator campaign switch"
   ].map(name => extractSection(songsBible, name)).join(String.fromCharCode(10)+String.fromCharCode(10));
-  const context = [...socialSections, dailyOriginality, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
+  const context = [...socialSections, dailyOriginality, videoBrief, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 32000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
   assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
