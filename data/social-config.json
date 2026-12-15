@@ -27,22 +27,29 @@
       "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
       "5. Originality law - mandatory, measurable",
       "5A. Daily originality across campaign dates - mandatory",
-      "11. Rights, publishing and final approval",
-      "2. Authority and source of truth",
-      "3. The campaign's psychological sequence",
-      "4A. Reels and Shorts - promotional video, not playback selection",
-      "4B. Hashtag requirement - mandatory for publishable social copy",
-      "6. Ethical promotional click psychology",
-      "7. Song facts, artist facts and discovery",
-      "8. Spoken-readiness and later radio dialogue",
-      "10. Visual identity"
+      "11. Rights, publishing and final approval"
     ]
   },
   "campaignParagraphs": {
     "bible/SOCIAL-BIBLE.md": [
       "Stage A also produces a short DJ intro",
-      "Punctuation & Style Rule:"
+      "- Treat the catalogue `title` field as the exact identity",
+      "- A subtitle or parenthetical phrase is metadata attached",
+      "- Do not mechanically parse titles on parentheses, colons",
+      "- Never invent lyrics, sound, instruments, arrangement",
+      "- Preserve the exact catalogue title and the artist identity",
+      "- Use destinations only from this repository's `data/links-and-rights.md`",
+      "Every publishable social caption must include relevant, searchable hashtags",
+      "- Prefer a useful mix of artist identity, the daily Single of the Day campaign",
+      "- Place hashtags at the end of the publishable caption or description"
     ]
+  },
+  "campaignSubsections": {
+    "bible/SOCIAL-BIBLE.md": {
+      "4A. Reels and Shorts - promotional video, not playback selection": [
+        "Required video-production brief structure"
+      ]
+    }
   },
   "songsBibleParagraphs": {
     "bible/SONGS-BIBLE.md": [
@@ -50,29 +57,8 @@
       "- Discovery suggestions (themes, moods, genres, keywords and editorial angles) are creative prompts, not proof."
     ]
   },
-  "pressRevisionSections": [
-    "LAW #1 - WE ARE A MEDIA COMPANY FIRST",
-    "LAW #2 - EVERY SONG IS A STORY",
-    "LAW #3 - EVERY POST HAS A JOB",
-    "LAW #4 - ATTENTION BEFORE INFORMATION",
-    "LAW #7 - SEO IS FOREVER",
-    "LAW #8 - AI DISCOVERY OPTIMIZATION",
-    "LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY",
-    "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
-    "LAW #14 - CATALOG THINKING",
-    "LAW #15 - THE NETWORK EFFECT",
-    "LAW #19 - THE STRAYD SCENE IS THE DESTINATION",
-    "5. Originality law - mandatory, measurable",
-    "5A. Daily originality across campaign dates - mandatory",
-    "11. Rights, publishing and final approval",
-    "2. Authority and source of truth",
-    "3. The campaign's psychological sequence",
-    "6. Ethical promotional click psychology",
-    "7. Song facts, artist facts and discovery"
-  ],
   "videoBriefRequirements": {
     "reels": [
-      "VISUAL SOURCE:",
       "FORMAT:",
       "9:16",
       "SOURCE SONG ID:",
@@ -87,7 +73,6 @@
       "PUBLISHABLE CAPTION:"
     ],
     "shorts": [
-      "VISUAL SOURCE:",
       "FORMAT:",
       "9:16",
       "SOURCE SONG ID:",

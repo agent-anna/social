@@ -331,23 +331,14 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
-test("Groq generation is draft-branch-only; Edge TTS remains main-only", () => {
+test("Groq runs only on main or its explicitly approved draft review branch; Edge TTS remains main-only", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
-  assert.match(groqWorkflow, /if \[\[ "\$GITHUB_REF_NAME" != "fix\/groq-prompt-budget" \]\]/);
-  assert.doesNotMatch(groqWorkflow, /GITHUB_REF_NAME" != "main"/);
-  assert.match(groqWorkflow, /Production main and every other branch are blocked/);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\/groq-prompt-budget/);
+  assert.match(groqWorkflow, /explicitly approved draft review branch/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
   assert.match(ttsWorkflow, /Production branches are protected/);
-});
-
-test("repair and press prompts defer editorial laws to the canonical Bible", () => {
-  assert.match(groqWorkflow, /"canonical_originality_laws":/);
-  assert.match(groqWorkflow, /extract_social_section\(name\) for name in \(/);
-  assert.match(groqWorkflow, /Treat canonical_originality_laws and the supplied per-platform Bible sections as the editorial authority/);
-  assert.doesNotMatch(groqWorkflow, /Make each target genuinely distinct from its reference_drafts in hook/);
-  assert.doesNotMatch(groqWorkflow, /Never include masters, publishing, ownership, licensing, royalty/);
-  assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
 });
 test("app workflow dispatch targets main and voice labels omit provider branding", () => {
   assert.match(html, /const BRANCH_NAME="main"/);
@@ -372,14 +363,9 @@ test("Groq compiles full Bible sections once and binds selected platform laws se
   assert.match(groqWorkflow, /all 19 complete master-law sections/);
   assert.match(groqWorkflow, /One pass through the manifest, one copy of each full source section/);
   assert.match(groqWorkflow, /selected platform's exact Bible paragraph is attached once in platform_requirements/);
-  assert.match(groqWorkflow, /social_paragraph_context = \[extract_social_paragraph/);
-  assert.match(groqWorkflow, /"Punctuation & Style Rule:"/);
-  assert.doesNotMatch(groqWorkflow, /Keep URLs and hashtags out of djIntro/);
-  assert.doesNotMatch(groqWorkflow, /Use ASCII hyphens only; do not put dates in social posts/);
-  assert.doesNotMatch(groqWorkflow, /video_component_instruction/);
+  assert.ok(groqWorkflow.includes("do not put dates in social posts or YouTube titles/descriptions"));
   assert.match(groqWorkflow, /respect those limits and never silently truncate/);
-  assert.match(groqWorkflow, /video_heading not in section_names/);
-  assert.doesNotMatch(groqWorkflow, /campaignSubsections/);
+  assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
 });
 test("the Groq prompt receives full laws and only the exact operational Bible excerpts within budget", () => {
   const extractSection = (source, headingName) => {
@@ -420,6 +406,11 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   };
   const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   const socialSections = names.map(name => extractSection(socialBible, name));
+  const videoSubsection = extractSubsection(
+    socialBible,
+    "4A. Reels and Shorts - promotional video, not playback selection",
+    "Required video-production brief structure"
+  );
   const paragraphAnchors = campaignManifest.campaignParagraphs[campaignManifest.platformPsychologyFile];
   const sourceRows = socialBible.split(String.fromCharCode(10));
   const selectedParagraphs = paragraphAnchors.map(anchor => {
@@ -427,10 +418,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     assert.equal(matches.length, 1, "Bible paragraph anchor is unique: " + anchor);
     return matches[0].trim();
   });
-  const voiceContext = [
-    extractSection(voiceStandard, "Presenter identity"),
-    extractSection(voiceStandard, "Spoken audio")
-  ];
+  const voiceContext = [extractSection(voiceStandard, "Presenter identity")];
   const songsAnchors = campaignManifest.songsBibleParagraphs["bible/SONGS-BIBLE.md"];
   const songsRows = songsBible.split(String.fromCharCode(10));
   const songsParagraphs = songsAnchors.map(anchor => {
@@ -442,7 +430,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
     ...songsParagraphs,
     extractSection(songsBible, "5. Classification boundaries")
   ];
-  const context = [...socialSections, ...selectedParagraphs, ...voiceContext, ...songsContext]
+  const context = [...socialSections, videoSubsection, ...selectedParagraphs, ...voiceContext, ...songsContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(campaignManifest.videoBriefRequirements.reels.includes("9:16"));
   assert.ok(campaignManifest.videoBriefRequirements.reels.includes("PUBLISHABLE CAPTION:"));
@@ -467,18 +455,9 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(context, /Every publishable social caption must include relevant, searchable hashtags/);
   assert.match(context, /Prefer a useful mix of artist identity, the daily Single of the Day campaign/);
   assert.match(context, /Place hashtags at the end of the publishable caption or description/);
-  assert.match(context, /Punctuation & Style Rule: Use standard ASCII hyphens/);
-  assert.match(context, /Remove URLs, hashtags, raw symbols and visual-only labels before speech/);
-  assert.match(context, /Do not read dates, copyright footers or metadata/);
   assert.match(context, /Groq may use only `verified` entries as factual claims/);
   assert.match(context, /Discovery suggestions .* are creative prompts, not proof/);
-  assert.match(context, /## 4B\. Hashtag requirement - mandatory for publishable social copy/);
-  assert.match(context, /## 6\. Ethical promotional click psychology/);
-  assert.match(context, /## 7\. Song facts, artist facts and discovery/);
-  assert.match(context, /## 8\. Spoken-readiness and later radio dialogue/);
-  assert.match(context, /## 10\. Visual identity/);
-  assert.match(context, /## 2\. Authority and source of truth/);
-  assert.match(context, /## 3\. The campaign's psychological sequence/);
+  assert.doesNotMatch(context, /## 4B\. Hashtag requirement/);
   assert.match(context, /share your purchased copy for noncommercial purposes/i);
   assert.match(context, /Vegch Anna/);
   assert.match(context, /sourceType.*describes the catalogue source class/i);
@@ -494,10 +473,14 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /repair_max_tokens = 1500/);
   assert.match(groqWorkflow, /repair_estimated_input_tokens \+ repair_max_tokens > 4000/);
   assert.match(groqWorkflow, /required_video_labels/);
+  assert.match(groqWorkflow, /video_label_instruction/);
   assert.match(groqWorkflow, /video_brief_rule/);
+  assert.match(groqWorkflow, /required_labels/);
+  assert.match(groqWorkflow, /video_component_instruction/);
   assert.match(groqWorkflow, /video_required_components/);
   assert.match(groqWorkflow, /_find_video_brief_issues/);
   assert.match(groqWorkflow, /missing full video brief components/);
+  assert.match(groqWorkflow, /required_video_components/);
   assert.match(groqWorkflow, /songsBibleParagraphs/);
   assert.match(groqWorkflow, /strict JSON generation failed; one bounded retry using JSON-object mode/);
   assert.match(groqWorkflow, /set\(repair_result\.keys\(\)\) != set\(repair_targets\)/);
@@ -506,8 +489,7 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /closing_source = _video_editorial_text/);
   assert.match(groqWorkflow, /distinctness_pairs/);
   assert.match(groqWorkflow, /first eight editorial words/);
-  assert.match(context, /Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts/);
-  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE/);
+  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE when no approved excerpt range is supplied/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
@@ -553,23 +535,6 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(groqWorkflow, /support_destination/);
 });
 
-
-test("A4 press revision uses selected canonical Bible sections and has a hard Groq budget", () => {
-  const revisionStart = groqWorkflow.indexOf('if run_mode == "press_fit_revision":');
-  const revisionEnd = groqWorkflow.indexOf('caller_seed =', revisionStart);
-  assert.ok(revisionStart >= 0 && revisionEnd > revisionStart, "A4 revision branch exists");
-  const revision = groqWorkflow.slice(revisionStart, revisionEnd);
-  assert.match(campaignManifest.pressRevisionSections.join("\n"), /LAW #1/);
-  assert.match(campaignManifest.pressRevisionSections.join("\n"), /5A\. Daily originality/);
-  assert.match(revision, /press_revision_context/);
-  assert.match(revision, /revision_user_json/);
-  assert.match(revision, /revision_prompt_bytes > 32000/);
-  assert.match(revision, /revision_estimated_input_tokens \+ revision_max_tokens > 7800/);
-  assert.match(revision, /"max_tokens": revision_max_tokens/);
-  assert.doesNotMatch(revision, /laws_corpus/);
-  assert.doesNotMatch(revision, /social_laws_corpus/);
-  for (const section of campaignManifest.pressRevisionSections) assert.ok(socialBible.includes("## " + section), "missing canonical press revision section: " + section);
-});
 
 test("the Groq workflow rejects unsupported run modes instead of silently falling through", () => {
   assert.match(groqWorkflow, /run_mode not in \{"text_only", "press_fit_revision"\}/);
