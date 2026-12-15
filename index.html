@@ -52,7 +52,7 @@
 const SOCIAL_BRANCH="main";
 const SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
 document.querySelectorAll(".catalogue-source-links a").forEach(link=>{link.href=link.href.replace("/blob/main/","/blob/"+SOCIAL_BRANCH+"/");});
-const CATALOG_PATH="data/catalog.json";
+const CATALOG_PATH="catalog.json";
 const CACHE_PREFIX="strayd_stage1_source_v9_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
 {id:"tiktok",name:"TikTok",ruleName:"TikTok"},
@@ -63,7 +63,7 @@ const platforms=[
 {id:"shorts",name:"YouTube Shorts",ruleName:"YouTube Shorts"},
 {id:"youtube",name:"YouTube Video",ruleName:"YouTube Video"}
 ];
-let sources={},catalogue=null,selected=null,radioUrl="";
+let sources={},catalogue=null,selected=null,radioUrl="",songsBibleText="";
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
@@ -73,7 +73,7 @@ async function loadText(path,base=SOCIAL_RAW,cacheKey="social:"+path){try{const 
 function pressStandardText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}
 function socialBibleText(){return sources["bible/SOCIAL-BIBLE.md"]?.text||""}
 async function loadSources(){try{
- const requiredPaths=[CATALOG_PATH,"bible/SOCIAL-BIBLE.md","bible/SONGS-BIBLE.md","data/catalog.schema.json","data/social-config.json"];
+ const requiredPaths=[CATALOG_PATH,"bible/SOCIAL-BIBLE.md","bible/SONGS-BIBLE.md"];
  const loaded=await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
  const campaignBible=socialBibleText();
  if(!campaignBible.includes("# PART II — PRESS RELEASE STANDARD")||!campaignBible.includes("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD"))throw Error("The Social Media Bible is missing its press or presenter standards.");
@@ -136,6 +136,36 @@ function approvedDiscoveryHeading(){const standard=pressStandardText();const val
 function approvedOwnershipFooter(){const value=readProfileSection(socialBibleText(),"Ownership footer");if(!value)throw Error("The Social Bible is missing its approved ownership footer.");return value;}
 function isArtistSubhead(line){const value=String(line||"").trim();const artist=catalogueArtist();return (value.startsWith(artist+"'s ")||value.startsWith(artist+"’s "))&&/spotlight|discovery/i.test(value);}
 function validateMasterCatalogue(data){if(!data||!String(data.artist||"").trim()||!Array.isArray(data.songs)||!data.songs.length)throw Error("The master catalogue is missing its artist or song records.");if(Number(data.total)!==data.songs.length)throw Error("Social master catalogue total does not match its actual song records.");const ids=new Set();for(const song of data.songs){const id=String(song.id||song.catalogCode||"").trim();if(!id||ids.has(id))throw Error("Social master catalogue contains a missing or duplicate stable song ID: "+id);ids.add(id);if(song.catalogCode!==id)throw Error("Catalogue code must equal stable ID for "+id);if(!String(song.title||"").trim())throw Error("Social master catalogue record "+id+" has no title.");if(typeof song.sourceType!=="string"||!song.sourceType.trim())throw Error("Social master catalogue record "+id+" needs a non-empty sourceType.");if(song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean")throw Error("Social eligibility must be true or false for "+id+".");}return data;}
+
+function songBibleHeadings(text){
+ return String(text||"").split("\n").map(line=>{const m=line.match(/^### SONG: ([^|]+) \| (.+)$/);return m?{id:m[1].trim(),title:m[2].trim()}:null}).filter(Boolean);
+}
+function validateSongBibleAgainstCatalogue(data,text){
+ const headings=songBibleHeadings(text),byId=new Map();
+ for(const entry of headings){if(byId.has(entry.id))throw Error("Songs Bible contains duplicate entry "+entry.id+".");byId.set(entry.id,entry.title);}
+ if(byId.size!==data.songs.length)throw Error("Songs Bible has "+byId.size+" song entries; the root JSON has "+data.songs.length+". Each song needs exactly one matching entry.");
+ for(const song of data.songs){const title=byId.get(song.id);if(title===undefined)throw Error("Songs Bible is missing "+song.id+" / "+song.title+".");if(title!==song.title)throw Error("Songs Bible title does not exactly match root JSON for "+song.id+".");}
+}
+function songBibleBlock(song){
+ const lines=songsBibleText.split("\n"),heading="### SONG: "+song.id+" | "+song.title,start=lines.indexOf(heading);
+ if(start<0)throw Error("Songs Bible entry is missing for "+song.id+".");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
+ if(end<0)end=lines.length;
+ return lines.slice(start,end).join("\n");
+}
+function songBibleSection(song,heading){
+ const lines=songBibleBlock(song).split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
+ if(start<0)throw Error("Songs Bible section "+heading+" is missing for "+song.id+".");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("#### "));
+ if(end<0)end=lines.length;
+ return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")).map(line=>line.slice(2));
+}
+function getSongBibleInfo(song){
+ const facts=songBibleSection(song,"Verified song facts").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<4||!/^https:\/\//i.test(p[3]))throw Error("Verified song fact needs a source and HTTPS evidence URL for "+song.id+".");return{text:p[1],source:p[2],sourceUrl:p[3]};});
+ const radioPlays=songBibleSection(song,"Radio play history").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<8||!/^\d{4}-\d{2}-\d{2}$/.test(p[1])||!/^https:\/\//i.test(p[6]))throw Error("Verified radio play needs a date and HTTPS evidence URL for "+song.id+".");return{date:p[1],station:p[2],country:p[3],programme:p[4],presenter:p[5],sourceUrl:p[6],note:p.slice(7).join(" | ")};});
+ return{facts,radioPlays};
+}
+
 function readProfileSection(text,heading){
  const lines=String(text||"").split("\n"),start=lines.findIndex(line=>line.trim()==="## "+heading);
  if(start<0)return "";
