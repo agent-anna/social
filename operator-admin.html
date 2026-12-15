@@ -107,8 +107,9 @@ function recordChanged(){
  const song=catalogue?.songs.find(item=>item.id===selectedId);
  return !!song&&(song.title!==$("title").value.trim()||song.sourceType!==$("sourceType").value.trim()||(song.art||"")!==$("art").value.trim()||(song.youtube||"")!==$("youtube").value.trim());
 }
+function selectionChanged(){return [...selectedIds].sort().join("|")!==[...publishedIds].sort().join("|")}
 function updateSelectionStatus(){
- const changed=[...selectedIds].sort().join("|")!==[...publishedIds].sort().join("|"),metadataDirty=recordChanged();
+ const changed=selectionChanged(),metadataDirty=recordChanged();
  $("selectionStats").textContent=selectedIds.size+" selected / "+(catalogue?.songs.length||0);
  $("saveSummary").textContent=changed?"Unsaved Social eligibility changes. "+selectedIds.size+" records selected.":"Eligibility matches the saved catalogue.";
  $("saveMaster").disabled=!token()||!metadataDirty;
@@ -229,7 +230,9 @@ async function init(){
  $("sourceFilter").addEventListener("change",render);
  $("selectVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.add(song.id));render()});
  $("clearVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.delete(song.id));render()});
- $("refresh").addEventListener("click",()=>location.reload());
+ $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged())&&!confirm("Discard unsaved metadata and Social eligibility changes and reload?"))return;location.reload()});
+ const backLink=document.querySelector('a[href="./index.html"]');
+ if(backLink)backLink.addEventListener("click",event=>{if((recordChanged()||selectionChanged())&&!confirm("Leave this page and discard unsaved catalogue changes?"))event.preventDefault()});
  $("saveMaster").addEventListener("click",()=>saveMaster().catch(error=>setStatus(error.message,true)));
  $("discardEdit").addEventListener("click",discardRecord);
  $("saveSelection").addEventListener("click",()=>saveSocialEligibility().catch(error=>setStatus(error.message,true)));
