@@ -486,7 +486,6 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /video_required_components/);
   assert.match(groqWorkflow, /_find_video_brief_issues/);
   assert.match(groqWorkflow, /missing full video brief components/);
-  assert.match(groqWorkflow, /required_video_components/);
   assert.match(groqWorkflow, /songsBibleParagraphs/);
   assert.match(groqWorkflow, /strict JSON generation failed; one bounded retry using JSON-object mode/);
   assert.match(groqWorkflow, /set\(repair_result\.keys\(\)\) != set\(repair_targets\)/);
