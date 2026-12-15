@@ -358,6 +358,12 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
+test("Groq generation is manual-only and never spends tokens on repository pushes", () => {
+  assert.match(groqWorkflow, /if: github\.event_name == 'workflow_dispatch'/);
+  assert.match(groqWorkflow, /HOME_CATALOGUE_REF/);
+  assert.match(groqWorkflow, /data\/social-selection\.json/);
+});
+
 test("Groq runs only on main or its explicitly approved draft review branch; Edge TTS remains main-only", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
