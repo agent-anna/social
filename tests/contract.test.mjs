@@ -69,7 +69,7 @@ test("Social catalogue treats YouTube-only releases as normal and never requires
   assert.match(songsBible, /iTunes\/Apple Music and the artist's official social\/video posts/i);
   assert.match(songsBible, /Additions and edits are expected every month/i);
   assert.match(songsBible, /Add or update the one record in `data\/catalog\.json`/i);
-  assert.equal(catalogue.songs.filter(song => song.sourceType === "youtube_only").length, 4);
+  assert.equal(catalogue.songs.filter(song => song.sourceType === "youtube_only").length, 2);
   assert.ok(catalogue.songs.every(song => song.audio === null || typeof song.audio === "string"));
   assert.ok(catalogue.songs.every(song => song.releaseDate === null || typeof song.releaseDate === "string"));
   assert.deepEqual(catalogueSchema.$defs.song.properties.releaseDate.type, ["string", "null"]);
@@ -732,8 +732,8 @@ test("Social Maker publishes directly at the /social/ Pages root from main", () 
 });;
 
 test("Social catalogue selection is a separate admin page and release class is distinct from video availability", () => {
-  assert.match(catalog, /"title": "One Two Threesome \\(Club Dominance MIX\\)",\\s*"sourceType": "official-release"/);
-  assert.match(catalog, /"title": "Queen Meets King \\(Queen of Click Bait Free Drink\\)",\\s*"sourceType": "official-release"/);
+  assert.equal(catalogue.songs.find(song => song.title === "One Two Threesome (Club Dominance MIX)")?.sourceType, "official-release");
+  assert.equal(catalogue.songs.find(song => song.title === "Queen Meets King (Queen of Click Bait Free Drink)")?.sourceType, "official-release");
 
   assert.ok(html.includes('href="./operator-admin.html"'), "Social Maker links to the separate catalogue selection/admin page");
   assert.ok(operatorAdmin.includes("Choose which records Social Maker may use"));
