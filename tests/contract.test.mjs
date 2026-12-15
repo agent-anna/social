@@ -753,6 +753,8 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   assert.ok(operator.includes('id="clearVisible"'));
   assert.ok(operator.includes('id="saveMaster"'));
   assert.ok(operator.includes('id="saveSelection"'));
+  assert.ok(operator.includes('id="selectionStats" role="status" aria-live="polite"'));
+  assert.ok(operator.includes('id="saveSummary" role="status" aria-live="polite"'));
   assert.ok(operator.includes("socialEnabled:selectedIds.has(song.id)"));
   assert.ok(!operator.includes("agent-anna/home"));
   assert.ok(!operator.includes("social-selection.json"));
