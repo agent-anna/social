@@ -335,7 +335,7 @@ test("Groq runs only on main or its explicitly approved draft review branch; Edg
   assert.match(groqWorkflow, /Refuse production-branch execution/);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
   assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\/groq-prompt-budget/);
-  assert.match(groqWorkflow, /explicitly approved draft review branch/);
+  assert.match(groqWorkflow, /explicitly named Social draft review branches/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
   assert.match(ttsWorkflow, /Production branches are protected/);
@@ -754,4 +754,27 @@ test("Reels and Shorts cannot invent scenes, footage, sound or genre claims", ()
   assert.ok(groqWorkflow.includes("first note|opening line|opening chord|lyrics?"));
   assert.ok(groqWorkflow.includes("unverified_genre_tags"));
   assert.ok(groqWorkflow.includes("unverified backstory"));
+});
+
+test("Social eligibility is enforced by both the UI and Groq workflow", () => {
+  assert.match(html, /song\.socialEnabled!==false/);
+  assert.match(html, /s\.socialEnabled!==false/);
+  assert.match(groqWorkflow, /eligible_songs = \[item for item in songs if item\.get\("socialEnabled"\) is not False\]/);
+  assert.match(groqWorkflow, /The selected song is EXCLUDED from Social by the operator/);
+  assert.match(groqWorkflow, /Social catalogue socialEnabled must be a boolean when present/);
+});
+
+test("Operator saves target the same branch as Social Maker by default and detect concurrent edits", async () => {
+  const operator = await readFile(new URL("../operator-admin.html", import.meta.url), "utf8");
+  assert.match(operator, /requestedRef=new URLSearchParams\(window\.location\.search\)\.get\("ref"\)\|\|"main"/);
+  assert.match(operator, /BRANCH=requestedRef==="fix\/groq-prompt-budget"\?"fix\/groq-prompt-budget":"main"/);
+  assert.match(operator, /originalEligibility=new Map/);
+  assert.match(operator, /Another operator changed Social eligibility/);
+  assert.match(operator, /main-branch save updates the live catalogue/i);
+});
+
+test("Press reach validation uses only the approved fact line and respects Groq TPM", () => {
+  assert.match(groqWorkflow, /_radio_reach_section = read_markdown_section/);
+  assert.match(groqWorkflow, /approved_radio_reach = radio_reach/);
+  assert.match(groqWorkflow, /Press generation waiting 65 seconds/);
 });
