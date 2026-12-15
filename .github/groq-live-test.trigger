@@ -1,1 +1,1 @@
-One-shot live Groq campaign validation after real-newline flattening and explicit voiceover normalization. Verify all selected platform briefs, press release, originality checks and output commit. Remove after run.
+One-shot live Groq campaign validation after compact targeted originality repair and real video brief normalization. Remove after this run.
