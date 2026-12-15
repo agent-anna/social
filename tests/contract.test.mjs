@@ -135,6 +135,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("track.get(\"facts\")"));
   assert.ok(groqWorkflow.includes("Use only facts marked verified as factual claims"));
   assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
+  assert.equal((groqWorkflow.match(/usage_path\\.parent\\.mkdir\\(parents=True, exist_ok=True\\)/g)||[]).length, 4, "every usage-ledger write must create campaign-output first");
   assert.doesNotMatch(groqWorkflow, /agent-anna\/home|home-data\//);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
   assert.doesNotMatch(contractWorkflow, /repository: agent-anna\/home|path: home-data/);
