@@ -2060,8 +2060,10 @@ jobs:
                   "max_output_tokens=", repair_max_tokens,
                   "estimated_total_tokens=", repair_estimated_input_tokens + repair_max_tokens
               )
-              if repair_estimated_input_tokens + repair_max_tokens > 4000:
-                  raise RuntimeError("Targeted originality repair stopped before Groq billing: compact repair context exceeds its 4,000-token safety budget.")
+              if repair_estimated_input_tokens + repair_max_tokens > 7000:
+                  raise RuntimeError("Targeted originality repair stopped before Groq billing: compact repair context exceeds its 7,000-token post-cooldown safety budget.")
+              print("Targeted repair: allowing the prior Groq request to clear the 8,000 TPM window before the separate repair call.")
+              time.sleep(65)
               repair_body = json.dumps({
                   "model": "openai/gpt-oss-20b",
                   "messages": [
