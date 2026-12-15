@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const operatorAdmin = await readFile(new URL("../operator-admin.html", import.meta.url), "utf8");
 const stylesheet = await readFile(new URL("../social-maker.css", import.meta.url), "utf8");
 const serviceWorker = await readFile(new URL("../sw.js", import.meta.url), "utf8");
 const contractWorkflow = await readFile(new URL("../.github/workflows/social-contract.yml", import.meta.url), "utf8");
@@ -128,7 +129,9 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
-  assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 1200/, "main campaign output reservation must fit the connected Groq TPM ceiling");
+  assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 1700/, "main campaign has enough output room for selected assets");
+  assert.ok(groqWorkflow.includes("estimated_input_tokens + 1700 > 7900"), "main campaign reserves input and output within a bounded request budget");
+  assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
   assert.match(groqWorkflow, /request_body = json\.dumps\(\{[\s\S]{0,150}"model": "openai\/gpt-oss-20b"/, "main campaign uses GPT-OSS with flattened structured values");
   assert.ok(groqWorkflow.includes('"response_format": {"type": "json_object"}'), "main campaign uses JSON object mode and validates the returned fields locally");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota model");
@@ -224,7 +227,7 @@ test("press artwork uses the workflow's 60mm A4 layout standard", () => {
   assert.match(stylesheet, /\.pr-hero\s*\{\s*display:\s*grid;\s*grid-template-columns:\s*60mm minmax\(0,1fr\);/);
   assert.match(stylesheet, /\.pr-art\s*\{\s*display:\s*block;\s*width:\s*60mm;\s*height:\s*60mm;/);
   assert.match(stylesheet, /\.pr-art-missing\s*\{\s*display:\s*flex;\s*width:\s*60mm;\s*height:\s*60mm;/);
-  assert.match(groqWorkflow, /60mm cover artwork/);
+  assert.ok(groqWorkflow.includes("PRESS RELEASE STANDARD:\\n") && groqWorkflow.includes("press_standard_text"), "the dedicated press stage receives the complete Bible A4 layout standard");
 });
 
 test("drafts remain editable and manual approval is preserved", () => {
@@ -362,7 +365,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
   assert.match(groqWorkflow, /social_context_bytes > 32000/);
   assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
-  assert.match(groqWorkflow, /Do not add dates to social posts, YouTube titles or YouTube descriptions/);
+  assert.match(groqWorkflow, /Do not put dates in social posts or YouTube titles\/descriptions/);
   assert.match(groqWorkflow, /Honor each selected platform's supplied character and hashtag limits/);
 });
 
@@ -448,8 +451,8 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
 
 test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 share CTA", () => {
   assert.match(socialBible, /DVS RADIO purchase\/share call to action/i);
-  assert.match(groqWorkflow, /mandatory djIntro must end with this natural spoken DVS RADIO CTA/i);
-  assert.match(groqWorkflow, /independent of campaign\.support_cta/);
+  assert.match(groqWorkflow, /DJ intro must contain no URLs or hashtags and must end with this exact spoken CTA/i);
+  assert.match(groqWorkflow, /separate from the optional written bundle CTA controlled by support_cta/);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
   assert.match(groqWorkflow, /share your purchased copy for noncommercial purposes/i);
   assert.match(html, /function buildFallbackDjIntro[\s\S]*?share your purchased copy for noncommercial purposes/i);
@@ -475,7 +478,7 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(context.pressDestinations(rights, true), /MP3 \+ cover art bundle: https:\/\/tinyurl\.com\/martinstrayd/);
   assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
   assert.match(groqWorkflow, /if not support_cta:/);
-  assert.match(groqWorkflow, /If support_cta is false, do not mention the bundle or any payment ask/);
+  assert.match(groqWorkflow, /If support_cta is false, make no payment ask/);
   assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
   assert.match(groqWorkflow, /support_destination/);
 });
@@ -691,4 +694,18 @@ test("isolated preview preserves the existing root site and includes both Social
   assert.match(previewWorkflow, /_site\/social-preview\/operator-admin\.html/);
   assert.match(previewWorkflow, /workflow_dispatch:/);
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
+});
+
+test("Social catalogue selection is a separate admin page and release class is distinct from video availability", () => {
+  assert.ok(html.includes('href="./operator-admin.html"'), "Social Maker links to the separate catalogue selection/admin page");
+  assert.ok(operatorAdmin.includes("Choose which records Social Maker may use"));
+  assert.ok(operatorAdmin.includes("song.socialEnabled!==false"));
+  assert.ok(operatorAdmin.includes("RELEASE CLASS: "));
+  assert.ok(operatorAdmin.includes("YOUTUBE VIDEO LINK: "));
+  assert.ok(operatorAdmin.includes("APPLE MUSIC LISTING: "));
+  assert.ok(operatorAdmin.includes("REVIEW: YOUTUBE-ONLY CLASS + APPLE MUSIC METADATA"));
+  assert.ok(html.includes("RELEASE CLASSIFICATION (NOT VIDEO LINK)"));
+  assert.ok(songsBible.includes("do not infer or rewrite it from a YouTube URL"));
+  assert.ok(songsBible.includes("flag the mismatch for artist review"));
+  assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
 });
