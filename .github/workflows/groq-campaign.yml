@@ -425,7 +425,7 @@ jobs:
               for parts in status_rows("Radio play history"):
                   if not parts or parts[0] != "[verified]":
                       continue
-                  if len(parts) < 8 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[1]) or not all(parts[i] for i in (2, 3, 4, 5)) or not parts[6].startswith("https://"):
+                  if len(parts) < 7 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[1]) or not all(parts[i] for i in (2, 3, 4, 5)) or not parts[6].startswith("https://"):
                       raise RuntimeError("Verified radio play requires date, station, country, programme, presenter, and HTTPS source URL: " + song_id)
                   play = {
                       "date": parts[1],
