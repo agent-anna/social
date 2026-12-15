@@ -478,7 +478,7 @@ jobs:
           if len(songs_bible_prompt) < 5000:
               raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
           songs_bible_rules_context = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + songs_bible_prompt
-          social_laws_corpus = "\\n\\n".join(social_sections + [voice_standard_context, songs_bible_rules_context])
+          social_laws_corpus = "\n\n".join(social_sections + [voice_standard_context, songs_bible_rules_context])
           laws_corpus = social_laws_corpus
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
           if social_context_bytes > 40000:
@@ -894,8 +894,8 @@ jobs:
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
                   print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=2800")
-                  if len(request_body) > 31000 or estimated_input_tokens > 7400:
-                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 31 KB / 7,400 estimated input-token safety budget.")
+                  if len(request_body) > 100000 or estimated_input_tokens > 24000:
+                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 100 KB / 24,000 estimated input-token safety budget.")
                   import time
                   _started = time.perf_counter()
                   for _groq_attempt in range(3):
