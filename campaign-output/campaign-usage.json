@@ -133,6 +133,44 @@
       "total_tokens": 4804,
       "generation_ms": 1459,
       "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49481143952",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 5127,
+      "completion_tokens": 1440,
+      "total_tokens": 6567,
+      "generation_ms": 2195
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49481143952",
+      "model": "qwen/qwen3.8-27b",
+      "prompt_tokens": 4505,
+      "completion_tokens": 306,
+      "total_tokens": 4811,
+      "generation_ms": 1807,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-15",
+      "run_id": "49481143952",
+      "model": "openai/gpt-oss-20b",
+      "prompt_tokens": 2043,
+      "completion_tokens": 545,
+      "total_tokens": 2588,
+      "generation_ms": 31244,
+      "task": "targeted_platform_originality_repair",
+      "repaired_assets": [
+        "tiktok",
+        "instagram",
+        "x",
+        "facebook",
+        "shorts",
+        "ytDesc",
+        "reels"
+      ]
     }
   ]
 }
