@@ -389,7 +389,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes("If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing, create it as a separate final labelled section"), "video repair can create missing publishable sections instead of assuming they exist");
   assert.ok(groqWorkflow.includes("different opening eight words"), "targeted repairs enforce visibly distinct platform openings");
   assert.ok(groqWorkflow.includes('"max_tokens": 1300'), "targeted repair has enough output room for all selected platform repairs");
-  assert.ok(groqWorkflow.includes("time.sleep(30)"), "a single 429 retry waits for the server-reported rolling-window interval");
+  assert.ok(groqWorkflow.includes("time.sleep(65)"), "a single 429 retry waits long enough for the model TPM window to clear");
 });
 
 test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
@@ -525,22 +525,20 @@ test("the service worker refreshes the app shell from network before using offli
 });
 
 
-test("isolated preview includes the dedicated Social Maker stylesheet", () => {
-  assert.ok(previewWorkflow.includes("social-draft/index.html social-draft/operator-admin.html"));
+test("Social root package includes the dedicated Social Maker stylesheet", () => {
   assert.ok(html.includes('href="./social-maker.css"'));
-});
+  assert.match(previewWorkflow, /social-maker\.css/);
+  assert.match(previewWorkflow, /_site\/index\.html/);
+});;
 
-test("preview deploys automatically from the isolated branch and carries the complete Social Maker package", () => {
-  assert.match(previewWorkflow, /workflow_dispatch:/);
-  assert.match(previewWorkflow, /social-preview\//);
-  assert.ok(previewWorkflow.includes("ref: main"));
-  assert.match(previewWorkflow, /branches:\s*\n\s*- cleanup\/two-bibles-one-catalogue/);
-  assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
-  assert.ok(previewWorkflow.includes("cp -a social-draft/bible social-draft/data social-draft/voice-data"));
-  assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/ );
+test("Social Pages workflow checks the full master catalogue and voice package", () => {
+  assert.match(previewWorkflow, /data\/catalog\.json/);
   assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
-  assert.ok(previewWorkflow.includes("Disallow: /"));
-});
+  assert.match(previewWorkflow, /operator-admin\.html/);
+  assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/);
+  assert.match(previewWorkflow, /bible\/SONGS-BIBLE\.md/);
+  assert.match(previewWorkflow, /cp -a \. _site\//);
+});;
 
 
 test("the Social Media Bible defines selected-platform output and short DJ-intro scope", () => {
