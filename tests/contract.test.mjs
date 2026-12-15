@@ -331,14 +331,23 @@ test("the full master-catalogue title is preserved as one complete song identity
 });
 
 
-test("Groq runs only on main or its explicitly approved draft review branch; Edge TTS remains main-only", () => {
+test("Groq generation is draft-branch-only; Edge TTS remains main-only", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
-  assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
-  assert.match(groqWorkflow, /GITHUB_REF_NAME.*fix\/groq-prompt-budget/);
-  assert.match(groqWorkflow, /explicitly approved draft review branch/);
+  assert.match(groqWorkflow, /if \[\[ "\$GITHUB_REF_NAME" != "fix\/groq-prompt-budget" \]\]/);
+  assert.doesNotMatch(groqWorkflow, /GITHUB_REF_NAME" != "main"/);
+  assert.match(groqWorkflow, /Production main and every other branch are blocked/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
   assert.match(ttsWorkflow, /Production branches are protected/);
+});
+
+test("repair and press prompts defer editorial laws to the canonical Bible", () => {
+  assert.match(groqWorkflow, /"canonical_originality_laws":/);
+  assert.match(groqWorkflow, /extract_social_section\(name\) for name in \(/);
+  assert.match(groqWorkflow, /Treat canonical_originality_laws and the supplied per-platform Bible sections as the editorial authority/);
+  assert.doesNotMatch(groqWorkflow, /Make each target genuinely distinct from its reference_drafts in hook/);
+  assert.doesNotMatch(groqWorkflow, /Never include masters, publishing, ownership, licensing, royalty/);
+  assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
 });
 test("app workflow dispatch targets main and voice labels omit provider branding", () => {
   assert.match(html, /const BRANCH_NAME="main"/);
