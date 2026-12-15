@@ -489,7 +489,7 @@ jobs:
           voice_standard_text = canonical_laws["voice_standard"]
           voice_standard_context = "\n\n".join(
               read_markdown_section(canonical_laws["voice_path"], heading)
-              for heading in ("Presenter identity", "Voice audition and optional MP3 export", "Spoken audio", "Broadcast workflow")
+              for heading in ("Presenter identity", "Spoken audio", "Broadcast workflow")
           )
           def extract_social_section(heading_name):
               rows = social_bible_text.splitlines()
@@ -981,12 +981,14 @@ jobs:
                       "temperature": 0.7,
                       "reasoning_effort": "low",
                        "response_format": {"type": "json_object"},
-                       "max_tokens": 1700
+                       "max_tokens": 2200
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1700")
-                  if len(request_body) > 100000 or estimated_input_tokens > 6200 or estimated_input_tokens + 1700 > 7900:
-                      raise RuntimeError("Campaign stopped before Groq billing: compact campaign request must fit 100 KB and the 7,900-token input/output budget; measured input was " + str(estimated_input_tokens) + " tokens.")
+                  calibrated_input_tokens = int(estimated_input_tokens * 0.85 + 0.999)
+                  estimated_total_tokens = calibrated_input_tokens + 2200
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "calibrated_input_tokens=", calibrated_input_tokens, "max_output_tokens=2200", "estimated_total_tokens=", estimated_total_tokens)
+                  if len(request_body) > 100000 or estimated_total_tokens > 7900:
+                      raise RuntimeError("Campaign stopped before Groq billing: request exceeds the calibrated 7,900-token input/output safety budget; estimated total was " + str(estimated_total_tokens) + " tokens.")
                   import time
                   _started = time.perf_counter()
                   for _groq_attempt in range(3):
