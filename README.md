@@ -32,7 +32,7 @@ Every record in `catalog.json` has one `SONG:` entry in `bible/SONGS-BIBLE.md`. 
 
 ## Voice audition and MP3 export
 
-The browser-side Neural preview lets the operator audition the selected voice directly. It does not dispatch an Actions job or create/download an MP3. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using the free open-source `edge-tts` package.
+The browser-side Microsoft Edge Neural WebSocket preview lets the operator audition the selected voice directly. It does not dispatch an Actions job or create/download an MP3. The preview runs in the browser; optional MP3 exports are separate, user-initiated Actions jobs. It does not dispatch an Actions job or create/download an MP3. Optional single and batch MP3 exports are separate, user-initiated GitHub Actions jobs using the free open-source `edge-tts` package.
 
 ## Groq
 
