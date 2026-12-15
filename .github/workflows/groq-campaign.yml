@@ -1004,7 +1004,7 @@ jobs:
               api_error = ""
               try:
                   request_body = json.dumps({
-                      "model": "openai/gpt-oss-120b",
+                      "model": "qwen/qwen3.8-27b",
                       "messages": [
                           {"role": "system", "content": sys_msg},
                           {"role": "user", "content": usr_msg}
@@ -1057,15 +1057,24 @@ jobs:
                                               if isinstance(error_json, dict) else "") or error_body
                           except Exception:
                               error_detail = ""
+                          if e.code == 429 and ("tokens per day" in str(error_detail).lower() or "tpd" in str(error_detail).lower()):
+                              api_status = "error_HTTP_429_TPD"
+                              api_error = ("Daily Groq token quota exhausted; retry only after the reset window: " + str(error_detail))[:700]
+                              print("Groq daily token quota exhausted; no short retry will be attempted:", api_error)
+                              break
                           if e.code == 429 and _groq_attempt < 2:
                               retry_match = re.search(r"try again in ([0-9.]+)s", str(error_detail), re.I)
-                              retry_seconds = float(retry_match.group(1)) if retry_match else 30.0
-                              retry_seconds = min(65.0, max(2.0, retry_seconds + 2.0))
+                              retry_seconds = float(retry_match.group(1)) if retry_match else 65.0
+                              retry_seconds = max(65.0, retry_seconds + 2.0)
                               print("Groq rate limit (HTTP 429). Automatic retry " + str(_groq_attempt + 1) + "/2 after " + str(round(retry_seconds, 1)) + " seconds; no user action required.")
                               time.sleep(retry_seconds)
                               continue
                           api_status = f"error_HTTP_{e.code}"
                           api_error = ("HTTP " + str(e.code) + ": " + str(error_detail or e.reason))[:700]
+                          if isinstance(error_json, dict):
+                              _failed_generation = ((error_json.get("error") or {}).get("failed_generation") if isinstance(error_json.get("error"), dict) else None)
+                              if _failed_generation:
+                                  print("Groq failed_generation diagnostics:", str(_failed_generation)[:2400])
                           print("Groq API rejected request:", api_error)
                           break
               except Exception as e:
@@ -1077,7 +1086,7 @@ jobs:
               usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "openai/gpt-oss-120b",
+                  "model": "qwen/qwen3.8-27b",
                   "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
                   "completion_tokens": int(usage_data.get("completion_tokens") or 0),
                   "total_tokens": int(usage_data.get("total_tokens") or 0),
@@ -1238,7 +1247,7 @@ jobs:
                           _retry_seconds = float(_retry_after) if _retry_after else (float(_retry_match.group(1)) if _retry_match else 10.0)
                       except (TypeError, ValueError):
                           _retry_seconds = 10.0
-                      _retry_seconds = min(max(int(_retry_seconds) + 1, 1), 60)
+                      _retry_seconds = max(int(_retry_seconds) + 2, 65)
                       print("Groq press request rate-limited; one automatic retry in", _retry_seconds, "seconds.")
                       time.sleep(_retry_seconds)
                       continue
@@ -1880,7 +1889,7 @@ jobs:
                       "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 4,000-token safety budget."
                   )
               repair_body = json.dumps({
-                  "model": "openai/gpt-oss-120b",
+                  "model": "qwen/qwen3.8-27b",
                   "messages": [
                       {"role": "system", "content": repair_system},
                       {"role": "user", "content": repair_user}
