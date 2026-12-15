@@ -374,6 +374,10 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes('return "\\n".join('), "nested platform fields use real line breaks, not literal backslash-n text");
   assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
+  assert.ok(groqWorkflow.includes("comparison_drafts"), "targeted repair receives only the drafts involved in failed comparisons");
+  assert.ok(groqWorkflow.includes("repair_estimated_input_tokens + 1000 > 3200"), "targeted repair has a bounded post-generation token budget");
+  assert.ok(groqWorkflow.includes('"max_tokens": 1000'), "targeted repair output is capped to fit the remaining Groq TPM budget");
+  assert.ok(groqWorkflow.includes("time.sleep(30)"), "a single 429 retry waits for the server-reported rolling-window interval");
 });
 
 test("the Social Media Bible and presenter context fit the Groq prompt budget", () => {
