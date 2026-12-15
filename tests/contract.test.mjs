@@ -152,7 +152,6 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(!groqWorkflow.includes("data/song-knowledge"));
   assert.ok(groqWorkflow.includes("track.get(\"facts\")"));
   assert.ok(groqWorkflow.includes("Use only verified song facts"));
-  assert.ok(groqWorkflow.includes("campaign-output/manual-groq-preview.json"));
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + run_id + ".json"'));
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + source_run_id + ".json"'));
