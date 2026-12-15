@@ -1887,8 +1887,6 @@ jobs:
                       r"\s*:\s*)(?P<body>.*?)(?=^\s*(?:[-*]\s*)?[A-Z][A-Z0-9 /_-]*\s*:|\Z)"
                   )
                   original_match = label_pattern.search(original)
-                  if not original_match:
-                      return original
                   repaired_match = label_pattern.search(repaired)
                   if repaired_match:
                       replacement_text = repaired_match.group("body").strip()
@@ -1898,6 +1896,8 @@ jobs:
                       return original
                   if not replacement_text:
                       return original
+                  if not original_match:
+                      return original.rstrip() + "\n\n" + heading + ": " + replacement_text
                   return original[:original_match.start("body")] + replacement_text + original[original_match.end("body"):]
               for field in repair_targets:
                   platform_id = platform_id_for_field.get(field, field)
