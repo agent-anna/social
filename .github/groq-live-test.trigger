@@ -1,1 +1,1 @@
-One-shot live Groq campaign test after de-duplicating platform laws, video law and Bible limits in the prompt. Validate input/output budget and full platform assets. Remove after run.
+One-shot live Groq campaign validation after real-newline flattening and explicit voiceover normalization. Verify all selected platform briefs, press release, originality checks and output commit. Remove after run.
