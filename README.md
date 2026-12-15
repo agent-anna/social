@@ -5,10 +5,11 @@ The independent Social campaign studio. This repository owns its application, tw
 ## One Social repository. Two Bibles. One JSON.
 
 - **Social Media Bible** - `bible/SOCIAL-BIBLE.md`: DVS identity, operating laws, platform psychology, press rules, presenter rules, approved artist facts, links, rights and the Groq section manifest.
-- **Songs Bible** - `bible/SONGS-BIBLE.md`: one entry for every song in the JSON, keyed by stable ID. It records verified song facts, artist-approved editorial context and song-specific radio-play history.
+- **Songs Bible rules** - `bible/SONGS-BIBLE.md`: defines evidence format and maintenance rules.
+- **Individual song pages** - `songs/<stable-id>.md`: one canonical Markdown page per catalogue record, containing verified facts, artist-approved editorial context and song-specific radio-play history. `SUMMARY.md` is the GitBook index.
 - **One master JSON** - root `catalog.json`: the only song catalogue. It stores song identity, exact title, artwork, source classification, destination metadata and Social eligibility.
 
-The JSON and Songs Bible are not competing catalogues: each has a distinct job. The Maker and Groq read both, and the selected song's verified radio history can inform platform copy and the SINGLE OF THE DAY press release. No `data/` catalogue folder, second song JSON, per-song sidecar, Home dependency or Radio dependency is used.
+The JSON and individual song pages have distinct jobs: JSON owns identity and structured metadata; each page owns its editorial evidence. The Maker and Groq read the selected record's page. No `data/` catalogue folder, second song JSON, per-song sidecar, Home dependency or Radio dependency is used.
 
 The campaign section manifest is inside the Social Media Bible. Catalogue validation is performed by the Social contract suite; no separate JSON schema or workflow-config JSON is required. The separate voice catalogue is for voice selection, not song data. Campaign usage ledgers are execution records, not song catalogues.
 
@@ -40,7 +41,7 @@ The browser-side Microsoft Edge Neural WebSocket preview lets the operator audit
 
 ## Catalogue baseline
 
-The current Social JSON contains 125 records for the first artist. A song record may carry its own artist value; otherwise the catalogue-level artist is used. Stable IDs are the cross-Bible key, and future artists must receive unique artist-specific ID namespaces. Multi-artist biography, rights and destination profiles still require their own approved Bible sections before those artists are activated. The 125-record count is an operational snapshot, not a claim that the complete public 150+ catalogue has been reconciled. Preserve every record and stable ID. Unknown facts stay unknown. The Songs Bible already has one entry for each of the 125 current JSON records.
+The current Social JSON contains 125 records for the first artist. A song record may carry its own artist value; otherwise the catalogue-level artist is used. Stable IDs are the cross-Bible key, and future artists must receive unique artist-specific ID namespaces. Multi-artist biography, rights and destination profiles still require their own approved Bible sections before those artists are activated. The 125-record count is an operational snapshot, not a claim that the complete public 150+ catalogue has been reconciled. Preserve every record and stable ID. Unknown facts stay unknown. Each of the 125 current JSON records now has an individual Markdown page; the wider 150+ catalogue still requires reconciliation.
 
 ## Safety and deployment
 

@@ -8,7 +8,7 @@
 
 - This Social Media Bible contains the shared DVS operating laws, platform-specific campaign rules, SINGLE OF THE DAY press rules, and presenter voice/broadcast rules.
 - The root-level `catalog.json` is the one and only JSON catalogue. It owns song identity, exact titles, artwork, source classifications, store destinations and Social eligibility.
-- `bible/SONGS-BIBLE.md` contains one matching entry per catalogue song, keyed by stable ID. It owns verified song facts, artist-approved editorial context and song-specific radio-play history. Social Maker and Groq read the selected entry from this Bible.
+- Each catalogue record's `doc` path in `songs/` is its individual canonical Markdown page. It owns verified song facts, artist-approved editorial context and song-specific radio-play history. `bible/SONGS-BIBLE.md` defines the rules for those pages. Social Maker and Groq read the selected entry from this Bible.
 - Verified artist biography, global radio facts, canonical destinations, contacts and rights are governed inside this Social Media Bible. There are no separate artist-profile or links-and-rights Markdown dependencies. Radio schedules, controls, allowlists and playback runtime belong to a separate Radio project; Social does not read, depend on or modify them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository. The operator catalogue page changes only the `socialEnabled` field in the same master JSON; missing means enabled, and false excludes a record from Social campaigns without deleting it.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
@@ -24,7 +24,7 @@
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
-- The root `catalog.json` is the only JSON song catalogue. The Songs Bible is the song-by-song evidence record: one stable-ID entry per catalogue song, including verified radio plays. The two files have distinct roles and are both read by Social Maker and Groq.
+- The root `catalog.json` is the only JSON song catalogue. The individual `songs/*.md` pages are the song-by-song evidence records, one page per stable catalogue ID, including verified radio plays. The two files have distinct roles and are both read by Social Maker and Groq.
 
 ---
 
