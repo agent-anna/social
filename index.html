@@ -429,8 +429,22 @@ function makePdfBlob(title,text,kind){
 }
 function savePdf(title,text,kind){
  if(!String(text||"").trim()){$("pdfStatus").textContent="PDF not created: this asset is empty.";return}
+ const pressMode=String(kind||"").toUpperCase()==="PRESS-RELEASE";
+ if(pressMode){
+  try{
+   renderPressPreview();
+   const image=$("pressPreview").querySelector(".pr-art");
+   const openPrint=()=>{
+    window.print();
+    $("pdfStatus").textContent="A4 press release opened in the print dialog. Choose SAVE AS PDF as the destination. This uses the designed, selectable-text publication layout and keeps the cover artwork and live links.";
+   };
+   if(image&&!image.complete){image.addEventListener("load",openPrint,{once:true});image.addEventListener("error",openPrint,{once:true});}
+   else openPrint();
+  }catch(error){$("pdfStatus").textContent="PRESS PDF ERROR: "+error.message;throw error}
+  return;
+ }
  try{
-  const song=campaignSong||selected,slug=value=>String(value||"STRAYD").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70);
+  const song=campaignSong||selected,slug=value=>String(value||"STRAYD").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70);
   const filename="STRAYD_"+slug(song?.id||"CAMPAIGN")+"_"+slug(song?.title||"Campaign")+"_"+slug(kind||title)+".pdf";
   const blob=makePdfBlob(title,text,kind),url=URL.createObjectURL(blob),link=document.createElement("a");
   link.href=url;link.download=filename;link.style.display="none";document.body.appendChild(link);link.click();link.remove();
@@ -911,7 +925,7 @@ function renderPressPreview(){
 
 let previewUrl="";
 $("previewPress").addEventListener("click",renderPressPreview);
-$("printPress").addEventListener("click",()=>{renderPressPreview();savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE")});
+$("printPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
 $("previewDj").addEventListener("click",async()=>{const b=$("previewDj");b.disabled=true;try{await previewCampaignText($("djIntro").value||currentValues().tiktok,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="VOICE PREVIEW ERROR: "+e.message}finally{b.disabled=false}});
 $("djMp3").addEventListener("click",async()=>{const b=$("djMp3");b.disabled=true;try{await saveCampaignMp3($("djIntro").value,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="DJ MP3 ERROR: "+e.message}finally{b.disabled=false}});
 $("pressMp3").addEventListener("click",async()=>{const b=$("pressMp3");b.disabled=true;try{await saveCampaignMp3($("pressEditor").value,"PRESS_RELEASE")}catch(e){$("ttsStatus").textContent="PRESS MP3 ERROR: "+e.message}finally{b.disabled=false}});
