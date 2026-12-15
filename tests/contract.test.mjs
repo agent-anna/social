@@ -232,9 +232,9 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
 });
 
 test("press release adds only a verified song-specific listening destination from the master catalogue", () => {
-  assert.ok(pressStandard.includes("platforms.appleMusic.url"));
-  assert.ok(pressStandard.includes("top-level `youtube` field"));
-  assert.ok(pressStandard.includes("Never substitute `liveAlbum`, `portal`"));
+  assert.ok(socialBible.includes("platforms.appleMusic.url"));
+  assert.ok(socialBible.includes("top-level `youtube` field"));
+  assert.ok(socialBible.includes("Never substitute `liveAlbum`, `portal`"));
   assert.ok(groqWorkflow.includes('track.get("platforms")'));
   assert.ok(groqWorkflow.includes("LISTEN TO THE SINGLE - APPLE MUSIC"));
   assert.ok(groqWorkflow.includes('_apple_metadata.get("trackId")'));
