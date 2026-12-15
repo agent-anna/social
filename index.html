@@ -594,8 +594,9 @@ async function runGroqCampaign(){
   if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(x=>x.conclusion==="failure").map(x=>j.name+" / "+x.name));if(failed.length)detail=failed.join("; ");}
   throw Error("Groq workflow failed at "+detail+". Exact run: "+run.html_url);
  }
- $("aiStatus").textContent="Groq finished. Loading the campaign result from the test branch…";updateProgress("PRESS RELEASE & EDITORIAL VALIDATION",78,"press");
- const cr=await fetch(REPO_API+"/contents/campaign-output/manual-groq-preview.json?ref="+encodeURIComponent(BRANCH_NAME),{headers});
+ $("aiStatus").textContent="Groq finished. Loading the campaign result from the Social repository…";updateProgress("PRESS RELEASE & EDITORIAL VALIDATION",78,"press");
+ const resultPath="manual-groq-preview-"+String(run.id)+".json";
+ const cr=await fetch(REPO_API+"/contents/campaign-output/"+resultPath+"?ref="+encodeURIComponent(BRANCH_NAME),{headers});
  if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
  const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
  const result=JSON.parse(new TextDecoder().decode(bytes)),dispatch=result.dispatch||{};
