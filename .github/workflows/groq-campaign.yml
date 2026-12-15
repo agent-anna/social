@@ -587,7 +587,7 @@ jobs:
           )
           if len(songs_bible_prompt) < 2500:
               raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
-songs_bible_rules_context = (
+          songs_bible_rules_context = (
               "SONGS BIBLE LAW: data/catalog.json is the only master source. Preserve exact titles and stable IDs. "
               "Keep artist-confirmed sourceType separate from YouTube links, artwork and store listings; never infer "
               "release class, rights or approval from those fields. Use only verified song facts in the record or supplied "
