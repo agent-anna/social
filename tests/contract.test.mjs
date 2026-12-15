@@ -241,7 +241,7 @@ test("press PDF uses the designed A4 HTML publication rather than the legacy can
   assert.ok(press.includes("renderPressPreview();"));
   assert.ok(press.includes("window.print();"));
   assert.ok(!press.includes("makePdfBlob("));
-  assert.ok(press.includes("Choose SAVE AS PDF in the print dialog"));
+  assert.ok(press.includes("Choose SAVE AS PDF as the destination"));
   assert.ok(stylesheet.includes("min-height:297mm"));
   assert.ok(html.includes('id="pressPreview"'));
 });
