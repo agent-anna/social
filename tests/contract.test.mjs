@@ -725,7 +725,7 @@ test("Social operator page edits the same canonical catalogue used by Social Mak
   assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
   assert.ok(operator.includes("/contents/data/catalog.json"));
   assert.ok(operator.includes('data/catalog.json'));
-  assert.ok(operator.includes('BRANCH="fix/groq-prompt-budget"'));
+  assert.match(operator, /BRANCH=requestedRef==="fix\\/groq-prompt-budget"\?"fix\\/groq-prompt-budget":"main"/);
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
   assert.ok(operator.includes('method:"PUT"'));
   assert.ok(operator.includes('song.socialEnabled!==false'));
