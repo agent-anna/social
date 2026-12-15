@@ -11,7 +11,7 @@
 - Social Maker and Groq must load the root JSON and both shared rule Bibles from this Social repository. For a selected song, they must read the individual Markdown page named by that record's `doc` field.
 - Each catalogue record has exactly one individual Markdown page in `songs/`, referenced by its `doc` field in `catalog.json`. These pages are the canonical song-specific knowledge records and feed GitBook. Do not create per-song JSON or a competing catalogue.
 
-## 2. One individual page for every song
+## 2. One entry for every song
 
 Each catalogue song must have exactly one Markdown page in `songs/`. That page must contain exactly one heading in the form:
 
