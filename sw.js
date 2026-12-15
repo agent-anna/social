@@ -1,4 +1,4 @@
-const CACHE = "social-maker-shell-v4";
+const CACHE = "social-maker-shell-v5";
 const SHELL = ["./", "./index.html", "./social-maker.css"];
 
 self.addEventListener("install", event => {
