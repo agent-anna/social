@@ -42,5 +42,5 @@ The current operational JSON contains 125 records. That is not a claim that the 
 - Contract tests validate the app and embedded Groq Python without calling the Groq API.
 - `social-contract.yml` runs the Node contract suite and compiles the embedded Groq Python without calling Groq.
 - `social-maker-preview.yml` has a legacy filename: it publishes the live `/social/` website when `main` changes, and can also be started manually. It is not a preview-only deployment.
-- `groq-campaign.yml` is manual-only. Code pushes and schedules do not start Groq. A workflow concurrency guard serializes overlapping Groq runs; it does not impose a daily quota or schedule.
+- `groq-campaign.yml` is manual-only. Code pushes and schedules do not start Groq. Each manual run has its own result file and usage record, so runs do not need a workflow concurrency lock.
 - A passing test does not call Groq or publish social content. A push to `main` does deploy the Social Maker website. Social publishing and Radio changes remain separate and are never triggered by these workflows.
