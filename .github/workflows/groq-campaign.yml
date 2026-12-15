@@ -393,7 +393,7 @@ jobs:
           profile_path = pathlib.Path("bible/SOCIAL-BIBLE.md")
           rights_path = pathlib.Path("bible/SOCIAL-BIBLE.md")
           if not profile_path.is_file() or not rights_path.is_file():
-              raise RuntimeError("Social-owned artist profile or links-and-rights data is missing.")
+              raise RuntimeError("The Social Media Bible containing approved artist facts, links and rights is missing.")
           press_destinations = read_markdown_links(rights_path, "Press release destinations")
           support_cta = campaign.get("support_cta") is True
           if not support_cta:
