@@ -1299,8 +1299,15 @@ jobs:
           _song_subhead = press_anchor("Song subhead template").replace("[exact complete song title]", "“" + title + "”")
           _presenter_signoff = press_anchor("Presenter sign-off")
           _discovery_heading = press_anchor("Discovery heading")
-          _single_apple_url = str(((track.get("platforms") or {}).get("appleMusic") or {}).get("url") or "").strip()
-          if _single_apple_url.startswith("https://music.apple.com/"):
+          _apple_metadata = (track.get("platforms") or {}).get("appleMusic") or {}
+          _single_apple_url = str(_apple_metadata.get("url") or "").strip()
+          _apple_track_id = str(_apple_metadata.get("trackId") or "").strip()
+          _apple_url_is_track_specific = bool(
+              _single_apple_url.startswith("https://music.apple.com/")
+              and _apple_track_id
+              and re.search(r"[?&]i=" + re.escape(_apple_track_id) + r"(?:&|$)", _single_apple_url)
+          )
+          if _apple_url_is_track_specific:
               press_destinations = {"LISTEN TO THE SINGLE - APPLE MUSIC": _single_apple_url, **press_destinations}
           elif catalogue_video_source and str(catalogue_video_source.get("url") or "").startswith(("https://www.youtube.com/", "https://youtu.be/")):
               press_destinations = {"WATCH THE OFFICIAL SONG VIDEO": catalogue_video_source["url"], **press_destinations}
