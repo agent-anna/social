@@ -67,11 +67,11 @@ input[type=search],input[type=password]{width:100%;padding:13px;border-radius:9p
 </main>
 <script>
 "use strict";
-const OWNER="agent-anna",REPO="social",BRANCH="fix/groq-prompt-budget";
+const OWNER="agent-anna",REPO="social",requestedRef=new URLSearchParams(window.location.search).get("ref")||"main",BRANCH=requestedRef==="fix/groq-prompt-budget"?"fix/groq-prompt-budget":"main";
 const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/data/catalog.json";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/data/catalog.json";
 const $=id=>document.getElementById(id);
-let catalogue=null,dirty=false;
+let catalogue=null,dirty=false,originalEligibility=new Map();
 const token=()=>$("token").value.trim();
 const setStatus=(message,error=false)=>{$("status").textContent=message;$("status").classList.toggle("error",error)};
 function validate(data){
@@ -110,9 +110,9 @@ async function load(){
  setStatus("Loading the canonical Social catalogue…");
  const response=await fetch(RAW+"?v="+Date.now(),{cache:"no-store"});
  if(!response.ok)throw Error("Catalogue could not be loaded (HTTP "+response.status+").");
- catalogue=validate(await response.json());dirty=false;render();
- $("saveHelp").textContent="Save writes only data/catalog.json on branch "+BRANCH+". Live main remains unchanged.";
- setStatus("Loaded "+catalogue.songs.length+" master records. Artwork and Social Maker use this same JSON.");
+ catalogue=validate(await response.json());originalEligibility=new Map(catalogue.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();
+ $("saveHelp").textContent=BRANCH==="main"?"Saving commits directly to main and updates the live Social catalogue source. Use ?ref=fix/groq-prompt-budget to test on the draft branch.":"Saving commits to the draft Social integration branch; live main remains unchanged.";
+ setStatus("Loaded "+catalogue.songs.length+" master records from "+BRANCH+". Artwork and Social Maker use this same JSON.");
 }
 function encodeBase64(text){
  const bytes=new TextEncoder().encode(text);let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
@@ -128,6 +128,10 @@ async function save(){
  validate(latest);
  const localIds=catalogue.songs.map(s=>s.id).sort().join("|"),remoteIds=latest.songs.map(s=>s.id).sort().join("|");
  if(localIds!==remoteIds)throw Error("The catalogue changed elsewhere. Reload before saving; no changes were written.");
+ const remoteEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));
+ for(const [id,wasEnabled] of originalEligibility){
+  if(remoteEligibility.get(id)!==wasEnabled)throw Error("Another operator changed Social eligibility after this page loaded. Reload the catalogue before saving; no changes were written.");
+ }
  const changed=new Map(catalogue.songs.map(s=>[s.id,s.socialEnabled!==false]));
  latest.songs.forEach(song=>{const enabled=changed.get(song.id);if(enabled===false)song.socialEnabled=false;else delete song.socialEnabled;});
  latest.total=latest.songs.length;latest.updatedAt=new Date().toISOString().slice(0,10);
@@ -135,7 +139,7 @@ async function save(){
  setStatus("Saving Social-use settings to the shared catalogue JSON…");
  const written=await fetch(API,{method:"PUT",headers,body:JSON.stringify(body)});
  if(!written.ok)throw Error("GitHub did not save the catalogue (HTTP "+written.status+"): "+(await written.text()).slice(0,400));
- catalogue=latest;dirty=false;render();setStatus("Saved successfully to data/catalog.json on "+BRANCH+". The Social Maker will use the updated eligibility after reload.");
+ catalogue=latest;originalEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();setStatus("Saved successfully to data/catalog.json on "+BRANCH+". The Social Maker will use the updated eligibility after reload.");
 }
 $("search").addEventListener("input",()=>catalogue&&render());
 $("reload").addEventListener("click",()=>{if(dirty&&!confirm("Discard unsaved changes and reload the canonical catalogue?"))return;load().catch(e=>setStatus(e.message,true));});
