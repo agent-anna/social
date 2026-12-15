@@ -714,7 +714,7 @@ jobs:
                   "task": "Revise only the song-specific story to fit the measured A4 page while preserving the exact Bible-approved standfirst and all other protected content."
               }
               request_body = json.dumps({
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "messages": [
                       {"role": "system", "content": revision_system},
                       {"role": "user", "content": json.dumps(revision_user, ensure_ascii=False)}
@@ -791,14 +791,14 @@ jobs:
                   "fit_before": fit_state,
                   "difference_mm_before": round(delta_mm, 1),
                   "revised_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "generation_ms": revision_ms
               }
               preview_path.write_text(json.dumps(preview, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
               usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "prompt_tokens": int(usage.get("prompt_tokens") or 0),
                   "completion_tokens": int(usage.get("completion_tokens") or 0),
                   "total_tokens": int(usage.get("total_tokens") or 0),
@@ -1004,7 +1004,7 @@ jobs:
               api_error = ""
               try:
                   request_body = json.dumps({
-                      "model": "qwen/qwen3.8-27b",
+                      "model": "openai/gpt-oss-120b",
                       "messages": [
                           {"role": "system", "content": sys_msg},
                           {"role": "user", "content": usr_msg}
@@ -1101,7 +1101,7 @@ jobs:
               usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
                   "completion_tokens": int(usage_data.get("completion_tokens") or 0),
                   "total_tokens": int(usage_data.get("total_tokens") or 0),
@@ -1207,7 +1207,7 @@ jobs:
               "Return JSON only.\n" + json.dumps(press_brief, ensure_ascii=False)
           )
           press_request = json.dumps({
-              "model": "qwen/qwen3.8-27b",
+              "model": "openai/gpt-oss-120b",
               "messages": [
                   {"role": "system", "content": press_only_system},
                   {"role": "user", "content": press_only_user}
@@ -1323,7 +1323,7 @@ jobs:
           _press_usage_record = {
               "date": local_today.isoformat(),
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-              "model": "qwen/qwen3.8-27b",
+              "model": "openai/gpt-oss-120b",
               "prompt_tokens": int(_press_usage.get("prompt_tokens") or 0),
               "completion_tokens": int(_press_usage.get("completion_tokens") or 0),
               "total_tokens": int(_press_usage.get("total_tokens") or 0),
@@ -1904,7 +1904,7 @@ jobs:
                       "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 4,000-token safety budget."
                   )
               repair_body = json.dumps({
-                  "model": "qwen/qwen3.8-27b",
+                  "model": "openai/gpt-oss-120b",
                   "messages": [
                       {"role": "system", "content": repair_system},
                       {"role": "user", "content": repair_user}
