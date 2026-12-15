@@ -100,7 +100,7 @@ function render(){
   const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.alt="Cover artwork for "+song.title;img.src=song.art||artworkFallback(song.title);img.onerror=()=>{img.onerror=null;img.src=artworkFallback(song.title)};
   const title=document.createElement("div");title.className="title";title.textContent=song.title;
   const id=document.createElement("div");id.className="id";id.textContent=song.id;
-  const release=document.createElement("div");release.className="id";release.textContent="RELEASE CLASS: "+String(song.sourceType||"not recorded").replace(/[_-]+/g," ").toUpperCase();
+  
   const video=document.createElement("div");video.className="id";video.textContent="YOUTUBE VIDEO LINK: "+(song.youtube?"RECORDED":"NOT RECORDED");
   const apple=document.createElement("div");apple.className="id";apple.textContent="APPLE MUSIC LISTING: "+(song.platforms?.appleMusic?.url?"RECORDED":"NOT RECORDED");
   review.textContent=String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube?"REVIEW: NO SONG-SPECIFIC YOUTUBE URL":"";
