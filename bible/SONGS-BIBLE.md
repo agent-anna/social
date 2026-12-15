@@ -11,6 +11,7 @@
 - The JSON record is the authority for song identity and structured metadata: title, artist, artwork, source classification, release metadata and source links.
 - The artwork grid, search, Social Maker, campaign generation and exports read the same JSON records. Never hard-code song choices into HTML, JavaScript, workflow files or a second list.
 - `operator-admin.html` is the Social operator interface for campaign eligibility. It reads and updates `data/catalog.json`; it must never create a second catalogue or copy song records into another JSON file.
+- `operator-admin.html` is the Social operator interface for campaign eligibility. It reads and updates `data/catalog.json`; it must never create a second catalogue or copy song records into another JSON file.
 - The Songs Bible defines the rules; it is not a second song list.
 - Do not silently discard records, merge similar titles, normalize distinct versions into one song, or infer that two titles are the same work.
 
@@ -24,6 +25,7 @@ Each `songs[]` object must contain:
 | `catalogCode` | Must equal `id`; retained for compatibility. |
 | `title` | Exact complete artist-approved title, including parentheses, subtitles and version text. |
 | `sourceType` | Required non-empty classification. Preserve existing values. Recommended values include `licensed`, `youtube_only`, `official-release`, `social_only`, `live_recording` and `artist_material`. This field is intentionally open so future artist-approved source categories do not require app/schema changes. Do not infer a category. |
+| `socialEnabled` | Optional operator campaign switch. Missing means enabled. `false` excludes the record from the Social Maker selection grid without deleting it, changing rights, or implying Radio approval. The Social operator page writes this field in this same JSON. |
 | `socialEnabled` | Optional operator campaign switch. Missing means enabled. `false` excludes the record from the Social Maker selection grid without deleting it, changing rights, or implying Radio approval. The Social operator page writes this field in this same JSON. |
 | `promoStatus` | Existing workflow state; never treat as proof of rights or Radio eligibility. |
 | `releaseDate` | Original release date or empty string when unknown. Research iTunes/Apple Music and the artist's official social/video release posts. Record a date only with a traceable source; if unresolved and material, ask the artist. Never replace it with campaign date. |
