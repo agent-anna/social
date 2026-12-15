@@ -49,7 +49,7 @@ jobs:
             .github/workflows/groq-campaign.yml
             .github/workflows/strayd-edge-tts.yml
           )
-          for file in "\${required[@]}"; do
+          for file in "${required[@]}"; do
             test -s "social-draft/$file" || { echo "::error::Missing required Social file: $file"; exit 1; }
           done
           node -e "const c=require('./social-draft/data/catalog.json'); if(!Array.isArray(c.songs)||c.songs.length!==c.total) process.exit(1); console.log('Single master catalogue records:',c.songs.length)"
@@ -94,7 +94,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}social-preview/
+      url: ${{ steps.deployment.outputs.page_url }}social-preview/
     runs-on: ubuntu-latest
     needs: build
     steps:
