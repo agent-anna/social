@@ -494,7 +494,8 @@ test("the Groq prompt receives full laws and only the exact operational Bible ex
   assert.match(groqWorkflow, /closing_source = _video_editorial_text/);
   assert.match(groqWorkflow, /distinctness_pairs/);
   assert.match(groqWorkflow, /first eight editorial words/);
-  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE when no approved excerpt range is supplied/);
+  assert.match(context, /Do not invent excerpt timestamps, lyrics, footage, performance scenes or song-specific facts/);
+  assert.match(groqWorkflow, /PENDING ARTIST APPROVAL - DO NOT ASSUME A TIME RANGE/);
 });
 test("press release HTML and PDF do not append ownership or rights footers", () => {
   assert.match(pressStandard, /Do not add an ownership paragraph, legal footer or rights statement/);
