@@ -40,7 +40,7 @@ The browser-side Microsoft Edge Neural WebSocket preview lets the operator audit
 
 ## Catalogue baseline
 
-The current Social JSON contains 125 records. That is an operational snapshot, not a claim that the complete public 150+ catalogue has been reconciled. Preserve every record and stable ID. Unknown facts stay unknown. The Songs Bible already has one entry for each of the 125 current JSON records.
+The current Social JSON contains 125 records for the first artist. A song record may carry its own artist value; otherwise the catalogue-level artist is used. Stable IDs are the cross-Bible key, and future artists must receive unique artist-specific ID namespaces. Multi-artist biography, rights and destination profiles still require their own approved Bible sections before those artists are activated. The 125-record count is an operational snapshot, not a claim that the complete public 150+ catalogue has been reconciled. Preserve every record and stable ID. Unknown facts stay unknown. The Songs Bible already has one entry for each of the 125 current JSON records.
 
 ## Safety and deployment
 
