@@ -911,7 +911,7 @@ jobs:
               api_error = ""
               try:
                   request_body = json.dumps({
-                      "model": "openai/gpt-oss-120b",
+                      "model": "qwen/qwen3.8-27b",
                       "messages": [
                           {"role": "system", "content": sys_msg},
                           {"role": "user", "content": usr_msg}
@@ -994,7 +994,7 @@ jobs:
               usage_record = {
                   "date": local_today.isoformat(),
                   "run_id": os.environ.get("GITHUB_RUN_ID", ""),
-                  "model": "openai/gpt-oss-120b",
+                  "model": "qwen/qwen3.8-27b",
                   "prompt_tokens": int(usage_data.get("prompt_tokens") or 0),
                   "completion_tokens": int(usage_data.get("completion_tokens") or 0),
                   "total_tokens": int(usage_data.get("total_tokens") or 0),
