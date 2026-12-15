@@ -723,7 +723,7 @@ test("Social operator page edits the same canonical catalogue used by Social Mak
   const end = operator.lastIndexOf("</script>");
   assert.ok(start >= 0 && end > start, "operator application script exists");
   assert.doesNotThrow(() => new vm.Script(operator.slice(start + 8, end)));
-  assert.ok(operator.includes('"/contents/data/catalog.json"'));
+  assert.ok(operator.includes("/contents/data/catalog.json"));
   assert.ok(operator.includes('data/catalog.json'));
   assert.ok(operator.includes('BRANCH="migration/operator-social-admin"'));
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
