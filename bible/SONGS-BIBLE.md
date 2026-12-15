@@ -105,11 +105,18 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 The entries below are keyed to the matching stable IDs in the one root JSON. They are deliberately present even when no song-specific evidence has yet been entered.
 
-## Incoming Airplay Radio records - catalogue match required
+## Official release audit - outside Social duration threshold
 
-These artist-supplied records are preserved here because the track is not present in the current 125-song Social catalogue. Do not discard or silently attach them to another song.
+The current Social catalogue is an incomplete 125-record operational snapshot. Absence from that JSON does not mean a track is unofficial.
 
-- [pending] | Jul 3 (year not supplied) | RRI Pro 4 Denpasar (Denpasar, Indonesia) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: A Soul on Sukhumvit | catalogue match required
+- **A Soul on Sukhumvit** is confirmed as an official Martin Strayd single. MusicBrainz lists an official digital single release and links the exact Apple Music, Spotify and YouTube destinations. Apple Music describes the single as one track with a displayed duration of 1 minute. It is therefore below the artist's strict Social selection minimum of greater than 1:10, so it is not added as a Social-eligible song record on the evidence currently available. It must remain documented as an official, duration-excluded release - not an unmatched or unknown song.
+  - MusicBrainz release record: https://musicbrainz.org/release-group/d4d30161-cdd7-425c-a395-0f492d361307
+  - Apple Music: https://music.apple.com/us/album/a-soul-on-sukhumvit-single/1842501722
+  - Spotify: https://open.spotify.com/track/6lF6CBmmo4Bj7UCuNm6BUV
+  - YouTube: https://www.youtube.com/watch?v=YPp0q1n4n5M
+  - Apple Music displayed duration: 1 minute (rounded storefront display; exact seconds not independently established here).
+- [pending] | Jul 3 (year not supplied) | RRI Pro 4 Denpasar (Denpasar, Indonesia) | programme/show not supplied | presenter/DJ not supplied | artist-supplied Airplay Radio dashboard record; source URL not supplied | track: A Soul on Sukhumvit | official release identified; Social duration exclusion pending exact seconds
+
 
 ### SONG: STRAYD-ID-001 | ADHD I Can Do That (Travillen Disorder)
 
