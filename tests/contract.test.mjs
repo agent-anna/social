@@ -768,10 +768,11 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   assert.ok(operator.includes("socialEnabled:selectedIds.has(song.id)"));
   assert.ok(!operator.includes("agent-anna/home"));
   assert.ok(!operator.includes("social-selection.json"));
-  assert.ok(operator.includes('BRANCH="operator/catalogue-review"'));
-  assert.ok(operator.includes("live Social Maker is unchanged"));
-  assert.ok(operator.includes("merge it into main"));
-  assert.doesNotMatch(operator, /BRANCH=.*"main"/);
+  assert.ok(operator.includes('BRANCH="main"'), "Advanced Admin reads and writes the live Social main catalogue");
+  assert.ok(operator.includes('loadJson(raw(BRANCH,CATALOG_PATH))'), "Advanced Admin loads the same JSON path as Social Maker");
+  assert.ok(operator.includes('apiWrite(CATALOG_PATH,BRANCH'), "Both Admin save actions update the one master JSON");
+  assert.ok(operator.includes("live Social Maker reads this same main catalogue"));
+  assert.doesNotMatch(operator, /operator\/catalogue-review/);
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
   assert.ok(operator.includes('method:"PUT"'));
   assert.ok(operator.includes("Another operator changed the Social catalogue"));
