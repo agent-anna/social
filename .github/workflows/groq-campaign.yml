@@ -482,6 +482,7 @@ jobs:
                   "2A. Verified international radio reach",
                   "6. Ethical promotional click psychology",
                   "4B. Hashtag requirement - mandatory for publishable social copy",
+                  "5. Originality law",
                   "5A. Daily originality across campaign dates - mandatory",
                   "8. Spoken-readiness and later radio dialogue",
                   "10. Visual identity"
@@ -495,6 +496,7 @@ jobs:
               "Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. "
               "Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. "
               "Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. "
+              "Keep every platform genuinely native; never recycle one caption with only tags or format changed. "
               "Always apply the within-day originality gate. Shared verified factual anchors are allowed. "
               "Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. "
               "Strategy: make each song a fresh entry into the wider STRAYD scene via verified destinations; use natural SEO and AI-discoverable context; "
@@ -931,10 +933,10 @@ jobs:
                               }
                           }
                       },
-                      "max_tokens": 1200
+                      "max_tokens": 1500
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1200")
+                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "max_output_tokens=1500")
                   if len(request_body) > 100000 or estimated_input_tokens > 24000:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the 100 KB / 24,000 estimated input-token safety budget.")
                   import time
