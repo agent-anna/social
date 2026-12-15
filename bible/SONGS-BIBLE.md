@@ -68,14 +68,21 @@ The catalogue is a living artist catalogue, not a frozen migration snapshot or a
 - This repository's Social Maker does not read or depend on Radio controls, schedules, allowlists or runtime code.
 - A song's appearance in Social does not grant a use licence, change ownership, or imply a Radio approval.
 
-## 6. Artwork and accessibility
+## 6. Optional operator campaign switch
+
+- `socialEnabled` is an optional boolean in the same song record in `data/catalog.json`.
+- Missing means enabled. `false` means excluded from Social Maker campaigns; the song remains in the master catalogue and can be restored by the operator.
+- This switch is Social campaign eligibility only. It does not change ownership, licensing, public-performance permissions or Radio eligibility.
+- The operator artwork grid edits this field in the same master JSON. It must never create a second selection list or approval JSON.
+
+## 7. Artwork and accessibility
 
 - Every record should carry the best verified cover-art URL available. Missing or broken artwork must be reported; do not silently substitute a different song's cover.
 - The artwork grid must show the cover and exact complete title together.
 - Every cover selection must also be keyboard operable, screen-reader named with the song title, and mirrored by an accessible text selection/search path.
 - New catalogue records automatically appear in the grid because the grid reads `data/catalog.json`.
 
-## 7. Data protection and change control
+## 8. Data protection and change control
 
 - Before any catalogue edit, record the current count, ID set and file hash in the change evidence.
 - A change must preserve every unaffected record byte-for-byte where practical.
@@ -83,7 +90,7 @@ The catalogue is a living artist catalogue, not a frozen migration snapshot or a
 - Conflicts remain explicit and unresolved until the artist confirms them.
 - The Social repository is the independent authority after the migration is accepted. Legacy repositories are migration evidence only, never runtime dependencies.
 
-## 8. Current migration baseline
+## 9. Current migration baseline
 
 Imported from the prior canonical catalogue as a one-time migration snapshot:
 
