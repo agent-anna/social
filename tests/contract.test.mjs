@@ -132,7 +132,9 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /"response_format": \{"type": "json_object"\},[\s\S]{0,100}"max_tokens": 1700/, "main campaign has enough output room for selected assets");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
-  assert.match(groqWorkflow, /request_body = json\.dumps\(\{[\s\S]{0,150}"model": "openai\/gpt-oss-20b"/, "main campaign uses GPT-OSS with flattened structured values");
+  assert.match(groqWorkflow, /request_body = json\.dumps\(\{[\s\S]{0,150}"model": "qwen\/qwen3\.8-27b"/, "main campaign uses the available Qwen model with flattened structured values");
+  assert.match(groqWorkflow, /repair_body = json\.dumps\(\{[\s\S]{0,150}"model": "qwen\/qwen3\.8-27b"/, "targeted repair uses the same available model");
+  assert.doesNotMatch(groqWorkflow, /openai\/gpt-oss-(?:20b|120b)/, "the exhausted GPT-OSS daily quota is not used by any generation stage");
   assert.ok(groqWorkflow.includes('"response_format": {"type": "json_object"}'), "main campaign uses JSON object mode and validates the returned fields locally");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota model");
   assert.ok(groqWorkflow.includes("def flatten_campaign_value(value):"), "nested video brief objects must be converted into editable text");
