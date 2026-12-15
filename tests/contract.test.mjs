@@ -734,7 +734,7 @@ test("Social Maker publishes directly at the /social/ Pages root from main", () 
   assert.doesNotMatch(previewWorkflow, /social-preview/);
 });;
 
-test("Social catalogue selection is a separate admin page and release class is distinct from video availability", () => {
+test("Social catalogue selection is separate and internal release class stays hidden", () => {
   assert.equal(catalogue.songs.find(song => song.title === "One Two Threesome (Club Dominance MIX)")?.sourceType, "official-release");
   assert.equal(catalogue.songs.find(song => song.title === "Queen Meets King (Queen of Click Bait Free Drink)")?.sourceType, "official-release");
 
@@ -748,7 +748,7 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(operatorAdmin.includes("YOUTUBE VIDEO LINK: "));
   assert.ok(operatorAdmin.includes("APPLE MUSIC LISTING: "));
   assert.ok(!operatorAdmin.includes("YOUTUBE-ONLY CLASS + APPLE MUSIC METADATA"));
-  assert.ok(operatorAdmin.includes("REVIEW: NO SONG-SPECIFIC YOUTUBE URL"));
+  assert.ok(!operatorAdmin.includes("REVIEW: NO SONG-SPECIFIC YOUTUBE URL"));
   assert.ok(!html.includes("RELEASE CLASSIFICATION (NOT VIDEO LINK)"));
   assert.ok(!html.includes("Source type: "));
   assert.ok(!html.includes("RELEASE CLASS: "));
