@@ -2,8 +2,6 @@
   "schemaVersion": 1,
   "purpose": "Social-owned execution map. This is configuration only; bible/SOCIAL-BIBLE.md and bible/SONGS-BIBLE.md remain the two rule authorities.",
   "platformPsychologyFile": "bible/SOCIAL-BIBLE.md",
-  "artistProfileFile": "data/artist-profile.md",
-  "linksAndRightsFile": "data/links-and-rights.md",
   "campaignSections": {
     "bible/SOCIAL-BIBLE.md": [
       "LAW #1 - WE ARE A MEDIA COMPANY FIRST",
