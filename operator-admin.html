@@ -58,7 +58,7 @@ input[type=search],input[type=password]{width:100%;padding:13px;border-radius:9p
  </div>
  <div id="stats" class="stats" role="status" aria-live="polite">Waiting for catalogue…</div>
  <div class="actions"><button id="reload">RELOAD CANONICAL JSON</button><button id="save" class="primary">SAVE SOCIAL USE CHOICES TO JSON</button></div>
- <p id="saveHelp">Saving writes only the Social-use setting to the isolated draft branch. The live main catalogue is never changed from this page.</p>
+ <p id="saveHelp">Saving writes only the Social-use setting to the isolated operator/catalogue-review branch. The live main catalogue is never changed from this page.</p>
 </section>
 <section class="panel">
  <h2>2. Master artwork catalogue</h2>
@@ -68,7 +68,7 @@ input[type=search],input[type=password]{width:100%;padding:13px;border-radius:9p
 </main>
 <script>
 "use strict";
-const OWNER="agent-anna",REPO="social",BRANCH=window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main";
+const OWNER="agent-anna",REPO="social",BRANCH="operator/catalogue-review";
 const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/data/catalog.json";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/data/catalog.json";
 const $=id=>document.getElementById(id);
@@ -117,8 +117,8 @@ async function load(){
  const response=await fetch(RAW+"?v="+Date.now(),{cache:"no-store"});
  if(!response.ok)throw Error("Catalogue could not be loaded (HTTP "+response.status+").");
  catalogue=validate(await response.json());originalEligibility=new Map(catalogue.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();
- $("saveHelp").textContent="Saving commits only to the isolated Social draft branch; live main remains unchanged.";
- setStatus("Loaded "+catalogue.songs.length+" master records from "+BRANCH+". Artwork and Social Maker use this same JSON.");
+ $("saveHelp").textContent="Saving commits only to operator/catalogue-review. Changes do not affect the live Social Maker until reviewed and merged into main.";
+ setStatus("Loaded "+catalogue.songs.length+" master records from the isolated review branch "+BRANCH+". The live Social Maker remains on main.");
 }
 function encodeBase64(text){
  const bytes=new TextEncoder().encode(text);let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
@@ -145,7 +145,7 @@ async function save(){
  setStatus("Saving Social-use settings to the shared catalogue JSON…");
  const written=await fetch(API,{method:"PUT",headers,body:JSON.stringify(body)});
  if(!written.ok)throw Error("GitHub did not save the catalogue (HTTP "+written.status+"): "+(await written.text()).slice(0,400));
- catalogue=latest;originalEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();setStatus("Saved successfully to data/catalog.json on "+BRANCH+". The Social Maker will use the updated eligibility after reload.");
+ catalogue=latest;originalEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();setStatus("Saved to "+BRANCH+". The live Social Maker is unchanged. Review the branch and merge it into main when the catalogue changes are approved.");
 }
 $("search").addEventListener("input",()=>catalogue&&render());
 $("reload").addEventListener("click",()=>{if(dirty&&!confirm("Discard unsaved changes and reload the canonical catalogue?"))return;load().catch(e=>setStatus(e.message,true));});
