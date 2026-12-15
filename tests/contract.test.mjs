@@ -411,6 +411,9 @@ test("Groq blocks unverified genres and invented video scenes", () => {
   assert.match(groqWorkflow, /for _press_index in range\(6, min\(8,/);
   assert.match(socialBible, /Never invent props, objects, locations, weather, time of day/);
   assert.match(socialBible, /Never assign a genre, instrument, vocal style, tempo/);
+  assert.match(socialBible, /current shared master contains 125 stable-ID records/);
+  assert.match(socialBible, /150\+ song collection/);
+  assert.match(socialBible, /285-video YouTube intake/);
 });
 
 test("Groq compiles full Bible sections once and binds selected platform laws separately", () => {
