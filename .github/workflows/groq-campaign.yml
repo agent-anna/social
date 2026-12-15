@@ -701,7 +701,8 @@ jobs:
                   "Preserve the original song-specific angle, its strongest ideas and every factual claim that remains in the editable story. The original catalogue release date is metadata, not editorial content; do not introduce it or repeat it during revision unless essential to a specific, verified historical story. Never invent lyrics, sound, instruments, recording details, collaborators, events, audience figures, stations, countries, awards or achievements. "
                   "If too long, remove repetition, throat-clearing and secondary wording before removing meaningful context. If too short, deepen the confirmed human/cultural/editorial angle using only supplied material; do not invent meaning by splitting or comparing the song title and any subtitle or parenthetical wording. "
                   "The song story must remain exactly two substantial paragraphs totalling " + str(_revision_story_min) + "-" + str(_revision_story_max) + " words. Preserve the Bible-approved standfirst and every fixed Bible paragraph in their original order. "
-                  "Use standard ASCII hyphens only. Return strict JSON with exactly one string field: story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines.""\\n\\nCANONICAL PRESS-REVISION RULES (exact selected Bible sections):\\n" + press_revision_context + "\\n\\nPRESS RELEASE STANDARD (complete source):\\n" + press_standard_text
+                  "Use standard ASCII hyphens only. Return strict JSON with exactly one string field: story. The story must contain editorial paragraphs only, with paragraph breaks represented by newlines. "
+                  "\n\nCANONICAL PRESS-REVISION RULES (exact selected Bible sections):\n" + press_revision_context + "\n\nPRESS RELEASE STANDARD (complete source):\n" + press_standard_text
               )
               revision_user = {
                   "song_title": title,
