@@ -125,7 +125,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
 
 test("Groq reads only the Social-owned Bibles, catalogue and local factual data", () => {
   assert.match(groqWorkflow, /branches:\s*\n\s*- main/);
-  assert.ok(groqWorkflow.includes("remove live-test trigger"), "deleting the one-shot trigger cannot launch a second campaign");
+  assert.ok(groqWorkflow.includes(".github/groq-live-test.trigger"), "a deliberate push-only trigger is available for live verification");
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
