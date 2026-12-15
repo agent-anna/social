@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#08080b">
+<title>STRAYD // SOCIAL CATALOGUE OPERATIONS</title>
+<style>
+:root{color-scheme:dark;--bg:#08080b;--panel:#15131a;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#392638;--green:#70e0b0;--red:#ff8a9b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1280px;margin:auto;padding:18px}
+header,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+h1{margin:0;color:var(--pink);font-size:clamp(25px,4vw,36px)}
+h2{margin:0 0 8px;font-size:21px}
+p{color:var(--muted)}
+a{color:var(--pink)}
+button,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:12px 16px;background:#251a27;color:#fff;font-weight:800}
+button.primary{background:var(--pink);color:#190815;border-color:var(--pink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.status{min-height:28px;font-weight:750;color:var(--green)}
+.status.error{color:var(--red)}
+.note{border-left:4px solid var(--pink);padding:10px 14px;background:#211822}
+.controls{display:grid;grid-template-columns:minmax(220px,1fr) minmax(260px,1fr);gap:14px;align-items:end}
+label{display:block;font-weight:800;margin:0 0 7px}
+input[type=search],input[type=password]{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#211a24;color:#fff;font-size:17px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stats{color:var(--pink);font-weight:850;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{background:#100e13;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+.card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#211a24}
+.title{font-weight:850;margin:9px 0 2px;overflow-wrap:anywhere}
+.id{font-size:12px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:9px;margin-top:10px;padding:9px 7px;border-radius:8px;background:#211a24}
+.switch input{width:25px;height:25px;accent-color:var(--pink)}
+.switch span{font-weight:900}
+.card.off{opacity:.66}
+@media(max-width:680px){main{padding:10px}.controls{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="top"><div><h1>STRAYD // SOCIAL CATALOGUE OPERATIONS</h1><p>Operator workspace · one master JSON · Social Maker reads these same records.</p></div><a href="./index.html">BACK TO SOCIAL MAKER</a></div>
+ <p class="note"><strong>Operator access:</strong> the page is unlisted and marked no-index, but GitHub Pages is public hosting. A GitHub token is required to save changes; this is not a true private login or a privacy barrier. Never enter a token on a device you do not trust.</p>
+ <div id="status" class="status" role="status" aria-live="polite">Loading the Social master catalogue…</div>
+</header>
+<section class="panel">
+ <h2>1. Choose which records Social Maker may use</h2>
+ <p>Every record in the canonical Social catalogue is included unless you switch it OFF. OFF records remain safely in the JSON and can be restored at any time. This does not grant rights, change Radio approval, or delete a song.</p>
+ <div class="controls">
+  <div><label for="search">SEARCH BY SONG TITLE OR CATALOGUE ID</label><input id="search" type="search" placeholder="Type a title or STRAYD ID"></div>
+  <div><label for="token">GITHUB TOKEN - SESSION ONLY</label><input id="token" type="password" autocomplete="off" placeholder="Token with Contents read/write access to agent-anna/social"></div>
+ </div>
+ <div id="stats" class="stats" role="status" aria-live="polite">Waiting for catalogue…</div>
+ <div class="actions"><button id="reload">RELOAD CANONICAL JSON</button><button id="save" class="primary">SAVE SOCIAL USE CHOICES TO JSON</button></div>
+ <p id="saveHelp">Saving writes only the Social-use setting to the isolated draft branch. The live main catalogue is never changed from this page.</p>
+</section>
+<section class="panel">
+ <h2>2. Master artwork catalogue</h2>
+ <p>Each card shows the original artwork, exact title, stable ID and current Social-use setting. Keyboard and screen-reader labels are provided for every switch.</p>
+ <div id="grid" class="grid" aria-label="Social catalogue artwork and use switches"><p>Loading artwork records…</p></div>
+</section>
+</main>
+<script>
+"use strict";
+const OWNER="agent-anna",REPO="social",BRANCH="cleanup/two-bibles-one-catalogue";
+const RAW="https://raw.githubusercontent.com/"+OWNER+"/"+REPO+"/"+BRANCH+"/data/catalog.json";
+const API="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/data/catalog.json";
+const $=id=>document.getElementById(id);
+let catalogue=null,dirty=false,originalEligibility=new Map();
+const token=()=>$("token").value.trim();
+const setStatus=(message,error=false)=>{$("status").textContent=message;$("status").classList.toggle("error",error)};
+function validate(data){
+ if(!data||!Array.isArray(data.songs)||Number(data.total)!==data.songs.length)throw Error("Catalogue total does not match the song records.");
+ const ids=new Set();
+ for(const song of data.songs){
+  if(!song.id||song.catalogCode!==song.id||!song.title||ids.has(song.id))throw Error("Missing title, mismatched ID or duplicate stable ID: "+(song.id||"unknown"));
+  if(song.socialEnabled!==undefined&&typeof song.socialEnabled!=="boolean")throw Error("socialEnabled must be true or false for "+song.id);
+  ids.add(song.id);
+ }
+ return data;
+}
+function artworkFallback(title){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><rect width="640" height="640" fill="#08080b"/><rect x="18" y="18" width="604" height="604" fill="none" stroke="#ff1e9c" stroke-width="5"/><text x="42" y="280" fill="#ff1e9c" font-size="28" font-family="Arial" font-weight="bold">STRAYD</text><text x="42" y="340" fill="#fff" font-size="24" font-family="Arial">'+String(title||"Artwork unavailable").replace(/[&<>"]/g," ") .slice(0,45)+'</text></svg>';
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase(),grid=$("grid");grid.replaceChildren();
+ const rows=catalogue.songs.filter(song=>(song.title+" "+song.id).toLowerCase().includes(q));
+ const active=catalogue.songs.filter(song=>song.socialEnabled!==false).length;
+ $("stats").textContent=active+" ENABLED · "+(catalogue.songs.length-active)+" EXCLUDED · "+catalogue.songs.length+" TOTAL RECORDS · showing "+rows.length;
+ rows.forEach(song=>{
+  const card=document.createElement("article");card.className="card"+(song.socialEnabled===false?" off":"");
+  const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.alt="Cover artwork for "+song.title;img.src=song.art||artworkFallback(song.title);img.onerror=()=>{img.onerror=null;img.src=artworkFallback(song.title)};
+  const title=document.createElement("div");title.className="title";title.textContent=song.title;
+  const id=document.createElement("div");id.className="id";id.textContent=song.id;
+  const label=document.createElement("label");label.className="switch";
+  const input=document.createElement("input");input.type="checkbox";input.checked=song.socialEnabled!==false;input.setAttribute("aria-label","Use "+song.title+" in Social Maker");
+  const text=document.createElement("span");text.textContent=input.checked?"USE IN SOCIAL":"EXCLUDED";
+  input.addEventListener("change",()=>{song.socialEnabled=input.checked;text.textContent=input.checked?"USE IN SOCIAL":"EXCLUDED";card.classList.toggle("off",!input.checked);dirty=true;setStatus("Unsaved operator changes. Save to write them to the shared Social catalogue.");});
+  label.append(input,text);card.append(img,title,id,label);grid.append(card);
+ });
+ if(!rows.length){const empty=document.createElement("p");empty.textContent="No matching catalogue records.";grid.append(empty);}
+}
+async function load(){
+ setStatus("Loading the canonical Social catalogue…");
+ const response=await fetch(RAW+"?v="+Date.now(),{cache:"no-store"});
+ if(!response.ok)throw Error("Catalogue could not be loaded (HTTP "+response.status+").");
+ catalogue=validate(await response.json());originalEligibility=new Map(catalogue.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();
+ $("saveHelp").textContent="Saving commits only to the isolated Social draft branch; live main remains unchanged.";
+ setStatus("Loaded "+catalogue.songs.length+" master records from "+BRANCH+". Artwork and Social Maker use this same JSON.");
+}
+function encodeBase64(text){
+ const bytes=new TextEncoder().encode(text);let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary);
+}
+async function save(){
+ if(!catalogue)throw Error("Catalogue is not loaded.");
+ if(!token())throw Error("Enter your GitHub token. It is used only in this page session.");
+ const headers={Accept:"application/vnd.github+json",Authorization:"Bearer "+token(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"};
+ setStatus("Checking the latest catalogue version before saving…");
+ const current=await fetch(API+"?ref="+encodeURIComponent(BRANCH),{headers,cache:"no-store"});
+ if(!current.ok)throw Error("Could not verify the latest file version (HTTP "+current.status+").");
+ const file=await current.json(),latest=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));
+ validate(latest);
+ const localIds=catalogue.songs.map(s=>s.id).sort().join("|"),remoteIds=latest.songs.map(s=>s.id).sort().join("|");
+ if(localIds!==remoteIds)throw Error("The catalogue changed elsewhere. Reload before saving; no changes were written.");
+ const remoteEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));
+ for(const [id,wasEnabled] of originalEligibility){
+  if(remoteEligibility.get(id)!==wasEnabled)throw Error("Another operator changed Social eligibility after this page loaded. Reload the catalogue before saving; no changes were written.");
+ }
+ const changed=new Map(catalogue.songs.map(s=>[s.id,s.socialEnabled!==false]));
+ latest.songs.forEach(song=>{const enabled=changed.get(song.id);if(enabled===false)song.socialEnabled=false;else delete song.socialEnabled;});
+ latest.total=latest.songs.length;latest.updatedAt=new Date().toISOString().slice(0,10);
+ const body={message:"Update Social campaign eligibility from operator catalogue",content:encodeBase64(JSON.stringify(latest,null,2)+"\n"),sha:file.sha,branch:BRANCH};
+ setStatus("Saving Social-use settings to the shared catalogue JSON…");
+ const written=await fetch(API,{method:"PUT",headers,body:JSON.stringify(body)});
+ if(!written.ok)throw Error("GitHub did not save the catalogue (HTTP "+written.status+"): "+(await written.text()).slice(0,400));
+ catalogue=latest;originalEligibility=new Map(latest.songs.map(song=>[song.id,song.socialEnabled!==false]));dirty=false;render();setStatus("Saved successfully to data/catalog.json on "+BRANCH+". The Social Maker will use the updated eligibility after reload.");
+}
+$("search").addEventListener("input",()=>catalogue&&render());
+$("reload").addEventListener("click",()=>{if(dirty&&!confirm("Discard unsaved changes and reload the canonical catalogue?"))return;load().catch(e=>setStatus(e.message,true));});
+$("save").addEventListener("click",()=>save().catch(e=>setStatus(e.message,true)));
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+load().catch(e=>setStatus(e.message,true));
+</script>
+</body>
+</html>
