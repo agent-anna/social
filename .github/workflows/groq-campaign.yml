@@ -1904,7 +1904,8 @@ jobs:
                   "SINGLE OF THE DAY": "the exact SINGLE OF THE DAY identity",
                   title: "the exact complete catalogue song title",
                   artist: "the verified artist identity",
-                  "Vegch Anna": "the approved spoken presenter pronunciation"
+                  "Vegch Anna": "the approved spoken presenter pronunciation",
+                  "Buy the MP3, keep it, share your purchased copy for noncommercial purposes.": "the mandatory spoken DVS RADIO purchase/share call to action"
               }
               missing = [label for value, label in required.items() if value and value.casefold() not in spoken.casefold()]
               if missing:
