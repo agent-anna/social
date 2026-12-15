@@ -64,14 +64,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <div class="actions"><button id="saveMaster" class="primary" disabled>SAVE MASTER CATALOGUE</button><button id="discardEdit" disabled>DISCARD RECORD EDITS</button></div>
 <p class="small">This saves metadata to catalog.json on main. The Social Maker reads this same master JSON.</p>
 <hr>
-<h3>Song Bible - editorial facts and radio history</h3>
-<p class="small">Selected song evidence record. Only verified, sourced facts and song-specific radio plays can be used as factual campaign claims.</p>
+<h3>Individual song Markdown page - editorial facts and radio history</h3>
+<p class="small">Selected song's own GitBook-ready Markdown record. Only verified, sourced facts and song-specific radio plays can be used as factual campaign claims.</p>
 <label for="songFacts">SONG-SPECIFIC VERIFIED FACTS - ONE LINE PER FACT</label>
 <textarea id="songFacts" rows="4" disabled placeholder="[verified] | exact fact | source | https://evidence-link"></textarea>
 <label for="radioHistory">SONG-SPECIFIC RADIO PLAYS - ONE PLAY PER LINE</label>
 <textarea id="radioHistory" rows="5" disabled placeholder="[verified] | YYYY-MM-DD | station | country | programme/show | presenter/DJ or unknown | https://evidence-link | optional note"></textarea>
 <p class="small">Use [pending] until sourced and [disputed] when sources conflict. Do not enter artist-wide spins as song-specific plays. Verified radio entries require the actual date, station, country, programme, presenter field and HTTPS evidence link.</p>
-<div class="actions"><button id="saveSongBible" class="primary" disabled>SAVE SONG BIBLE ENTRY</button><button id="discardSongBible" disabled>DISCARD BIBLE EDITS</button></div>
+<div class="actions"><button id="saveSongBible" class="primary" disabled>SAVE SONG PAGE</button><button id="discardSongBible" disabled>DISCARD SONG-PAGE EDITS</button></div>
 <p class="small">Saving updates only this song's entry in bible/SONGS-BIBLE.md. The Social Maker and Groq read that same entry next time they load or generate.</p>
 </section>
 <section class="panel">
