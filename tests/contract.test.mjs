@@ -339,14 +339,14 @@ test("the full master-catalogue title is preserved as one complete song identity
 
 test("Groq campaign and Edge TTS workflows run only from the public Social main branch", () => {
   assert.match(groqWorkflow, /Refuse production-branch execution/);
-  assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/g);
-  assert.match(groqWorkflow, /cleanup\/two-bibles-one-catalogue/);
+  assert.match(groqWorkflow, /GITHUB_REF_NAME.*main/);
+  assert.doesNotMatch(groqWorkflow, /cleanup\/two-bibles-one-catalogue/);
   assert.match(groqWorkflow, /Production branches are protected/);
   assert.match(ttsWorkflow, /Refuse production-branch execution/);
   assert.match(ttsWorkflow, /GITHUB_REF_NAME.*main/);
-  assert.match(ttsWorkflow, /cleanup\/two-bibles-one-catalogue/);
+  assert.doesNotMatch(ttsWorkflow, /cleanup\/two-bibles-one-catalogue/);
   assert.match(ttsWorkflow, /Production branches are protected/);
-});
+});;
 
 test("app workflow dispatch follows the selected Social source branch and voice labels omit provider branding", () => {
   assert.match(html, /const BRANCH_NAME=SOCIAL_BRANCH/);
