@@ -1,1 +1,1 @@
-Live validation after strict structured JSON output repair. Approved Qwen 3.8 27B main campaign; strict schema for every selected campaign field; dedicated Qwen press-editor request; all Social Bible and Songs Bible rules. Inspect all nine campaign outputs.
+Live validation using the original Groq GPT-OSS 120B model. Preserve all 19 strategic LAW sections from bible/SOCIAL-BIBLE.md, the Songs Bible constraints, and inspect all nine campaign outputs. No model substitution.
