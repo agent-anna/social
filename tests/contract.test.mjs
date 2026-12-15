@@ -11,7 +11,7 @@ const contractWorkflow = await readFile(new URL("../.github/workflows/social-con
 const previewWorkflow = await readFile(new URL("../.github/workflows/social-maker-preview.yml", import.meta.url), "utf8");
 const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
 const groqWorkflow = await readFile(new URL("../.github/workflows/groq-campaign.yml", import.meta.url), "utf8");
-const ttsWorkflow = await readFile(new URL("../.github/workflows/strayd-edge-tts.yml", import.meta.url), "utf8");
+
 const voices = JSON.parse(await readFile(new URL("../voice-data/edge-tts-voices.json", import.meta.url), "utf8"));
 const socialBible = await readFile(new URL("../bible/SOCIAL-BIBLE.md", import.meta.url), "utf8");
 const pressStart = socialBible.indexOf("# PART II — PRESS RELEASE STANDARD");
