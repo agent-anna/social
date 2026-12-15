@@ -1729,35 +1729,54 @@ jobs:
                   "required": repair_targets,
                   "additionalProperties": False
               }
+              reference_fields = []
+              for issue in _similarities:
+                  pair = issue.split(" (", 1)[0].split(" / ")
+                  for field in pair:
+                      if field in _platform_texts and field not in reference_fields:
+                          reference_fields.append(field)
               repair_context = {
-                  "date": today,
                   "song": song_brief,
                   "artist": artist,
                   "campaign_objective": objective,
                   "audience": audience,
                   "confirmed_angle": topic,
                   "confirmed_song_facts": confirmed_facts,
-                  "song_bible_context": song_bible_context,
-                  "verified_radio_reach": radio_reach,
-                  "artist_hub": artist_hub,
-                  "catalogue_video_source": catalogue_video_source,
+                  "support_cta": support_cta,
+                  "support_destination": support_destination,
                   "platforms_to_rewrite": repair_platforms,
-                  "all_current_platform_drafts": {field: final_d[field] for field in _platform_texts},
+                  "comparison_drafts": {field: final_d[field] for field in reference_fields},
                   "repair_reasons": _similarities
               }
-              repair_system = sys_msg + (
-                  "\n\nTARGETED ORIGINALITY REPAIR ONLY. Rewrite only the asset fields listed in platforms_to_rewrite. "
-                  "Keep every other platform unchanged. The other current drafts are reference material that must not be copied. "
-                  "Give each repaired platform its own hook, information order, rhythm, vocabulary and one audience action. "
-                  "Follow that platform's exact objective, complete Bible law, character limit, title limit and hashtag limit. "
-                  "For Reels and Shorts, preserve the complete production brief and voiceover script. Edit only the labeled publishable caption or description for character and hashtag limits, and edit SHORTS TITLE only if its title limit is exceeded. "
-                  "Use only verified facts supplied. Return JSON containing exactly the requested asset fields."
+              repair_system = (
+                  "Agent Anna targeted Social campaign repair. Return only JSON with exactly the requested asset fields. "
+                  "Rewrite only listed targets and leave every other asset untouched. "
+                  "Follow each target's supplied Bible-bound platform psychology, objective, character limit, hashtag limit and title rules. "
+                  "Make each repaired asset distinct from its comparison drafts in hook, information order, rhythm, vocabulary and audience action. "
+                  "Preserve the exact complete song title. Use only supplied verified song facts; never invent lyrics, instruments, recording details, scenes, events, reach or collaborators. "
+                  "For Reels and Shorts, preserve the complete production brief and VOICEOVER SCRIPT; edit only the labelled publishable caption or description for its limits, and edit SHORTS TITLE only if its title limit fails. "
+                  "Use the MP3 bundle CTA only when support_cta is true and only with support_destination. Use ASCII hyphens and no dates in social posts."
               )
+              repair_user = json.dumps(repair_context, ensure_ascii=False)
+              repair_estimated_input_tokens = (
+                  len(repair_system.encode("utf-8")) + len(repair_user.encode("utf-8")) + 3
+              ) // 4
+              print(
+                  "Targeted repair preflight:",
+                  "targets=", repair_targets,
+                  "comparison_fields=", reference_fields,
+                  "estimated_input_tokens=", repair_estimated_input_tokens,
+                  "max_output_tokens=1000"
+              )
+              if repair_estimated_input_tokens + 1000 > 3200:
+                  raise RuntimeError(
+                      "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 3,200-token safety budget."
+                  )
               repair_body = json.dumps({
                   "model": "openai/gpt-oss-20b",
                   "messages": [
                       {"role": "system", "content": repair_system},
-                      {"role": "user", "content": json.dumps(repair_context, ensure_ascii=False)}
+                      {"role": "user", "content": repair_user}
                   ],
                   "temperature": 0.35,
                   "reasoning_effort": "low",
@@ -1769,7 +1788,7 @@ jobs:
                           "schema": repair_schema
                       }
                   },
-                  "max_tokens": 1600
+                  "max_tokens": 1000
               }, ensure_ascii=False).encode("utf-8")
               repair_started = time.perf_counter()
               repair_req = urllib.request.Request(
@@ -1792,12 +1811,15 @@ jobs:
                       except Exception:
                           pass
                       if repair_error.code == 429 and repair_attempt == 0:
-                          print("Targeted originality repair received HTTP 429; one bounded retry in 8 seconds.")
-                          time.sleep(8)
+                          print("Targeted originality repair received HTTP 429; one bounded retry in 30 seconds.")
+                          time.sleep(30)
                           continue
                       raise RuntimeError("Targeted originality repair failed: HTTP " + str(repair_error.code) + ": " + str(repair_detail or repair_error.reason)[:500])
               repair_ms = int((time.perf_counter() - repair_started) * 1000)
               repair_choices = (repair_response or {}).get("choices") or []
+              repair_finish_reason = repair_choices[0].get("finish_reason") if repair_choices else None
+              if repair_finish_reason == "length":
+                  raise RuntimeError("Targeted originality repair reached its 1,000-token output limit; no partial repair will be accepted.")
               repair_raw = ((repair_choices[0].get("message") or {}).get("content") or "") if repair_choices else ""
               if not repair_raw.strip():
                   raise RuntimeError("Targeted originality repair returned an empty response. Originality issues: " + "; ".join(_similarities))
