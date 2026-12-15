@@ -231,6 +231,16 @@ test("standalone press HTML export loads the dedicated external stylesheet", () 
   assert.ok(html.includes('download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone'));
 });
 
+test("press release adds only a verified song-specific listening destination from the master catalogue", () => {
+  assert.ok(pressStandard.includes("platforms.appleMusic.url"));
+  assert.ok(pressStandard.includes("top-level `youtube` field"));
+  assert.ok(pressStandard.includes("Never substitute `liveAlbum`, `portal`"));
+  assert.ok(groqWorkflow.includes('track.get("platforms")'));
+  assert.ok(groqWorkflow.includes("LISTEN TO THE SINGLE - APPLE MUSIC"));
+  assert.ok(groqWorkflow.includes("WATCH THE OFFICIAL SONG VIDEO"));
+  assert.ok(groqWorkflow.includes("https://www.youtube.com/"));
+  assert.ok(!groqWorkflow.includes("CATALOGUE VIDEO LINK:"));
+});
 test("press release reads the exact approved radio fact from the Press Release Standard", () => {
   assert.ok(groqWorkflow.includes('press_anchor("Approved international radio fact")'));
   assert.ok(!groqWorkflow.includes("Verified world radio reach"));
