@@ -1,1 +1,1 @@
-One-shot live Groq campaign validation after compact targeted originality repair and real video brief normalization. Remove after this run.
+One-shot live Groq campaign test after allowing repair to create missing video caption/description sections and enforce distinct X/TikTok copy. Remove after run.

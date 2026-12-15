@@ -1752,9 +1752,9 @@ jobs:
                   "Agent Anna targeted Social campaign repair. Return only JSON with exactly the requested asset fields. "
                   "Rewrite only listed targets and leave every other asset untouched. "
                   "Follow each target's supplied Bible-bound platform psychology, objective, character limit, hashtag limit and title rules. "
-                  "Make each repaired asset distinct from its comparison drafts in hook, information order, rhythm, vocabulary and audience action. "
+                  "Make each repaired asset unmistakably distinct from every comparison draft: use a different opening eight words, rhetorical structure, information order, vocabulary and audience action. Do not paraphrase or recycle any complete sentence from a comparison draft. "
                   "Preserve the exact complete song title. Use only supplied verified song facts; never invent lyrics, instruments, recording details, scenes, events, reach or collaborators. "
-                  "For Reels and Shorts, preserve the complete production brief and VOICEOVER SCRIPT; edit only the labelled publishable caption or description for its limits, and edit SHORTS TITLE only if its title limit fails. "
+                  "For Reels and Shorts, preserve the complete production brief and VOICEOVER SCRIPT. If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing, create it as a separate final labelled section with fresh platform-native copy; otherwise edit only that section for its limits. If SHORTS TITLE is missing, add the separate SHORTS TITLE section. Never remove, merge or rename required labelled sections. "
                   "Use the MP3 bundle CTA only when support_cta is true and only with support_destination. Use ASCII hyphens and no dates in social posts."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
