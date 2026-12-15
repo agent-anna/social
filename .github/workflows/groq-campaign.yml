@@ -7,7 +7,6 @@ on:
   push:
     branches:
       - fix/groq-prompt-budget
-      - migration/operator-social-admin-v2
   workflow_dispatch:
     inputs:
       song_index:
