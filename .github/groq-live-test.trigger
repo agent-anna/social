@@ -1,1 +1,1 @@
-Live validation retry after fixing exact-title whitespace normalization. All 19 strategic laws; GPT-OSS 120B; YouTube Video description 4,200-4,800 chars, hard minimum 3,800; distinct social assets; separate Qwen press release.
+Live validation using the approved Qwen 3.8 27B campaign and originality-repair model; dedicated Qwen press-editor request; all 19 strategic laws; verify all nine required campaign outputs and the YouTube description against the Social Bible.
