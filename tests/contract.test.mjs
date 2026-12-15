@@ -740,3 +740,18 @@ test("Social operator page edits the same canonical catalogue used by Social Mak
   assert.match(songsBible, /Optional operator campaign switch/);
   assert.match(socialBible, /operator-admin\.html/);
 });
+
+test("Reels and Shorts cannot invent scenes, footage, sound or genre claims", () => {
+  for (const platform of ["reels", "shorts"]) {
+    assert.ok(campaignManifest.videoBriefRequirements[platform].includes("VISUAL SOURCE:"));
+  }
+  assert.match(socialBible, /official catalogue CD-cover artwork is the only permitted visual source/i);
+  assert.match(socialBible, /PENDING ARTIST APPROVAL - DO NOT INVENT FOOTAGE/);
+  assert.ok(groqWorkflow.includes("def _enforce_cover_art_only_video(value, field):"));
+  assert.ok(groqWorkflow.includes("Official catalogue cover artwork only."));
+  assert.ok(groqWorkflow.includes("UNAPPROVED OR INVENTED VISUAL SCENE"));
+  assert.ok(groqWorkflow.includes("hip[- ]hop|rap|soul|alternative"));
+  assert.ok(groqWorkflow.includes("first note|opening line|opening chord|lyrics?"));
+  assert.ok(groqWorkflow.includes("unverified_genre_tags"));
+  assert.ok(groqWorkflow.includes("unverified backstory"));
+});
