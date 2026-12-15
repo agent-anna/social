@@ -111,6 +111,7 @@ test("the app reads both Social-owned Bibles and the shared Home catalogue", () 
   assert.ok(html.includes("agent-anna/home"));
   assert.ok(html.includes("data/social-selection.json"));
   assert.ok(html.includes("socialApprovedIds.has(song.id)"));
+  assert.doesNotMatch(html, /data\/catalog\.json/);
   assert.ok(!html.includes("home-data/"));
   assert.ok(!html.includes("radio-controls.json"));
   assert.ok(!html.includes("radio-schedule.json"));
@@ -120,6 +121,8 @@ test("the app reads both Social-owned Bibles and the shared Home catalogue", () 
   assert.ok(html.includes('/contents/campaign-output/manual-groq-preview.json'));
   assert.ok(socialBible.length > 20000);
   assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
+  assert.match(socialBible, /Social eligibility is not Radio playback approval/);
+  assert.match(socialBible, /An unlinked GitHub Pages URL is not private/);
   assert.ok(pressStandard.includes("A NEW MUSIC DISCOVERY EVERY DAY"));
   assert.ok(voiceStandard.includes("Presenter identity"));
   assert.ok(songsBible.includes("agent-anna/home/strayd/core-catalog.json"));
@@ -136,6 +139,8 @@ test("Groq reads Social-owned Bibles and the shared Home catalogue plus local fa
   assert.ok(groqWorkflow.includes('https://raw.githubusercontent.com/agent-anna/home/'));
   assert.ok(groqWorkflow.includes('HOME_CATALOGUE_REF'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-selection.json")'));
+  assert.match(groqWorkflow, /No songs have been approved for Social campaigns/);
+  assert.doesNotMatch(groqWorkflow, /data\/catalog\.json/);
   assert.ok(groqWorkflow.includes('pathlib.Path("data/social-config.json")'));
   assert.ok(groqWorkflow.includes('pathlib.Path("data/song-knowledge")'));
   assert.ok(groqWorkflow.includes("song_bible_context"));
@@ -310,6 +315,8 @@ test("explicit Social song selection is resolved against the shared Home master 
   assert.match(groqWorkflow, /submitted_song = campaign\.get\("song"\)/);
   assert.match(groqWorkflow, /The explicitly selected Social song is not present in the canonical Social master catalogue/);
   assert.match(groqWorkflow, /The submitted Social song title does not match its canonical Social catalogue record/);
+  assert.match(groqWorkflow, /approved_ids/);
+  assert.match(groqWorkflow, /Social selection contains IDs absent from the shared Home catalogue/);
   assert.match(groqWorkflow, /track = songs\[idx\]/);
   assert.doesNotMatch(groqWorkflow, /radio-allowlist|radio-controls|radio-schedule/);
 });
