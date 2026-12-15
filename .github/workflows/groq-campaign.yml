@@ -1,5 +1,5 @@
 name: Agent Anna Groq Campaign Writer
-run-name: Social campaign ${{ inputs.seed }}
+run-name: Social campaign ${{ github.event.inputs.seed || 'automatic' }}
 on:
   push:
     branches:
@@ -41,7 +41,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
-    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'remove live-test trigger') }}
     runs-on: ubuntu-latest
     steps:
       - name: Refuse production-branch execution
