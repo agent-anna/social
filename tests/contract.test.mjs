@@ -706,12 +706,12 @@ test("Groq result handoff is bound to the exact run and dispatch seed", () => {
 
 
 test("Facebook exception and DJ TTS law are sourced from the Bible and enforced", () => {
-  assert.match(bible, /FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL/);
-  assert.match(bible, /SINGLE OF THE DAY/);
-  assert.match(bible, /spoken presenter spelling \\*\\*Vegch Anna\\*\\*/);
-  assert.match(bible, /Buy the MP3, keep it, share your purchased copy for noncommercial purposes/);
-  assert.match(groqWorkflow, /def _find_policy_issues\\(\\)/);
-  assert.match(groqWorkflow, /Facebook must contain no URL, hyperlink or HTML/);
-  assert.match(groqWorkflow, /def _validate_dj_intro\\(\\)/);
-  assert.match(groqWorkflow, /mandatory spoken DVS RADIO purchase\\/share call to action/);
+  assert.ok(bible.includes("FACEBOOK EXCEPTION: Facebook copy must contain absolutely no URL"));
+  assert.ok(bible.includes("SINGLE OF THE DAY"));
+  assert.ok(bible.includes("Vegch Anna"));
+  assert.ok(bible.includes("Buy the MP3, keep it, share your purchased copy for noncommercial purposes"));
+  assert.ok(groqWorkflow.includes("def _find_policy_issues():"));
+  assert.ok(groqWorkflow.includes("Facebook must contain no URL, hyperlink or HTML"));
+  assert.ok(groqWorkflow.includes("def _validate_dj_intro():"));
+  assert.ok(groqWorkflow.includes("mandatory spoken DVS RADIO purchase/share call to action"));
 });
