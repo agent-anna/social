@@ -1011,7 +1011,19 @@ jobs:
                       ],
                       "temperature": 0.7,
                       "reasoning_effort": "low",
-                       "response_format": {"type": "json_object"},
+                      "response_format": {
+                          "type": "json_schema",
+                          "json_schema": {
+                              "name": "strayd_social_campaign",
+                              "strict": True,
+                              "schema": {
+                                  "type": "object",
+                                  "properties": response_properties,
+                                  "required": response_required,
+                                  "additionalProperties": False
+                              }
+                          }
+                      },
                        "max_tokens": 2400
                   }, ensure_ascii=False).encode("utf-8")
                   estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
@@ -1072,9 +1084,12 @@ jobs:
                           api_status = f"error_HTTP_{e.code}"
                           api_error = ("HTTP " + str(e.code) + ": " + str(error_detail or e.reason))[:700]
                           if isinstance(error_json, dict):
-                              _failed_generation = ((error_json.get("error") or {}).get("failed_generation") if isinstance(error_json.get("error"), dict) else None)
+                              _error_object = error_json.get("error") if isinstance(error_json.get("error"), dict) else {}
+                              _failed_generation = error_json.get("failed_generation") or _error_object.get("failed_generation")
                               if _failed_generation:
                                   print("Groq failed_generation diagnostics:", str(_failed_generation)[:2400])
+                              else:
+                                  print("Groq error payload diagnostics:", json.dumps(error_json, ensure_ascii=False)[:2400])
                           print("Groq API rejected request:", api_error)
                           break
               except Exception as e:
