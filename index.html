@@ -94,7 +94,7 @@ async function loadSources(){try{
  radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
  if(!/^https:\/\//i.test(radioUrl))throw Error("The Social-owned DVS RADIO destination is not a valid HTTPS URL.");
  $("artistFooter").textContent=approvedOwnershipFooter();
- renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" master records · "+socialApprovedIds.size+" approved for Social";$("videoCount").textContent="2 BIBLES · SOCIAL-OWNED";
+ renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" structured master records · "+socialApprovedIds.size+" approved for Social · 150+ reported; reconciliation open";$("videoCount").textContent="2 BIBLES · SOCIAL-OWNED";
  const offline=loaded.some(item=>item.source.startsWith("saved offline"));
  const stale=loaded.some(item=>item.source.includes("older than 7 days"));
  setStatus("Shared Home master catalogue, Social approval list, both Bibles and factual references loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved source copies are being used where needed.":"Live sources loaded from their canonical repositories."),stale?"warn":"good");
