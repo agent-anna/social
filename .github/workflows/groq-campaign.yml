@@ -3,7 +3,7 @@ run-name: Social campaign ${{ inputs.seed }}
 on:
   push:
     branches:
-      - cleanup/two-bibles-one-catalogue
+      - main
     paths:
       - ".github/groq-live-test.trigger"
   # Daily schedule is intentionally held until the artist confirms the launch date.
@@ -41,12 +41,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   generate:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'remove live-test trigger')
     runs-on: ubuntu-latest
     steps:
       - name: Refuse production-branch execution
         shell: bash
         run: |
-          if [ "$GITHUB_REF_NAME" != "main" ] && [ "$GITHUB_REF_NAME" != "cleanup/two-bibles-one-catalogue" ]; then
+          if [ "$GITHUB_REF_NAME" != "main" ] then
             echo "::error::Groq campaign generation is restricted to main or the isolated Social review branch. Production branches are protected."
             exit 1
           fi
