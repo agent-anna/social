@@ -97,7 +97,7 @@ A statement directly supplied by the artist may identify the artist as its sourc
 - Social campaigns do not require a downloadable master, release date or YouTube URL as a condition of Social selection. Missing information stays unknown and never blocks a campaign by itself.
 - Research iTunes/Apple Music and the artist's official social/video posts when verifying original release dates or song-specific public facts. Record evidence and do not guess.
 - New artist-approved source categories remain selectable. Recommended sourceType examples include `licensed`, `youtube_only`, `official-release`, `social_only`, `live_recording` and `artist_material`. Preserve existing values.
-- Do not infer or rewrite it from a YouTube URL, artwork URL or store listing. Preserve the artist-confirmed `sourceType` exactly unless the artist approves a change.
+- do not infer or rewrite it from a YouTube URL, artwork URL or store listing. Preserve the artist-confirmed `sourceType` exactly unless the artist approves a change.
 - ID-121, **Anti Pop Rock (Invitation Only)**, remains distinct from ID-114, **Anti Pop Rocks (Invitation Only)**. Their Apple Music track IDs, collection IDs, artwork and release dates differ. Never merge these works.
 - The operator catalogue page changes only the `socialEnabled` flag in `catalog.json`. Missing means enabled; false excludes the song from Social campaigns without deleting it or changing Radio eligibility.
 
