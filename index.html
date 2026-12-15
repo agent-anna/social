@@ -164,7 +164,7 @@ function songBibleSection(song,heading){
 }
 function getSongBibleInfo(song){
  const facts=songBibleSection(song,"Verified song facts").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<4||!/^https:\/\//i.test(p[3]))throw Error("Verified song fact needs a source and HTTPS evidence URL for "+song.id+".");return{text:p[1],source:p[2],sourceUrl:p[3]};});
- const radioPlays=songBibleSection(song,"Radio play history").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<8||!/^\d{4}-\d{2}-\d{2}$/.test(p[1])||!/^https:\/\//i.test(p[6]))throw Error("Verified radio play needs a date and HTTPS evidence URL for "+song.id+".");return{date:p[1],station:p[2],country:p[3],programme:p[4],presenter:p[5],sourceUrl:p[6],note:p.slice(7).join(" | ")};});
+ const radioPlays=songBibleSection(song,"Radio play history").filter(line=>line.startsWith("[verified] |")).map(line=>{const p=line.split("|").map(v=>v.trim());if(p.length<7||!/^\d{4}-\d{2}-\d{2}$/.test(p[1])||!/^https:\/\//i.test(p[6]))throw Error("Verified radio play needs a date and HTTPS evidence URL for "+song.id+".");return{date:p[1],station:p[2],country:p[3],programme:p[4],presenter:p[5],sourceUrl:p[6],note:p.slice(7).join(" | ")};});
  return{facts,radioPlays};
 }
 
