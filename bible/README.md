@@ -1,6 +1,6 @@
 # Social Maker Bible Index
 
-This directory is the single canonical home for the Social system's two rule authorities.
+This directory is the single canonical home for the Social system's two rule authorities. The master song list is shared with Radio and lives in agent-anna/home.
 
 ## The two authorities
 
@@ -9,7 +9,7 @@ This directory is the single canonical home for the Social system's two rule aut
 
 ## The one structured catalogue
 
-- **[Master catalogue](../data/catalog.json)** is the sole structured song list used by the artwork selector, campaign app and Groq workflow.
+- **[Shared master catalogue](https://github.com/agent-anna/home/blob/main/strayd/core-catalog.json)** is the sole structured song list used by Social, Radio, the artwork selector and Groq workflow. `data/catalog.json` is a generated CI compatibility snapshot, not an editable source.
 - **[Song record schema](../data/song-record.schema.json)** and **[catalogue schema](../data/catalog.schema.json)** validate that data.
 - `data/song-knowledge/<stable-id>.json` is optional, additive, sourced research. It never replaces or duplicates catalogue metadata.
 
@@ -17,7 +17,7 @@ This directory is the single canonical home for the Social system's two rule aut
 
 - The two files above are the only Bibles. Do not create competing rulebooks, copies, or shadow manifests.
 - The Social Media Bible governs campaign behavior and editorial output. The Songs Bible governs song records and catalogue maintenance. Where a song fact is concerned, the Songs Bible and verified catalogue data control; campaign copy must not invent or override facts.
-- `data/social-config.json` is execution configuration only. It points to the Social Media Bible and selects the campaign sections; it is not a third authority.
+- `data/social-selection.json` stores operator-approved stable IDs for Social campaigns only; it does not grant Radio playback permission. `radio-admin-advanced.html` is the separate operator page for catalogue edits and Social eligibility.\n- `data/social-config.json` is execution configuration only. It points to the Social Media Bible and selects the campaign sections; it is not a third authority.
 - The app and Groq workflow must load these exact paths. Tests enforce the paths and reject root-level duplicate Bibles.
 - Update the relevant authority first, then update its consumers and contract tests in the same change. Never silently fork a rule.
 - Preserve unknown facts as unknown. Never invent release dates, lyrics, credits, artwork, rights, or platform URLs.
