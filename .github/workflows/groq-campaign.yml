@@ -1729,9 +1729,45 @@ jobs:
                   lines[end_index:]
               )
 
+          def _replace_labeled_value(value, label, replacement):
+              lines = str(value or "").splitlines()
+              pattern = re.compile(r"(?i)^\s*(?:[-*]\s*)?" + re.escape(label) + r"\s*:")
+              start = next((i for i, line in enumerate(lines) if pattern.match(line.strip())), None)
+              if start is None:
+                  lines.append(label + ": " + replacement)
+                  return "\n".join(lines)
+              heading = re.compile(r"(?i)^\s*(?:[-*]\s*)?[A-Z][A-Z0-9 /&()_-]{2,}\s*:")
+              end = next((i for i in range(start + 1, len(lines)) if heading.match(lines[i].strip())), len(lines))
+              return "\n".join(lines[:start] + [label + ": " + replacement] + lines[end:])
+
+          def _enforce_cover_art_only_video(value, field):
+              if field == "reels":
+                  sections = {
+                      "VISUAL SOURCE": "Official catalogue cover artwork only. No additional footage or scenes are approved.",
+                      "OPENING FRAME": f"Full official catalogue cover artwork for {title} by Martin Strayd; use the supplied cover image only.",
+                      "FIRST-SECOND HOOK": f"Immediate on-screen title reveal: SINGLE OF THE DAY - {title} - Martin Strayd.",
+                      "SHOT-BY-SHOT VISUAL SEQUENCE": "1) Show the full official catalogue cover artwork. 2) Hold on the same cover while the exact title is displayed. 3) Use a crop from that same artwork only. 4) Return to the full cover and DVS RADIO end card. Do not add footage, props, people, locations or performance scenes.",
+                      "ON-SCREEN TEXT": f"{title} - Martin Strayd - SINGLE OF THE DAY - DVS RADIO.",
+                      "END CARD": f"DVS RADIO / The Daily Very Show end card with the official cover artwork, exact title and artist name."
+                  }
+              else:
+                  sections = {
+                      "VISUAL SOURCE": "Official catalogue cover artwork only. No additional footage or scenes are approved.",
+                      "OPENING FRAME": f"Begin with a tight crop from the official catalogue cover artwork for {title}, then reveal the complete supplied cover.",
+                      "FIRST-SECOND HOOK": f"Fast exact-title reveal: {title} by Martin Strayd.",
+                      "SHOT-BY-SHOT VISUAL SEQUENCE": "1) Start with a crop from the supplied official cover. 2) Reveal the full square cover artwork. 3) Hold the exact title and artist identity. 4) Finish on the DVS RADIO end card. Do not add footage, props, people, locations or performance scenes.",
+                      "ON-SCREEN TEXT": f"{title} - Martin Strayd - SINGLE OF THE DAY - DVS RADIO.",
+                      "END CARD": f"DVS RADIO end card using only the official cover artwork, exact title and artist name."
+                  }
+              output = str(value or "")
+              for label, replacement in sections.items():
+                  output = _replace_labeled_value(output, label, replacement)
+              return output
+
           for _video_field in ("reels", "shorts"):
               if _video_field in selected_platform_ids:
                   final_d[_video_field] = _ensure_pending_excerpt_approval(final_d.get(_video_field, ""), _video_field)
+                  final_d[_video_field] = _enforce_cover_art_only_video(final_d[_video_field], _video_field)
 
           def _editorial_core(value):
               text = str(value or "").casefold()
