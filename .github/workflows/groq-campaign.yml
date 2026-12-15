@@ -1299,7 +1299,12 @@ jobs:
           _song_subhead = press_anchor("Song subhead template").replace("[exact complete song title]", "“" + title + "”")
           _presenter_signoff = press_anchor("Presenter sign-off")
           _discovery_heading = press_anchor("Discovery heading")
-          _verified_video_line = ("CATALOGUE VIDEO LINK: " + catalogue_video_source["url"]) if catalogue_video_source and catalogue_video_source.get("url") else ""
+          _single_apple_url = str(((track.get("platforms") or {}).get("appleMusic") or {}).get("url") or "").strip()
+          if _single_apple_url.startswith("https://music.apple.com/"):
+              press_destinations = {"LISTEN TO THE SINGLE - APPLE MUSIC": _single_apple_url, **press_destinations}
+          elif catalogue_video_source and str(catalogue_video_source.get("url") or "").startswith(("https://www.youtube.com/", "https://youtu.be/")):
+              press_destinations = {"WATCH THE OFFICIAL SONG VIDEO": catalogue_video_source["url"], **press_destinations}
+          _verified_video_line = ""
           _press_blocks_assembled = [
               _release_marker, today, _campaign_headline, _song_subhead, _press_standfirst,
               approved_artist_bio + " " + approved_radio_reach, _press_story,
