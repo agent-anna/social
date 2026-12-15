@@ -120,6 +120,13 @@ jobs:
               )
               return " ".join(sentences[:best_split]) + "\n\n" + " ".join(sentences[best_split:])
 
+
+          def normalize_title_spacing(value, exact_title):
+              text = str(value or "")
+              if not exact_title:
+                  return text
+              return normalize_title_spacing(text, exact_title)
+
           def clean_line(ln):
               # Preserve the Bible's headings, list structure and punctuation.
               c = dash_clean(ln).rstrip()
@@ -1233,7 +1240,7 @@ jobs:
           except Exception as _press_parse_error:
               raise RuntimeError("Groq press-release response was not valid JSON: " + str(_press_parse_error)[:220])
           _press_standfirst = dash_clean(press_anchor("Approved standfirst"))
-          _press_story = enforce_catalogue_title(ensure_two_paragraphs(_press_map.get("song_story")), title)
+          _press_story = normalize_title_spacing(ensure_two_paragraphs(_press_map.get("song_story")), title)
           _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
           _story_complete = bool(re.search(r"[.!?][\"”’']?\s*$", _press_story))
           if not _press_standfirst or "\n" in _press_standfirst:

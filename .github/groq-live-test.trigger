@@ -1,1 +1,1 @@
-One-shot live Groq audit after compacting duplicate law context and rejecting incomplete press sentences. Remove after run.
+One-shot live Groq audit after fixing press title normalizer definition order and complete-sentence fallback. Remove after run.
