@@ -9,7 +9,7 @@
 - This Social Media Bible contains the shared DVS operating laws, platform-specific campaign rules, SINGLE OF THE DAY press rules, and presenter voice/broadcast rules.
 - The separate Songs Bible is the canonical `bible/SONGS-BIBLE.md`. Every song fact and structured field belongs in the single `data/catalog.json`; there are no per-song sidecar files or second song records.
 - `data/catalog.json` remains the one structured song catalogue. Social Maker and Groq read the selected song's verified `facts` array from that same JSON record alongside this Social Media Bible. No per-song knowledge file or sidecar exists.
-- The artist profile and verified link/reference data are stored locally in this Social repository. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
+- Verified artist biography, radio facts, canonical destinations, contacts and rights are governed inside this Social Media Bible. There are no separate artist-profile or links-and-rights Markdown dependencies. Radio schedules, controls, allowlists and playback runtime belong to the separate Radio project; Social does not read, depend on or modify them.
 - The full international voice catalogue and free server-side `edge-tts` workflow live in this repository. The operator catalogue page changes only the `socialEnabled` field in the same master JSON; missing means enabled, and false excludes a record from Social campaigns without deleting it.
 - Social campaign generation is manual. It never schedules, publishes or changes Radio.
 
@@ -24,7 +24,7 @@
 - Keep audition and export clearly separate in the interface. Never force MP3 generation just to hear a voice.
 - Every selected song receives only the selected platform-native promotional outputs (up to seven), a mandatory professional SINGLE OF THE DAY press release, and a distinct short natural DJ spoken intro. Full connected Radio Stage B dialogue is produced later by the Radio workflow, not by Social Maker.
 - Reels and Shorts are promotional video assets, never Radio playback selections.
-- The master JSON in `this Social repository` is the only source of song identity and structured catalogue metadata. The Songs Bible adds researched knowledge only; it never becomes a second song list.
+- The master JSON in `this Social repository` is the only source of song identity, structured catalogue metadata and song-specific verified facts. The Songs Bible defines how those facts are recorded and checked; it is not a second song list or knowledge database.
 
 ---
 
