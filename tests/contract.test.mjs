@@ -237,6 +237,8 @@ test("press release adds only a verified song-specific listening destination fro
   assert.ok(pressStandard.includes("Never substitute `liveAlbum`, `portal`"));
   assert.ok(groqWorkflow.includes('track.get("platforms")'));
   assert.ok(groqWorkflow.includes("LISTEN TO THE SINGLE - APPLE MUSIC"));
+  assert.ok(groqWorkflow.includes('_apple_metadata.get("trackId")'));
+  assert.ok(groqWorkflow.includes("[?&]i="), "Apple Music destination must be a track URL, not an album or artist page");
   assert.ok(groqWorkflow.includes("WATCH THE OFFICIAL SONG VIDEO"));
   assert.ok(groqWorkflow.includes("https://www.youtube.com/"));
   assert.ok(!groqWorkflow.includes("CATALOGUE VIDEO LINK:"));
