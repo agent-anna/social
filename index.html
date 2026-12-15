@@ -51,7 +51,7 @@
 "use strict";
 const params=new URLSearchParams(location.search);
 const SOCIAL_BRANCH=params.get("sourceBranch")||"main",SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
-const HOME_BRANCH=params.get("homeBranch")||"feature/shared-social-catalogue",HOME_RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/";
+const HOME_BRANCH=params.get("homeBranch")||"main",HOME_RAW="https://raw.githubusercontent.com/agent-anna/home/"+HOME_BRANCH+"/";
 const CATALOG_PATH="strayd/core-catalog.json",SELECTION_PATH="data/social-selection.json",PROFILE_PATH="data/artist-profile.md",LINKS_PATH="data/links-and-rights.md",SONG_BIBLE_SCHEMA_PATH="data/song-record.schema.json";
 let songBibleSchema=null;
 const CACHE_PREFIX="strayd_stage1_source_v9_",CACHE_MAX_AGE_MS=7*24*60*60*1000,DRAFT_KEY="strayd_stage1_campaign_v1";
@@ -508,7 +508,7 @@ $("exportJson").addEventListener("click",()=>{if(selected)download("STRAYD-"+sel
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 const REPO_API="https://api.github.com/repos/agent-anna/social";
-const BRANCH_NAME=params.get("workflowBranch")||"fix/groq-prompt-budget";
+const BRANCH_NAME=params.get("workflowBranch")||"main";
 const TTS_REPO_API="https://api.github.com/repos/agent-anna/social";
 const TTS_BRANCH_NAME="main";
 let edgeVoiceList=[];
