@@ -623,7 +623,7 @@ test("the service worker refreshes the app shell from network before using offli
 
 
 test("isolated preview includes the dedicated Social Maker stylesheet", () => {
-  assert.ok(previewWorkflow.includes("social-home/index.html social-home/social-maker.css social-home/sw.js"));
+  assert.ok(previewWorkflow.includes("social-preview-source/index.html social-preview-source/radio-admin-advanced.html"));
   assert.ok(html.includes('href="./social-maker.css"'));
 });
 
@@ -634,7 +634,7 @@ test("preview deployment is manual-only and carries the complete Social Maker pa
   assert.ok(previewWorkflow.includes("ref: feature/shared-social-catalogue"));
   assert.doesNotMatch(previewWorkflow, /^\s*push:/m);
   assert.match(previewWorkflow, /mkdir -p _site\/social-preview/);
-  assert.match(previewWorkflow, /cp -a social-home\/bible social-home\/data social-home\/voice-data/);
+  assert.match(previewWorkflow, /cp -a social-preview-source\\/bible social-preview-source\\/data social-preview-source\\/voice-data/);
   assert.match(previewWorkflow, /bible\/SOCIAL-BIBLE\.md/ );
   assert.match(previewWorkflow, /voice-data\/edge-tts-voices\.json/);
   assert.ok(previewWorkflow.includes("Disallow: /"));
