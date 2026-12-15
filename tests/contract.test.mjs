@@ -564,7 +564,7 @@ test("video READ, Neural preview and MP3 use only the explicit voiceover section
   assert.equal(context.spokenAssetText("tiktok", "A platform post #STRAYD"), "A platform post");
   assert.match(html, /spokenAssetText\(id,\$\("asset_"\+id\)\.value\)/);
   assert.match(html, /text:spoken\}/);
-  assert.match(groqWorkflow, /VOICEOVER SCRIPT: section/);
+  assert.ok(groqWorkflow.includes("VOICEOVER SCRIPT: NONE"), "nested video briefs are normalized to an explicit voiceover section");
   assert.match(groqWorkflow, /missing PUBLISHABLE CAPTION section/);
   assert.match(groqWorkflow, /missing PUBLISHABLE DESCRIPTION section/);
   assert.match(groqWorkflow, /Shorts title length/);
