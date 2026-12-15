@@ -631,6 +631,7 @@ test("operator artwork admin edits the same catalogue and can only save to the i
   assert.ok(operator.includes('method:"PUT"'));
   assert.ok(operator.includes('originalEligibility=new Map'));
   assert.ok(operator.includes("Another operator changed Social eligibility"));
+  assert.ok(operator.includes("index.html?sourceBranch=cleanup%2Ftwo-bibles-one-catalogue"));
   assert.ok(!/localStorage|sessionStorage/.test(operator));
   assert.match(operator, /noindex,nofollow,noarchive/);
   assert.match(operator, /GitHub Pages is public hosting/);
