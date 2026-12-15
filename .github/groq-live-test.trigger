@@ -1,1 +1,1 @@
-One-shot live Groq audit: verified facts only, no invented genre/audio or false new-release language, and exact title spacing. Remove after run.
+One-shot live Groq validation on the corrected Social root build. Required: Bible-led YouTube description 3,800-4,800 characters, distinct platform assets, Reels/Shorts production briefs, DJ intro, and separate press release. Remove this trigger after the run.
