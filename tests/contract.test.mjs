@@ -111,6 +111,10 @@ test("the app reads both Social-owned Bibles and the shared Home catalogue", () 
   assert.ok(html.includes("agent-anna/home"));
   assert.ok(html.includes("data/social-selection.json"));
   assert.ok(html.includes("socialApprovedIds.has(song.id)"));
+  const loadStart = html.indexOf("async function loadSources()");
+  const loadEnd = html.indexOf("function resolveLegacyUrl", loadStart);
+  const loadSource = html.slice(loadStart, loadEnd > loadStart ? loadEnd : loadStart + 6000);
+  assert.ok(loadSource.indexOf("catalogue=validateMasterCatalogue") < loadSource.indexOf("unknownApprovedIds"));
   assert.doesNotMatch(html, /data\/catalog\.json/);
   assert.ok(!html.includes("home-data/"));
   assert.ok(!html.includes("radio-controls.json"));
