@@ -49,7 +49,7 @@
 <script>
 (function(){
 "use strict";
-const requestedSourceBranch=new URLSearchParams(window.location.search).get("sourceBranch")||"main";
+const requestedSourceBranch=new URLSearchParams(window.location.search).get("sourceBranch")||(window.location.pathname.includes("/social-preview/")?"cleanup/two-bibles-one-catalogue":"main");
 const SOCIAL_BRANCH=requestedSourceBranch==="cleanup/two-bibles-one-catalogue"?"cleanup/two-bibles-one-catalogue":"main";
 const SOCIAL_RAW="https://raw.githubusercontent.com/agent-anna/social/"+SOCIAL_BRANCH+"/";
 document.querySelectorAll(".catalogue-source-links a").forEach(link=>{link.href=link.href.replace("/blob/main/","/blob/"+SOCIAL_BRANCH+"/");});
@@ -110,7 +110,6 @@ function renderSongList(filter=""){
   button.append(image,title,meta);
   const videoMark=document.createElement("span");videoMark.className="record-mark";videoMark.textContent=song.youtube?"YOUTUBE VIDEO LINK: RECORDED":"YOUTUBE VIDEO LINK: NOT RECORDED";button.append(videoMark);
   if(song.platforms?.appleMusic?.url){const appleMark=document.createElement("span");appleMark.className="record-mark";appleMark.textContent="APPLE MUSIC LISTING: RECORDED";button.append(appleMark);}
-  if(String(song.sourceType||"").toLowerCase()==="youtube_only"&&song.platforms?.appleMusic?.url){const warning=document.createElement("span");warning.className="record-mark";warning.textContent="REVIEW: YOUTUBE-ONLY CLASS + APPLE MUSIC METADATA";button.append(warning);}
   if(String(song.sourceType||"").toLowerCase()==="youtube_only"&&!song.youtube){const warning=document.createElement("span");warning.className="record-mark";warning.textContent="REVIEW: NO SONG-SPECIFIC YOUTUBE URL";button.append(warning);}
   grid.append(button);
  });
