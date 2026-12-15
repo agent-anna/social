@@ -8,7 +8,7 @@ The independent Social campaign studio. This repository owns the application, on
 - **Songs Bible** - `bible/SONGS-BIBLE.md`: the structure, evidence, maintenance and protection rules for the catalogue.
 - **Master song catalogue** - `data/catalog.json`: the only song list and the only place for song-specific metadata and verified song facts.
 
-The artwork grid, Social Maker, Groq and any future Advanced Admin migration must all use that same JSON. No per-song Markdown files, JSON sidecars, duplicate approval lists or second catalogue are permitted.
+The artwork grid, Social Maker, Groq and Advanced Admin all use that same JSON. No per-song Markdown files, JSON sidecars, duplicate approval lists or second catalogue are permitted.
 
 `data/catalog.schema.json` validates the catalogue structure. `data/social-config.json` is execution configuration only; it is not a catalogue or a rule authority.
 
@@ -27,7 +27,7 @@ The browser-side Microsoft Edge Neural WebSocket preview lets the operator audit
 
 ## Operator catalogue admin
 
-`operator-admin.html` is the unlisted operator page for the CD-cover catalogue and reversible USE IN SOCIAL / EXCLUDED switches. It edits only the optional `socialEnabled` field in the same `data/catalog.json` used by Social Maker and Groq. It saves only to `operator/catalogue-review`, checks for concurrent edits, and keeps the GitHub token in the page session. Changes do not affect the live Social Maker until the branch is reviewed and merged into `main`. This page currently provides catalogue eligibility switches only; the full Advanced Admin migration remains outstanding. GitHub Pages is public hosting; unlisted does not mean private.
+`operator-admin.html` is the unlisted Advanced Admin page. It restores the CD-artwork grid, search and source filters, multi-song selection, selected-record metadata editor (title, source type, artwork URL and official YouTube URL), plus separate SAVE MASTER CATALOGUE and SAVE SOCIAL ELIGIBILITY actions. Both actions write to the same `data/catalog.json` on `operator/catalogue-review`: metadata remains in the record and eligibility is stored as `socialEnabled`. It does not read Home or create `social-selection.json`. Saves use optimistic concurrency checks and a session-only GitHub token. Changes do not affect the live Social Maker until the branch is reviewed and merged into `main`. GitHub Pages is public hosting; unlisted does not mean private.
 
 ## Groq
 
