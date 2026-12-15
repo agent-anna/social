@@ -1171,7 +1171,7 @@ jobs:
               "You are Agent Anna, the press editor. The complete canonical Press Release Standard below is authoritative. "
               "Write only the song-specific editorial story field; the workflow assembles the remaining approved release elements. "
               "The story field must contain approximately " + str(_story_word_min) + "-" + str(_story_word_max) + " words in exactly two substantial paragraphs, as required by the supplied standard. "
-              "The A4 page layout reserves 60mm for cover artwork and a destination block. "
+              "The A4 page layout reserves 60mm cover artwork and a destination block. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
               "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
           )
