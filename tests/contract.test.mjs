@@ -380,7 +380,7 @@ test("Songs Bible has exactly one evidence and radio-history entry for every roo
   assert.match(songsBible, /#### Verified song facts/);
   assert.match(songsBible, /#### Radio play history/);
   assert.match(songsBible, /#### Artist-approved editorial notes/);
-  assert.match(songsBible, /\\[verified\\].*YYYY-MM-DD/);
+  assert.match(songsBible, /\[verified\].*YYYY-MM-DD/);
   assert.match(groqWorkflow, /parse_song_bible_record/);
   assert.match(groqWorkflow, /verified_radio_plays/);
   assert.match(groqWorkflow, /Songs Bible verified radio-play history/);
