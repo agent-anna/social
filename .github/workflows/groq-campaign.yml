@@ -669,19 +669,23 @@ jobs:
           songs_bible_prompt = "\n\n".join(
               read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)
               for heading in (
-                  "1. One catalogue, one structured source",
-                  "4. Song facts and evidence - inside the same JSON",
-                  "5. Classification boundaries",
+                  "1. The two-source contract",
+                  "2. One entry for every song",
+                  "3. Evidence format - append, never guess",
+                  "4. How Social uses new radio history",
+                  "5. Catalogue maintenance and expansion",
+                  "6. Boundaries",
               )
           )
           if len(songs_bible_prompt) < 2500:
               raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
           songs_bible_rules_context = (
-              "SONGS BIBLE LAW: catalog.json is the only master source. Preserve exact titles and stable IDs. "
-              "Keep artist-confirmed sourceType separate from YouTube links, artwork and store listings; never infer "
-              "release class, rights or approval from those fields. Use only verified song facts in the record or supplied "
-              "source metadata. Unknown remains unknown. Never invent lyrics, genre, instruments, recording details, scenes "
-              "or events. socialEnabled alone controls Social Maker eligibility."
+              "TWO-SOURCE SONGS BIBLE LAW: root catalog.json owns song identity, exact titles, artwork, classification, destinations and Social eligibility. "
+              "bible/SONGS-BIBLE.md owns one evidence entry per catalogue ID, including verified song facts, artist-approved editorial notes and song-specific radio plays. "
+              "Read only the selected song entry. Use only [verified] rows with traceable source evidence; pending and disputed rows are not claims. "
+              "Use verified radio plays where relevant in social posts and the press story, but never imply endorsement, chart status, playlist placement, audience size or rights. "
+              "Preserve exact titles and stable IDs. Keep sourceType separate from YouTube links, artwork and store listings; never infer release class or rights. "
+              "Unknown remains unknown. Never invent lyrics, genre, instruments, recording details, scenes or events. socialEnabled alone controls Social Maker eligibility."
           )
           video_brief_context = (
               "VIDEO BRIEF LAW: Reels and Shorts are separate, complete, editable vertical 9:16 production briefs, not captions. "
