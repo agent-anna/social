@@ -111,6 +111,7 @@ test("the app reads both Social-owned Bibles and the shared Home catalogue", () 
   assert.ok(html.includes("agent-anna/home"));
   assert.ok(html.includes("data/social-selection.json"));
   assert.ok(html.includes("socialApprovedIds.has(song.id)"));
+  assert.match(html, /150\+ reported; reconciliation open/);
   const loadStart = html.indexOf("async function loadSources()");
   const loadEnd = html.indexOf("function resolveLegacyUrl", loadStart);
   const loadSource = html.slice(loadStart, loadEnd > loadStart ? loadEnd : loadStart + 6000);
@@ -344,6 +345,7 @@ test("Advanced Admin edits the shared Home catalogue and saves Social-only eligi
   assert.match(operatorAdmin, /session only|session/i);
   assert.match(operatorAdmin, /SAVE MASTER CATALOGUE TO HOME/);
   assert.match(operatorAdmin, /SAVE SOCIAL SELECTION/);
+  assert.match(operatorAdmin, /artist-stated catalogue is 150\+ songs/);
   assert.match(operatorAdmin, /USE IN SOCIAL/);
   assert.match(operatorAdmin, /This page is not linked from the public Social Maker/);
   assert.match(operatorAdmin, /name="robots" content="noindex,nofollow,noarchive"/);
