@@ -86,6 +86,19 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 ---
 
+
+
+### Additional catalogue maintenance laws
+
+- This is a living artist catalogue, not a frozen release snapshot. Additions and edits are expected every month.
+- YouTube-only, social-only, live recordings and other artist-approved material are normal selectable records. Social does not require, fetch, host or download song masters.
+- A downloadable master, release date or YouTube URL is not required as a condition of Social selection. Missing information stays unknown and never blocks a campaign by itself.
+- Research iTunes/Apple Music and the artist's official social/video posts when verifying original release dates or song-specific public facts. Record evidence and do not guess.
+- New artist-approved source categories remain selectable. Recommended sourceType examples include `licensed`, `youtube_only`, `official-release`, `social_only`, `live_recording` and `artist_material`. Preserve existing values.
+- Do not infer or rewrite the artist-confirmed `sourceType` from a YouTube URL, artwork URL or store listing. Preserve the artist-confirmed `sourceType` exactly unless the artist approves a change.
+- ID-121, **Anti Pop Rock (Invitation Only)**, remains distinct from ID-114, **Anti Pop Rocks (Invitation Only)**. Their Apple Music track IDs, collection IDs, artwork and release dates differ. Never merge these works.
+- The operator catalogue page changes only the `socialEnabled` flag in `catalog.json`. Missing means enabled; false excludes the song from Social campaigns without deleting it or changing Radio eligibility.
+
 ## Song-by-song catalogue entries
 
 The entries below are keyed to the matching stable IDs in the one root JSON. They are deliberately present even when no song-specific evidence has yet been entered.
