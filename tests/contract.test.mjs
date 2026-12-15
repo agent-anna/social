@@ -136,7 +136,10 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
   assert.match(groqWorkflow, /request_body = json\.dumps\(\{[\s\S]{0,150}"model": "qwen\/qwen3\.8-27b"/, "main campaign uses the available Qwen model with flattened structured values");
   assert.match(groqWorkflow, /repair_body = json\.dumps\(\{[\s\S]{0,150}"model": "qwen\/qwen3\.8-27b"/, "targeted repair uses the same available model");
-  assert.doesNotMatch(groqWorkflow, /openai\/gpt-oss-(?:20b|120b)/, "the exhausted GPT-OSS daily quota is not used by any generation stage");
+  assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses production GPT-OSS 120B");
+  assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses production GPT-OSS 120B");
+  assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "press copy remains on the separate Qwen model");
+  assert.ok(groqWorkflow.includes("SONGS BIBLE LAW: data/catalog.json is the only master source"));
   assert.ok(groqWorkflow.includes('"response_format": {"type": "json_object"}'), "main campaign uses JSON object mode and validates the returned fields locally");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota model");
   assert.ok(groqWorkflow.includes("def flatten_campaign_value(value):"), "nested video brief objects must be converted into editable text");
