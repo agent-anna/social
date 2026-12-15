@@ -138,6 +138,11 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses production GPT-OSS 120B");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "press copy remains on the separate Qwen model");
   assert.ok(groqWorkflow.includes("SONGS BIBLE LAW: data/catalog.json is the only master source"));
+  const titleNormalizerStart = groqWorkflow.indexOf("def normalize_title_spacing(");
+  const titleNormalizerEnd = groqWorkflow.indexOf("\\n          def clean_line", titleNormalizerStart);
+  const titleNormalizer = groqWorkflow.slice(titleNormalizerStart, titleNormalizerEnd);
+  assert.ok(titleNormalizer.includes("re.sub(title_pattern"), "title normalizer canonicalizes spacing with a bounded regex");
+  assert.ok(!titleNormalizer.includes("return normalize_title_spacing"), "title normalizer must not recurse into itself");
   assert.ok(groqWorkflow.includes('"response_format": {"type": "json_object"}'), "main campaign uses JSON object mode and validates the returned fields locally");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "qwen\/qwen3\.8-27b"/, "dedicated press story uses the separate high-quota model");
   assert.ok(groqWorkflow.includes("def flatten_campaign_value(value):"), "nested video brief objects must be converted into editable text");
