@@ -79,7 +79,9 @@ async function loadSources(){try{
  const loaded=[{path:CATALOG_PATH,source:catalogueItem.source},...await Promise.all(requiredPaths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}))];
  socialSelection=JSON.parse(sources[SELECTION_PATH].text);
  if(!Array.isArray(socialSelection.selectedSongIds))throw Error("Social operator selection file has no selectedSongIds array.");
- socialApprovedIds=new Set(socialSelection.selectedSongIds.map(String));\n const unknownApprovedIds=[...socialApprovedIds].filter(id=>!catalogue.songs.some(song=>song.id===id));\n if(unknownApprovedIds.length)throw Error("Social approval list contains IDs missing from the shared Home catalogue: "+unknownApprovedIds.join(", "));
+ socialApprovedIds=new Set(socialSelection.selectedSongIds.map(String));
+ const unknownApprovedIds=[...socialApprovedIds].filter(id=>!catalogue.songs.some(song=>song.id===id));
+ if(unknownApprovedIds.length)throw Error("Social approval list contains IDs missing from the shared Home catalogue: "+unknownApprovedIds.join(", "));
  const campaignBible=socialBibleText();
  if(!campaignBible.includes("# PART II — PRESS RELEASE STANDARD")||!campaignBible.includes("# PART III — PRESENTER AND SPOKEN AUDIO STANDARD"))throw Error("The Social Media Bible is missing its press or presenter standards.");
  if(!sources["bible/SONGS-BIBLE.md"].text.includes("strayd/core-catalog.json")||!sources["bible/SONGS-BIBLE.md"].text.includes("stable ID"))throw Error("The Songs Bible does not define the Social catalogue contract.");
