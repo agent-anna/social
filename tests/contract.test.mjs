@@ -115,6 +115,8 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(html.includes("bible/SONGS-BIBLE.md"));
   assert.ok(html.includes('"Press release destinations"')||html.includes("Press release destinations"));
   assert.ok(html.includes('const CATALOG_PATH="catalog.json"'));
+  assert.ok(html.includes("blob/main/catalog.json"));
+  assert.doesNotMatch(html, /data\/catalog\.json/);
   assert.ok(html.includes("validateSongBibleAgainstCatalogue"));
   assert.ok(!html.includes("agent-anna/home"));
   assert.ok(!html.includes("home-data/"));
