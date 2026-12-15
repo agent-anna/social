@@ -398,13 +398,13 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       "2. Authority and source of truth",
       "3. The campaign's psychological sequence",
       "2A. Verified international radio reach",
+      "6. Ethical promotional click psychology",
       "4B. Hashtag requirement - mandatory for publishable social copy",
       "5A. Daily originality across campaign dates - mandatory",
       "8. Spoken-readiness and later radio dialogue",
       "10. Visual identity"
     ].includes(name))
     .filter(name => !name.startsWith("LAW #") || [
-      "LAW #5 - ANNA IS A RADIO DJ",
       "LAW #8 - AI DISCOVERY OPTIMIZATION",
       "LAW #12 - THE MARTIN STRAYD MYTHOLOGY",
       "LAW #16 - MAXIMUM CONTENT REUSE",
@@ -412,7 +412,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       "LAW #19 - THE STRAYD SCENE IS THE DESTINATION"
     ].includes(name));
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const dailyOriginality = "DAILY ORIGINALITY LAW (condensed from Social Media Bible section 5A): Write every day's five core written platforms from a fresh song-specific angle and confirmed context. Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. Always apply the within-day originality gate. Shared verified factual anchors are allowed.";
+  const dailyOriginality = "DAILY ORIGINALITY LAW (condensed from Social Media Bible section 5A): Write every day's five core written platforms from a fresh song-specific angle and confirmed context. Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. Always apply the within-day originality gate. Shared verified factual anchors are allowed. Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims.";
   const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
   const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
   const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
