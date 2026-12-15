@@ -1179,10 +1179,12 @@ jobs:
               "Use verified song facts or clearly signposted open-ended title-led interpretation. Never invent lyrics, recording sound, instruments, production, collaborators, backstory, events, station names, countries, awards, charts or listener reactions. "
               "The story must explain why this particular song is today's feature; do not use generic filler or a one-line title observation. "
               "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
-              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
+              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\n" + press_anchor("Approved international radio fact")
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
-          approved_radio_reach = dash_clean(read_markdown_section(profile_path, "Verified world radio reach"))
+          approved_radio_reach = press_anchor("Approved international radio fact")
+          if not approved_artist_bio or not approved_radio_reach:
+              raise RuntimeError("Press release cannot continue without the exact approved artist biography and international radio fact.")
           press_brief = {
               "campaign": campaign_brief,
               "approved_artist_biography_verbatim": approved_artist_bio,
