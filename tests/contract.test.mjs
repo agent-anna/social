@@ -454,7 +454,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
-  assert.match(groqWorkflow, /social_context_bytes > 32000/);
+  assert.match(groqWorkflow, /social_context_bytes > 23500/);
   assert.ok(groqWorkflow.includes("Every manifest entry is a selector into the authoritative Bible."));
   assert.ok(groqWorkflow.includes("social_sections = [extract_social_section(name) for name in section_names]"));
   assert.ok(groqWorkflow.includes("voice_standard_context, songs_bible_prompt"));
