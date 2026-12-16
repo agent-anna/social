@@ -589,7 +589,7 @@ jobs:
           voice_standard_text = canonical_laws["voice_standard"]
           voice_standard_context = "\n\n".join(
               read_markdown_section(canonical_laws["voice_path"], heading)
-              for heading in ("Presenter identity",)
+              for heading in ("Presenter identity", "Spoken audio")
           )
           def extract_social_section(heading_name):
               rows = social_bible_text.splitlines()
@@ -658,8 +658,8 @@ jobs:
               raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
           social_laws_corpus = "\n\n".join(social_sections + [voice_standard_context, songs_bible_prompt])
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
-          if social_context_bytes > 32000:
-              raise RuntimeError("Selected Social Bible, Songs Bible and presenter-standard sections exceed the safe prompt budget; refine the Social config section map before calling Groq.")
+          if social_context_bytes > 23500:
+              raise RuntimeError("Selected Social Bible, Songs Bible and presenter-standard sections exceed the 23,500-byte campaign context budget; refine the Social config section map before calling Groq.")
           print("Groq loaded the selected Social Bible sections, complete presenter standard and Songs Bible rules:", social_context_bytes, "bytes.")
           laws_corpus = social_laws_corpus
           print("Platform psychology and every campaign rule are read from the selected Social Bible sections.")
