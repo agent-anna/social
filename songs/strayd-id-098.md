@@ -1,0 +1,30 @@
+# Travillen
+
+**Stable catalogue ID:** `STRAYD-ID-098`  
+**Artist:** Martin Strayd  
+**Master record:** [catalog.json](../catalog.json)
+
+---
+
+### SONG: STRAYD-ID-098 | Travillen
+
+**Catalogue artwork and online destinations:**
+- Stable catalogue ID: `STRAYD-ID-098`
+- Exact catalogue title: Travillen
+- Primary artwork: https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/be/2f/26/be2f2678-718f-bb44-068f-70fcab503e16/859717937020_cover.jpg/1000x1000bb.jpg
+- Artist catalogue portal: https://martinstrayd.github.io/artist/
+- Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
+- Apple Music: https://music.apple.com/us/album/travillen/1840933969?i=1840933972&uo=4
+
+**Metadata status:** These are source links copied from the Social master catalogue. A URL is a reference, not proof of a claim. Confirm the destination and its relevance before using it as campaign evidence.
+
+- Artist: Martin Strayd
+
+#### Verified song facts
+- [none] No song-specific verified editorial facts are recorded in this Bible yet.
+
+#### Radio play history
+- [none] No song-specific verified radio-play entries are recorded in this Social Bible yet.
+
+#### Artist-approved editorial notes
+- [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
