@@ -902,6 +902,16 @@ function stopVoicePreviewAudio(){
  const el=$("audioPreview");
  if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
 }
+let activePreviewSocket=null,previewRequestId=0,previewAudioObj=null,previewAudioBlobUrl=null;
+function stopVoicePreviewAudio(){
+ previewRequestId++;
+ if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Stopped");}catch{}}
+ activePreviewSocket=null;
+ if(previewAudioObj){try{previewAudioObj.pause();previewAudioObj.currentTime=0;}catch{}previewAudioObj=null;}
+ if(previewAudioBlobUrl){try{URL.revokeObjectURL(previewAudioBlobUrl);}catch{}previewAudioBlobUrl=null;}
+ const el=$("audioPreview");
+ if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
+}
 async function streamEdgePreview(text,voice,isCancelled=()=>false,delivery=deliverySettings(),statusId="ttsStatus"){
  const clean=speechText(text);
  if(!clean)throw Error("There is no text to speak.");
@@ -1003,6 +1013,43 @@ async function previewCampaignText(rawText,label,voiceOverride){
  await player.play();
  if(requestId!==previewRequestId){stopVoicePreviewAudio();throw Error("Preview stopped.");}
  $("ttsStatus").textContent="Playing Neural voice: "+voiceLabel+".";
+}
+function buildPlatformDefault(platformId,song,artist){
+ const title=(song?.title||"Untitled Track").trim();
+ const who=(artist||catalog?.artist||"Martin Strayd").trim();
+ const hook=((typeof clean==="function"&&$("angle"))?clean($("angle").value):"").trim()||((song?.promoStatus||song?.sourceType)||"Official release").trim();
+ const links=[song?.youtube,song?.liveAlbum,"https://radio.strayd.com/"].filter(Boolean);
+ const cleanTag=(s)=>String(s||"").replace(/[^A-Za-z0-9]/g,"");
+ const tagSong=cleanTag(title).slice(0,28)||"Track";
+ const tagArtist=cleanTag(who).slice(0,24)||"MartinStrayd";
+ switch(platformId){
+  case "youtube":
+   return who+" — "+title+" (Official Audio)\n\nListen to \""+title+"\" by "+who+". "+hook+".\n\nLinks & Catalogue:\n"+links.join("\n")+"\n\n#"+tagArtist+" #"+tagSong+" #OfficialAudio";
+  case "tiktok":
+   return title+" — "+who+". "+hook+" Hit play and save for your rotation. #"+tagArtist+" #"+tagSong+" #NewMusic";
+  case "instagram":
+   return who+" — \""+title+"\"\n"+hook+"\n\nFull track & links in bio.\n#"+tagArtist+" #"+tagSong+" #MusicRelease";
+  case "x":
+   return who+" — "+title+": "+hook+" "+links[0]+" #"+tagArtist+" #"+tagSong;
+  case "facebook":
+   return who+" presents \""+title+"\". "+hook+". Listen here: "+links[0]+" #"+tagArtist+" #"+tagSong;
+  case "linkedin":
+   return who+" releases \""+title+"\" — "+hook+". Explore the catalogue and links: "+links[0];
+  case "threads":
+   return title+" by "+who+" — "+hook+". "+links[0]+" #"+tagArtist+" #"+tagSong;
+  default:
+   return who+" — "+title+". "+hook+". "+links[0];
+ }
+}
+function makeText(p){
+ const id=(typeof p==="string")?p:(p?.id||"");
+ return buildPlatformDefault(id,selected,catalog?.artist);
+}
+function makeTitle(p){
+ const id=(typeof p==="string")?p:(p?.id||"");
+ const title=(selected?.title||"Untitled Track").trim();
+ const who=(catalog?.artist||"Martin Strayd").trim();
+ return id==="youtube"?(who+" — "+title+" (Official Audio)"):(who+" — "+title);
 }async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
  const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
