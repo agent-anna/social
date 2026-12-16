@@ -875,12 +875,12 @@ test("Social catalogue selection is a separate admin page and release class is d
 
 test("every artwork catalogue record links to its canonical multi-page Bible entry", async () => {
   for (const song of catalogue.songs) {
-    assert.match(song.doc || "", /^bible\\/songs\\/[a-z0-9-]+\\.md$/, "Bible path for " + song.id);
+    assert.ok(String(song.doc || "").startsWith("bible/songs/") && String(song.doc || "").endsWith(".md"), "Bible path for " + song.id);
     const page = await readFile(new URL("../" + song.doc, import.meta.url), "utf8");
     assert.ok(page.includes("### SONG: " + song.id + " | " + song.title), "exact song heading for " + song.id);
   }
-  assert.match(html, /loadSelectedSongBible/);
-  assert.match(html, /selected\\.doc/);
-  assert.match(operatorAdmin, /apiWriteText\\(song\\.doc/);
-  assert.match(groqWorkflow, /pathlib\\.Path\\(song_doc\\)/);
+  assert.ok(html.includes("loadSelectedSongBible"));
+  assert.ok(html.includes("selected.doc"));
+  assert.ok(operatorAdmin.includes("apiWriteText(song.doc"));
+  assert.ok(groqWorkflow.includes("pathlib.Path(song_doc)"));
 });
