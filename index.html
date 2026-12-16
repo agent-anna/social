@@ -892,124 +892,117 @@ function speakBrowserFallback(cleanText, locale, statusEl, chosenLabel){
   }
  });
 }
+let activePreviewSocket=null,previewRequestId=0,previewAudioObj=null,previewAudioBlobUrl=null;
+function stopVoicePreviewAudio(){
+ previewRequestId++;
+ if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Stopped");}catch{}}
+ activePreviewSocket=null;
+ if(previewAudioObj){try{previewAudioObj.pause();previewAudioObj.currentTime=0;}catch{}previewAudioObj=null;}
+ if(previewAudioBlobUrl){try{URL.revokeObjectURL(previewAudioBlobUrl);}catch{}previewAudioBlobUrl=null;}
+ const el=$("audioPreview");
+ if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
+}
 async function streamEdgePreview(text,voice,isCancelled=()=>false,delivery=deliverySettings(),statusId="ttsStatus"){
  const clean=speechText(text);
- if(!clean)throw Error('There is no text to speak.');
- if(clean.length>60000)throw Error('This text is too long for one preview. Split it into shorter pieces.');
- const locale=edgeVoiceList.find(v=>v.ShortName===voice)?.Locale||voice.split('-').slice(0,2).join('-')||'en-US';
+ if(!clean)throw Error("There is no text to speak.");
+ if(clean.length>60000)throw Error("This text is too long for one preview.");
+ if(!window.isSecureContext||!window.WebSocket)throw Error("Secure WebSocket connection is unavailable.");
  const status=$(statusId);
- if(!window.isSecureContext||!window.WebSocket){
-  return {mode:"speech",promise:speakBrowserFallback(clean,locale,status,voice)};
- }
- status.textContent="Connecting directly to Neural voice…";
+ if(status)status.textContent="Connecting to Microsoft Neural voice...";
  const version=await edgeFullVersion();
- if(isCancelled())throw Error('Preview stopped.');
+ if(isCancelled())throw Error("Preview stopped.");
  const gec=await edgeSecMsGec();
- if(isCancelled())throw Error('Preview stopped.');
+ if(isCancelled())throw Error("Preview stopped.");
  const connectionId=edgeRandomId();
  const params=new URLSearchParams({
   ConnectionId:connectionId,
-  'Ocp-Apim-Subscription-Key':'6A5AA1D4EAFF4E9FB37E23D68491D6F4',
-  'Sec-MS-GEC':gec,
-  'Sec-MS-GEC-Version':'2-'+version
+  "Ocp-Apim-Subscription-Key":"6A5AA1D4EAFF4E9FB37E23D68491D6F4",
+  "Sec-MS-GEC":gec,
+  "Sec-MS-GEC-Version":"2-"+version
  });
- const url='wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?'+params.toString();
+ const url="wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?"+params.toString();
+ const locale=edgeVoiceList.find(v=>v.ShortName===voice)?.Locale||voice.split("-").slice(0,2).join("-")||"en-US";
  const now=new Date().toString();
- const config=edgeFrame({'X-Timestamp':now,'Content-Type':'application/json; charset=utf-8','Path':'speech.config'},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:'audio-24khz-48kbitrate-mono-mp3'}}}}));
- const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+locale+'"><voice name="'+voice+'"><prosody rate="'+(delivery.rate||"+0%")+'" pitch="'+(delivery.pitch||"+0Hz")+'">'+edgeXml(clean)+'</prosody></voice></speak>';
- const content=edgeFrame({'X-Timestamp':now,'Content-Type':'application/ssml+xml','Path':'ssml','X-RequestId':connectionId},ssml);
- try{
-  const blob=await new Promise((resolve,reject)=>{
-   let settled=false,sawTurnEnd=false,parts=[],total=0,queue=Promise.resolve();
-   const ws=new WebSocket(url);activePreviewSocket=ws;ws.binaryType='arraybuffer';
-   const appendAudioBuffer=(buffer)=>{
-    const data=new DataView(buffer);
-    if(buffer.byteLength<2)return;
-    const headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
-    if(bodyStart<buffer.byteLength){
-     const body=new Uint8Array(buffer.slice(bodyStart));
-     parts.push(body);total+=body.length;
+ const config=edgeFrame({"X-Timestamp":now,"Content-Type":"application/json; charset=utf-8","Path":"speech.config"},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}}));
+ const ssml="<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\""+locale+"\"><voice name=\""+voice+"\"><prosody rate=\""+(delivery.rate||"+0%")+"\" pitch=\""+(delivery.pitch||"+0Hz")+"\">"+edgeXml(clean)+"</prosody></voice></speak>";
+ const content=edgeFrame({"X-Timestamp":now,"Content-Type":"application/ssml+xml","Path":"ssml","X-RequestId":connectionId},ssml);
+ return await new Promise((resolve,reject)=>{
+  let settled=false,parts=[],total=0,queue=Promise.resolve();
+  const ws=new WebSocket(url);activePreviewSocket=ws;ws.binaryType="arraybuffer";
+  const appendPart=(buf)=>{
+   const data=new DataView(buf);
+   if(buf.byteLength<2)return;
+   const headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
+   if(bodyStart<buf.byteLength){
+    const body=new Uint8Array(buf.slice(bodyStart));
+    parts.push(body);total+=body.length;
+   }
+  };
+  const finish=(err)=>{
+   if(settled)return;settled=true;clearTimeout(timer);
+   if(activePreviewSocket===ws)activePreviewSocket=null;
+   try{ws.close();}catch{}
+   if(err){reject(err);return;}
+   const audio=new Uint8Array(total);let offset=0;
+   for(const part of parts){audio.set(part,offset);offset+=part.length;}
+   if(audio.length<1000){reject(Error("Microsoft Neural voice returned no audio."));return;}
+   resolve(new Blob([audio],{type:"audio/mpeg"}));
+  };
+  const timer=setTimeout(()=>finish(Error("Voice preview timed out.")),25000);
+  ws.onopen=()=>{
+   if(settled)return;
+   if(status)status.textContent="Streaming Microsoft Neural voice...";
+   ws.send(config);ws.send(content);
+  };
+  ws.onmessage=event=>{
+   if(settled)return;
+   if(typeof event.data==="string"){
+    if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data)){
+     queue=queue.then(()=>finish());
     }
-   };
-   const finish=(err)=>{
-    if(settled)return;settled=true;clearTimeout(timer);
-    if(activePreviewSocket===ws)activePreviewSocket=null;
-    try{ws.close();}catch{}
-    if(err){reject(err);return;}
-    const audio=new Uint8Array(total);let offset=0;
-    for(const part of parts){audio.set(part,offset);offset+=part.length;}
-    if(audio.length<1000){reject(Error('The Neural voice service returned no playable audio.'));return;}
-    resolve(new Blob([audio],{type:'audio/mpeg'}));
-   };
-   const timer=setTimeout(()=>finish(Error('Live voice preview timed out.')),12000);
-   ws.onopen=()=>{
-    if(settled)return;
-    ws.send(config);ws.send(content);
-   };
-   ws.onmessage=event=>{
-    if(settled)return;
-    if(typeof event.data==='string'){
-     if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data)){
-      sawTurnEnd=true;
-      queue=queue.then(()=>finish());
-     }
-     return;
-    }
-    if(event.data instanceof ArrayBuffer){
-     queue=queue.then(()=>appendAudioBuffer(event.data));
-    }else if(event.data && typeof event.data.arrayBuffer==='function'){
-     queue=queue.then(()=>event.data.arrayBuffer()).then(buf=>appendAudioBuffer(buf)).catch(()=>finish(Error('Could not read the Neural audio response.')));
-    }
-   };
-   ws.onerror=()=>finish(Error('Neural voice connection failed.'));
-   ws.onclose=()=>{if(!settled)queue=queue.then(()=>{if(settled)return;if(sawTurnEnd||total>=1000)finish();else finish(Error('Neural voice stream closed early.'));});};
-  });
-  return {mode:"blob",blob:blob};
- }catch(wsErr){
-  if(isCancelled())throw wsErr;
-  return {mode:"speech",promise:speakBrowserFallback(clean,locale,status,voice)};
- }
+    return;
+   }
+   if(event.data instanceof ArrayBuffer){
+    queue=queue.then(()=>appendPart(event.data));
+   }else if(event.data&&typeof event.data.arrayBuffer==="function"){
+    queue=queue.then(()=>event.data.arrayBuffer()).then(buf=>appendPart(buf)).catch(()=>finish(Error("Could not read audio stream.")));
+   }
+  };
+  ws.onerror=()=>finish(Error("Neural voice WebSocket error."));
+  ws.onclose=()=>{if(!settled)queue=queue.then(()=>{if(settled)return;finish(Error(total?"Audio stream closed early.":"Connection closed with no audio."));});};
+ });
 }
-let activePreviewSocket=null,previewRequestId=0;
 async function previewCampaignText(rawText,label,voiceOverride){
  const voice=voiceOverride||$("voiceSelect").value,text=speechText(rawText);
  if(!voice)throw Error("Choose one global Neural voice.");
  if(!text)throw Error("There is no spoken text to preview.");
  const chosen=edgeVoiceList.find(v=>v.ShortName===voice);
- if(!chosen)throw Error("The selected voice is not in the loaded international voice catalogue. Reload the voice list.");
- const locale=chosen.Locale||voice.split('-').slice(0,2).join('-')||'en-US';
- const voiceLabel=voiceChoiceName(chosen)+" · "+voiceChoiceCountry(chosen);
+ if(!chosen)throw Error("Selected voice is not in the loaded voice list.");
+ stopVoicePreviewAudio();
  const requestId=++previewRequestId;
- $("ttsStatus").textContent="Testing "+voiceLabel+" · "+chosen.Gender+".";
- try{
-  const res=await streamEdgePreview(text,voice,()=>requestId!==previewRequestId);
-  if(requestId!==previewRequestId)return;
-  if(res && res.mode==="speech"){
-   await res.promise;
-   return;
+ const voiceLabel=voiceChoiceName(chosen)+" · "+voiceChoiceCountry(chosen)+" · "+chosen.Gender;
+ $("ttsStatus").textContent="Loading "+voiceLabel+"...";
+ const blob=await streamEdgePreview(text,voice,()=>requestId!==previewRequestId);
+ if(requestId!==previewRequestId)throw Error("Preview stopped.");
+ const url=URL.createObjectURL(blob);
+ previewAudioBlobUrl=url;
+ const player=new Audio(url);
+ previewAudioObj=player;
+ player.onended=()=>{
+  if(previewAudioObj===player){
+   $("ttsStatus").textContent="Finished playing "+voiceLabel+".";
+   stopVoicePreviewAudio();
   }
-  const blob=res && res.blob;
-  if(!blob || blob.size<1000){
-   await speakBrowserFallback(text,locale,$("ttsStatus"),voiceLabel);
-   return;
+ };
+ player.onerror=()=>{
+  if(previewAudioObj===player){
+   $("ttsStatus").textContent="Audio playback error for "+voiceLabel+".";
+   stopVoicePreviewAudio();
   }
-  if(previewUrl)URL.revokeObjectURL(previewUrl);
-  previewUrl=URL.createObjectURL(blob);
-  const audio=$("audioPreview");
-  audio.muted=false;
-  audio.volume=1;
-  audio.src=previewUrl;
-  try{
-   await audio.play();
-   $("ttsStatus").textContent="Playing selected Neural voice: "+voiceLabel+".";
-  }catch(playErr){
-   await speakBrowserFallback(text,locale,$("ttsStatus"),voiceLabel);
-  }
- }catch(e){
-  if(requestId===previewRequestId){
-   await speakBrowserFallback(text,locale,$("ttsStatus"),voiceLabel);
-  }
- }
+ };
+ await player.play();
+ if(requestId!==previewRequestId){stopVoicePreviewAudio();throw Error("Preview stopped.");}
+ $("ttsStatus").textContent="Playing Neural voice: "+voiceLabel+".";
 }async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
  const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
