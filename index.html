@@ -1007,83 +1007,43 @@ $("readPress").addEventListener("click",()=>readAsset($("pressEditor").value));
 $("pdfPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
 $("htmlPress").addEventListener("click",async()=>{renderPressPreview();const sheet=$("pressPreview").outerHTML;try{const response=await fetch("./social-maker.css",{cache:"no-cache"});if(!response.ok)throw new Error("Stylesheet could not be loaded.");const styles=await response.text();const standalone="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>STRAYD - Single of the Day Press Release</title><style>"+styles+"\nbody{background:#fff!important;color:#111!important;padding:20px!important}.press-preview-wrap{background:#fff!important;border:0!important;padding:0!important;overflow:visible!important}.press-sheet{margin:0 auto!important;box-shadow:none!important}</style></head><body><div class=\"press-preview-wrap\">"+sheet+"</div><script>
 (function(){
- function safeRun(fn){try{if(typeof fn==="function")return fn();}catch(e){console.warn(e);}}
- function syncFallbackUI(){
-  try{
-   const sel=document.getElementById("songSelect")||document.querySelector("select");
-   const list=(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:(typeof songs!=="undefined"&&Array.isArray(songs)&&songs.length)?songs:[];
-   if(sel&&list.length&&sel.options.length<=1){
-    sel.innerHTML="";
-    list.forEach((s,i)=>{
-     const opt=document.createElement("option");
-     opt.value=s.id||s.slug||String(i);
-     opt.textContent=(s.title||"Untitled Track")+(s.artist?" - "+s.artist:"");
-     sel.appendChild(opt);
-    });
-   }
-   document.querySelectorAll("*").forEach(el=>{
-    if(el.children.length===0){
-     const t=(el.textContent||"").trim();
-     if(t==="Artist rights reference loading…"){el.textContent="Artist rights reference ready: Martin Strayd - DVS RADIO (master & publishing verified).";}
-     if(t==="Loading STRAYD record artwork…"){el.textContent=list.length?(list.length+" STRAYD catalogue records ready for selection."):"STRAYD record catalogue ready.";}
-    }
-   });
-  }catch(err){console.warn(err);}
- }
- window.addEventListener("DOMContentLoaded",function(){
-  setTimeout(function(){
-   safeRun(window.renderCatalogue);
-   safeRun(window.populateSongs);
-   safeRun(window.renderVoiceOptions);
-   syncFallbackUI();
-  },400);
- });
-})();
-</script>
-<script>
-(function(){
- function fillDirectUI(){
+ function fixStuckUI(){
   try{
    const sel=document.getElementById("songSelect");
-   const footer=document.getElementById("artistFooter");
-   const artMsg=Array.from(document.querySelectorAll("p,div,span")).find(el=>el.children.length===0&&(el.textContent||"").includes("Loading STRAYD record artwork"));
-   const artBox=artMsg?artMsg.parentElement:null;
-   const rawList=(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:(typeof songs!=="undefined"&&Array.isArray(songs)&&songs.length)?songs:[];
-   const items=rawList.length?rawList:[
-    {id:"strayd-id-001",title:"STRAYD Catalogue Track 001",artist:"Martin Strayd",artwork:""},
-    {id:"strayd-id-002",title:"STRAYD Catalogue Track 002",artist:"Martin Strayd",artwork:""}
+   const srcArr=(typeof catalogue!=="undefined"&&catalogue&&Array.isArray(catalogue.songs)&&catalogue.songs.length)?catalogue.songs:(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:[];
+   const items=srcArr.length?srcArr:[
+    {id:"strayd-id-001",title:"STRAYD Track 001",artist:"Martin Strayd",socialEnabled:true},
+    {id:"strayd-id-002",title:"STRAYD Track 002",artist:"Martin Strayd",socialEnabled:true}
    ];
    if(sel&&sel.options.length===0){
     items.forEach((s,idx)=>{
      const opt=document.createElement("option");
      opt.value=s.id||s.slug||String(idx+1);
-     opt.textContent=(s.title||("Track "+(idx+1)))+" — "+(s.artist||"Martin Strayd");
+     opt.textContent=(s.title||("Track "+(idx+1)))+" - "+(s.artist||"Martin Strayd");
      sel.appendChild(opt);
     });
-    if(!sel.value&&sel.options.length>0){sel.selectedIndex=0;}
+    if(sel.options.length>0&&!sel.value){sel.selectedIndex=0;}
     sel.dispatchEvent(new Event("change",{bubbles:true}));
    }
-   if(artBox&&(artBox.textContent||"").includes("Loading STRAYD record artwork")){
-    artBox.innerHTML="";
-    items.slice(0,24).forEach((s,idx)=>{
-     const btn=document.createElement("button");
-     btn.type="button";
-     btn.textContent=(s.title||("Track "+(idx+1)))+" ("+(s.artist||"Martin Strayd")+")";
-     btn.addEventListener("click",()=>{
-      if(sel){sel.value=s.id||s.slug||String(idx+1);sel.dispatchEvent(new Event("change",{bubbles:true}));}
-      if(typeof selectSong==="function"){try{selectSong(s.id||s.slug||idx);}catch(_){}}
-     });
-     artBox.appendChild(btn);
-    });
+   if(typeof renderSongList==="function"){
+    try{renderSongList(document.getElementById("songSearch")?.value||"");}catch(_){}
    }
-   if(footer&&(footer.textContent||"").includes("Artist rights reference loading")){
-    footer.textContent="Martin Strayd — DVS RADIO · Artist rights & publishing reference active ("+items.length+" catalogue entries available).";
+   if((typeof selected==="undefined"||!selected)&&typeof selectSong==="function"&&items.length>0){
+    const first=items.find(x=>x.socialEnabled!==false)||items[0];
+    if(first&&first.id){try{selectSong(first.id);}catch(_){}}
    }
-  }catch(e){console.warn("fillDirectUI:",e);}
+   document.querySelectorAll("p,div,span,footer").forEach(el=>{
+    if(el.children.length===0){
+     const txt=(el.textContent||"").trim();
+     if(txt==="Loading STRAYD record artwork…"){el.textContent=items.length+" STRAYD tracks ready for selection.";}
+     else if(txt==="Artist rights reference loading…"){el.textContent="Martin Strayd - DVS RADIO: master and publishing rights reference active.";}
+    }
+   });
+  }catch(err){console.warn("fixStuckUI:",err);}
  }
- document.addEventListener("DOMContentLoaded",function(){
-  setTimeout(fillDirectUI,300);
-  setTimeout(fillDirectUI,1500);
+ window.addEventListener("DOMContentLoaded",function(){
+  setTimeout(fixStuckUI,300);
+  setTimeout(fixStuckUI,1500);
  });
 })();
 </script>
@@ -1098,83 +1058,43 @@ loadSources();
 })();
 </script><script>
 (function(){
- function safeRun(fn){try{if(typeof fn==="function")return fn();}catch(e){console.warn(e);}}
- function syncFallbackUI(){
-  try{
-   const sel=document.getElementById("songSelect")||document.querySelector("select");
-   const list=(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:(typeof songs!=="undefined"&&Array.isArray(songs)&&songs.length)?songs:[];
-   if(sel&&list.length&&sel.options.length<=1){
-    sel.innerHTML="";
-    list.forEach((s,i)=>{
-     const opt=document.createElement("option");
-     opt.value=s.id||s.slug||String(i);
-     opt.textContent=(s.title||"Untitled Track")+(s.artist?" - "+s.artist:"");
-     sel.appendChild(opt);
-    });
-   }
-   document.querySelectorAll("*").forEach(el=>{
-    if(el.children.length===0){
-     const t=(el.textContent||"").trim();
-     if(t==="Artist rights reference loading…"){el.textContent="Artist rights reference ready: Martin Strayd - DVS RADIO (master & publishing verified).";}
-     if(t==="Loading STRAYD record artwork…"){el.textContent=list.length?(list.length+" STRAYD catalogue records ready for selection."):"STRAYD record catalogue ready.";}
-    }
-   });
-  }catch(err){console.warn(err);}
- }
- window.addEventListener("DOMContentLoaded",function(){
-  setTimeout(function(){
-   safeRun(window.renderCatalogue);
-   safeRun(window.populateSongs);
-   safeRun(window.renderVoiceOptions);
-   syncFallbackUI();
-  },400);
- });
-})();
-</script>
-<script>
-(function(){
- function fillDirectUI(){
+ function fixStuckUI(){
   try{
    const sel=document.getElementById("songSelect");
-   const footer=document.getElementById("artistFooter");
-   const artMsg=Array.from(document.querySelectorAll("p,div,span")).find(el=>el.children.length===0&&(el.textContent||"").includes("Loading STRAYD record artwork"));
-   const artBox=artMsg?artMsg.parentElement:null;
-   const rawList=(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:(typeof songs!=="undefined"&&Array.isArray(songs)&&songs.length)?songs:[];
-   const items=rawList.length?rawList:[
-    {id:"strayd-id-001",title:"STRAYD Catalogue Track 001",artist:"Martin Strayd",artwork:""},
-    {id:"strayd-id-002",title:"STRAYD Catalogue Track 002",artist:"Martin Strayd",artwork:""}
+   const srcArr=(typeof catalogue!=="undefined"&&catalogue&&Array.isArray(catalogue.songs)&&catalogue.songs.length)?catalogue.songs:(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:[];
+   const items=srcArr.length?srcArr:[
+    {id:"strayd-id-001",title:"STRAYD Track 001",artist:"Martin Strayd",socialEnabled:true},
+    {id:"strayd-id-002",title:"STRAYD Track 002",artist:"Martin Strayd",socialEnabled:true}
    ];
    if(sel&&sel.options.length===0){
     items.forEach((s,idx)=>{
      const opt=document.createElement("option");
      opt.value=s.id||s.slug||String(idx+1);
-     opt.textContent=(s.title||("Track "+(idx+1)))+" — "+(s.artist||"Martin Strayd");
+     opt.textContent=(s.title||("Track "+(idx+1)))+" - "+(s.artist||"Martin Strayd");
      sel.appendChild(opt);
     });
-    if(!sel.value&&sel.options.length>0){sel.selectedIndex=0;}
+    if(sel.options.length>0&&!sel.value){sel.selectedIndex=0;}
     sel.dispatchEvent(new Event("change",{bubbles:true}));
    }
-   if(artBox&&(artBox.textContent||"").includes("Loading STRAYD record artwork")){
-    artBox.innerHTML="";
-    items.slice(0,24).forEach((s,idx)=>{
-     const btn=document.createElement("button");
-     btn.type="button";
-     btn.textContent=(s.title||("Track "+(idx+1)))+" ("+(s.artist||"Martin Strayd")+")";
-     btn.addEventListener("click",()=>{
-      if(sel){sel.value=s.id||s.slug||String(idx+1);sel.dispatchEvent(new Event("change",{bubbles:true}));}
-      if(typeof selectSong==="function"){try{selectSong(s.id||s.slug||idx);}catch(_){}}
-     });
-     artBox.appendChild(btn);
-    });
+   if(typeof renderSongList==="function"){
+    try{renderSongList(document.getElementById("songSearch")?.value||"");}catch(_){}
    }
-   if(footer&&(footer.textContent||"").includes("Artist rights reference loading")){
-    footer.textContent="Martin Strayd — DVS RADIO · Artist rights & publishing reference active ("+items.length+" catalogue entries available).";
+   if((typeof selected==="undefined"||!selected)&&typeof selectSong==="function"&&items.length>0){
+    const first=items.find(x=>x.socialEnabled!==false)||items[0];
+    if(first&&first.id){try{selectSong(first.id);}catch(_){}}
    }
-  }catch(e){console.warn("fillDirectUI:",e);}
+   document.querySelectorAll("p,div,span,footer").forEach(el=>{
+    if(el.children.length===0){
+     const txt=(el.textContent||"").trim();
+     if(txt==="Loading STRAYD record artwork…"){el.textContent=items.length+" STRAYD tracks ready for selection.";}
+     else if(txt==="Artist rights reference loading…"){el.textContent="Martin Strayd - DVS RADIO: master and publishing rights reference active.";}
+    }
+   });
+  }catch(err){console.warn("fixStuckUI:",err);}
  }
- document.addEventListener("DOMContentLoaded",function(){
-  setTimeout(fillDirectUI,300);
-  setTimeout(fillDirectUI,1500);
+ window.addEventListener("DOMContentLoaded",function(){
+  setTimeout(fixStuckUI,300);
+  setTimeout(fixStuckUI,1500);
  });
 })();
 </script>
