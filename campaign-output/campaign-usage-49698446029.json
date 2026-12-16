@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "date": "2026-12-16",
+      "run_id": "49698446029",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 5643,
+      "completion_tokens": 1471,
+      "total_tokens": 7114,
+      "generation_ms": 3059
+    }
+  ]
+}
