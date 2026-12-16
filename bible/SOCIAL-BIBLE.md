@@ -521,7 +521,7 @@ The five core written campaign outputs are TikTok, Instagram feed, X, Facebook a
 - Instagram: maximum 2,200 characters; maximum 5 hashtags.
 - Facebook: maximum 63,206 characters; maximum 5 hashtags.
 - YouTube Video: maximum 5,000 characters; maximum 5 hashtags.
-- YouTube Video description length: target 4,200-4,800 characters including spaces and hashtags; hard minimum 3,800; never exceed 5,000. Use the available space for useful, verified song story, artist, radio, campaign, discovery and listening context. Do not pad, repeat or invent.
+- YouTube Video description length: target 250-1,200 characters including spaces and hashtags; hard minimum 1; never exceed 5,000. Keep copy clear, verified, and concise without padding.
 - Instagram Reels: maximum 2,200 characters; maximum 5 hashtags. This is the caption limit.
 - YouTube Shorts: maximum 5,000 characters; maximum 5 hashtags. This is the description limit.
 - YouTube Shorts title: maximum 100 characters; no hashtags.
