@@ -1,4 +1,4 @@
-name: STRAYD Free International Voice MP3
+﻿name: STRAYD Free International Voice MP3
 
 on:
   workflow_dispatch:
@@ -117,7 +117,7 @@ jobs:
           import edge_tts
 
           text = os.environ.get("TTS_TEXT", "").strip()
-          text = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)
+          text = re.sub(r"\bSTRAYD\b", "Strayed", text, flags=re.IGNORECASE)`n          text = re.sub(r"\bVeg Anna\b", "Vegch Anna", text, flags=re.IGNORECASE)
           voice = os.environ.get("TTS_VOICE", "").strip()
           rate = os.environ.get("TTS_RATE", "+0%").strip()
           pitch = os.environ.get("TTS_PITCH", "+0Hz").strip()
@@ -130,6 +130,10 @@ jobs:
           if len(text) > 60000:
               raise SystemExit("Text is too long for one generation. Split it into shorter sections.")
           out = Path("generated-audio") / f"{name}.mp3"
+          gh_out = os.environ.get("GITHUB_OUTPUT", "")
+          if gh_out:
+              with open(gh_out, "a", encoding="utf-8") as gf:
+                  gf.write(f"mp3_path={out.as_posix()}\n")
           out.parent.mkdir(parents=True, exist_ok=True)
 
           async def generate_with_retry(text, voice, rate, pitch, target, label):
@@ -203,7 +207,7 @@ jobs:
               for item in jobs:
                   label = re.sub(r"[^A-Za-z0-9_-]+", "_", str(item.get("filename", "STRAYD_AUDIO"))).strip("_") or "STRAYD_AUDIO"
                   content = str(item.get("text", "")).strip()
-                  content = re.sub(r"\bSTRAYD\b", "Strayed", content, flags=re.IGNORECASE)
+                  content = re.sub(r"\bSTRAYD\b", "Strayed", content, flags=re.IGNORECASE)`n                  content = re.sub(r"\bVeg Anna\b", "Vegch Anna", content, flags=re.IGNORECASE)
                   if not content:
                       continue
                   if len(content) > 60000:
@@ -235,3 +239,4 @@ jobs:
           name: strayd-mp3-output
           path: generated-audio/STRAYD_CAMPAIGN_MP3S.zip
           retention-days: 1
+
