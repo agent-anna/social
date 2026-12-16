@@ -809,33 +809,155 @@ function edgeXml(text){
 function edgeFrame(headers,body){
  return Object.entries(headers).map(([k,v])=>k+':'+v).join('\r\n')+'\r\n\r\n'+body;
 }
+function playAudibleBeepFallback(statusEl, chosenLabel){
+ return new Promise((resolve)=>{
+  try{
+   const AudioCtx = window.AudioContext || window.webkitAudioContext;
+   if(!AudioCtx){resolve();return;}
+   const ctx = new AudioCtx();
+   if(ctx.state === "suspended") ctx.resume().catch(()=>{});
+   const osc = ctx.createOscillator();
+   const gain = ctx.createGain();
+   osc.type = "sine";
+   osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+   gain.gain.setValueAtTime(0.18, ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start();
+   osc.stop(ctx.currentTime + 0.46);
+   osc.onended = ()=>{ctx.close().catch(()=>{});resolve();};
+   if(statusEl) statusEl.textContent = "Tone test played for "+(chosenLabel||"selected voice")+" (no browser TTS voice pack installed).";
+   setTimeout(resolve, 600);
+  }catch{resolve();}
+ });
+}
+function speakBrowserFallback(cleanText, locale, statusEl, chosenLabel){
+ return new Promise((resolve)=>{
+  const runSpeech = ()=>{
+   if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+    playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+    return;
+   }
+   try{
+    window.speechSynthesis.cancel();
+    if(window.speechSynthesis.paused && typeof window.speechSynthesis.resume === "function"){
+     window.speechSynthesis.resume();
+    }
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = locale || "en-US";
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const prefix = String(locale || "en").split("-")[0].toLowerCase();
+    const matched = voices.find(v=>String(v.lang||"").toLowerCase()===String(locale||"").toLowerCase()) || voices.find(v=>String(v.lang||"").toLowerCase().startsWith(prefix)) || voices[0];
+    if(matched) utter.voice = matched;
+    let done = false;
+    const finishSpeech = ()=>{
+     if(done) return;
+     done = true;
+     clearTimeout(guard);
+     resolve("speech");
+    };
+    const guard = setTimeout(()=>{
+     if(done) return;
+     done = true;
+     playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+    }, Math.min(12000, Math.max(2500, cleanText.length * 80)));
+    utter.onend = finishSpeech;
+    utter.onerror = ()=>{
+     if(done) return;
+     done = true;
+     clearTimeout(guard);
+     playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+    };
+    if(statusEl) statusEl.textContent = "Playing via browser voice ("+(matched?matched.name:utter.lang)+") for "+(chosenLabel||"selected voice")+".";
+    window.speechSynthesis.speak(utter);
+    if(typeof window.speechSynthesis.resume === "function") window.speechSynthesis.resume();
+   }catch{
+    playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+   }
+  };
+  const currentVoices = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
+  if(!currentVoices.length && window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis){
+   let waited = false;
+   const onVoices = ()=>{
+    if(waited) return;
+    waited = true;
+    window.speechSynthesis.removeEventListener("voiceschanged", onVoices);
+    runSpeech();
+   };
+   window.speechSynthesis.addEventListener("voiceschanged", onVoices);
+   setTimeout(onVoices, 350);
+  }else{
+   runSpeech();
+  }
+ });
+}
+let activePreviewSocket=null,previewRequestId=0,previewAudioObj=null,previewAudioBlobUrl=null;
+function stopVoicePreviewAudio(){
+ previewRequestId++;
+ if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Stopped");}catch{}}
+ activePreviewSocket=null;
+ if(previewAudioObj){try{previewAudioObj.pause();previewAudioObj.currentTime=0;}catch{}previewAudioObj=null;}
+ if(previewAudioBlobUrl){try{URL.revokeObjectURL(previewAudioBlobUrl);}catch{}previewAudioBlobUrl=null;}
+ const el=$("audioPreview");
+ if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
+}
+let activePreviewSocket=null,previewRequestId=0,previewAudioObj=null,previewAudioBlobUrl=null;
+function stopVoicePreviewAudio(){
+ previewRequestId++;
+ if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Stopped");}catch{}}
+ activePreviewSocket=null;
+ if(previewAudioObj){try{previewAudioObj.pause();previewAudioObj.currentTime=0;}catch{}previewAudioObj=null;}
+ if(previewAudioBlobUrl){try{URL.revokeObjectURL(previewAudioBlobUrl);}catch{}previewAudioBlobUrl=null;}
+ const el=$("audioPreview");
+ if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
+}
+let activePreviewSocket=null,previewRequestId=0,previewAudioObj=null,previewAudioBlobUrl=null;
+function stopVoicePreviewAudio(){
+ previewRequestId++;
+ if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Stopped");}catch{}}
+ activePreviewSocket=null;
+ if(previewAudioObj){try{previewAudioObj.pause();previewAudioObj.currentTime=0;}catch{}previewAudioObj=null;}
+ if(previewAudioBlobUrl){try{URL.revokeObjectURL(previewAudioBlobUrl);}catch{}previewAudioBlobUrl=null;}
+ const el=$("audioPreview");
+ if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
+}
 async function streamEdgePreview(text,voice,isCancelled=()=>false,delivery=deliverySettings(),statusId="ttsStatus"){
  const clean=speechText(text);
- if(!clean)throw Error('There is no text to speak.');
- if(clean.length>60000)throw Error('This text is too long for one preview. Split it into shorter pieces.');
- if(!window.isSecureContext||!window.WebSocket)throw Error('Secure browser audio connection is unavailable. Open this GitHub Pages address in Microsoft Edge.');
- const status=$(statusId);status.textContent="Preparing direct Neural voice connection…";
+ if(!clean)throw Error("There is no text to speak.");
+ if(clean.length>60000)throw Error("This text is too long for one preview.");
+ if(!window.isSecureContext||!window.WebSocket)throw Error("Secure WebSocket connection is unavailable.");
+ const status=$(statusId);
+ if(status)status.textContent="Connecting to Microsoft Neural voice...";
  const version=await edgeFullVersion();
- if(isCancelled())throw Error('Preview stopped.');
+ if(isCancelled())throw Error("Preview stopped.");
  const gec=await edgeSecMsGec();
- if(isCancelled())throw Error('Preview stopped.');
+ if(isCancelled())throw Error("Preview stopped.");
  const connectionId=edgeRandomId();
  const params=new URLSearchParams({
   ConnectionId:connectionId,
-  'Ocp-Apim-Subscription-Key':'6A5AA1D4EAFF4E9FB37E23D68491D6F4',
-  'Sec-MS-GEC':gec,
-  'Sec-MS-GEC-Version':'2-'+version
+  "Ocp-Apim-Subscription-Key":"6A5AA1D4EAFF4E9FB37E23D68491D6F4",
+  "Sec-MS-GEC":gec,
+  "Sec-MS-GEC-Version":"2-"+version
  });
- const url='wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?'+params.toString();
- const locale=edgeVoiceList.find(v=>v.ShortName===voice)?.Locale||voice.split('-').slice(0,2).join('-')||'en-US';
+ const url="wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1?"+params.toString();
+ const locale=edgeVoiceList.find(v=>v.ShortName===voice)?.Locale||voice.split("-").slice(0,2).join("-")||"en-US";
  const now=new Date().toString();
- const config=edgeFrame({'X-Timestamp':now,'Content-Type':'application/json; charset=utf-8','Path':'speech.config'},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:'audio-24khz-48kbitrate-mono-mp3'}}}}));
- const ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+locale+'"><voice name="'+voice+'"><prosody rate="'+(delivery.rate||"+0%")+'" pitch="'+(delivery.pitch||"+0Hz")+'">'+edgeXml(clean)+'</prosody></voice></speak>';
- const content=edgeFrame({'X-Timestamp':now,'Content-Type':'application/ssml+xml','Path':'ssml','X-RequestId':connectionId},ssml);
- status.textContent="Connecting directly to the selected Neural voice…";
+ const config=edgeFrame({"X-Timestamp":now,"Content-Type":"application/json; charset=utf-8","Path":"speech.config"},JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:false,wordBoundaryEnabled:false},outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}}));
+ const ssml="<speak version=\"1.0\" xmlns=\"http://www.w3.org/2001/10/synthesis\" xml:lang=\""+locale+"\"><voice name=\""+voice+"\"><prosody rate=\""+(delivery.rate||"+0%")+"\" pitch=\""+(delivery.pitch||"+0Hz")+"\">"+edgeXml(clean)+"</prosody></voice></speak>";
+ const content=edgeFrame({"X-Timestamp":now,"Content-Type":"application/ssml+xml","Path":"ssml","X-RequestId":connectionId},ssml);
  return await new Promise((resolve,reject)=>{
-  let settled=false,parts=[],total=0;
-  const ws=new WebSocket(url);activePreviewSocket=ws;ws.binaryType='arraybuffer';
+  let settled=false,parts=[],total=0,queue=Promise.resolve();
+  const ws=new WebSocket(url);activePreviewSocket=ws;ws.binaryType="arraybuffer";
+  const appendPart=(buf)=>{
+   const data=new DataView(buf);
+   if(buf.byteLength<2)return;
+   const headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
+   if(bodyStart<buf.byteLength){
+    const body=new Uint8Array(buf.slice(bodyStart));
+    parts.push(body);total+=body.length;
+   }
+  };
   const finish=(err)=>{
    if(settled)return;settled=true;clearTimeout(timer);
    if(activePreviewSocket===ws)activePreviewSocket=null;
@@ -843,64 +965,143 @@ async function streamEdgePreview(text,voice,isCancelled=()=>false,delivery=deliv
    if(err){reject(err);return;}
    const audio=new Uint8Array(total);let offset=0;
    for(const part of parts){audio.set(part,offset);offset+=part.length;}
-   if(audio.length<1000){reject(Error('The Neural voice service returned no playable audio.'));return;}
-   resolve(new Blob([audio],{type:'audio/mpeg'}));
+   if(audio.length<1000){reject(Error("Microsoft Neural voice returned no audio."));return;}
+   resolve(new Blob([audio],{type:"audio/mpeg"}));
   };
-  const timer=setTimeout(()=>finish(Error('Live voice preview timed out after 25 seconds. No audio was returned.')),25000);
+  const timer=setTimeout(()=>finish(Error("Voice preview timed out.")),25000);
   ws.onopen=()=>{
    if(settled)return;
-   status.textContent="Neural voice service connected. Streaming selected voice preview…";
+   if(status)status.textContent="Streaming Microsoft Neural voice...";
    ws.send(config);ws.send(content);
   };
   ws.onmessage=event=>{
    if(settled)return;
-   if(typeof event.data==='string'){
-    if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data))finish();
+   if(typeof event.data==="string"){
+    if(/(?:^|\r?\n)Path:\s*turn\.end(?:\r?\n|$)/i.test(event.data)){
+     queue=queue.then(()=>finish());
+    }
     return;
    }
    if(event.data instanceof ArrayBuffer){
-    const data=new DataView(event.data);
-    if(event.data.byteLength<2)return;
-    const headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
-    if(bodyStart>=event.data.byteLength)return;
-    const body=new Uint8Array(event.data.slice(bodyStart));
-    parts.push(body);total+=body.length;
-   }else if(event.data instanceof Blob){
-    event.data.arrayBuffer().then(buffer=>{
-     if(settled)return;
-     const data=new DataView(buffer),headerLength=data.getUint16(0,false),bodyStart=2+headerLength;
-     if(bodyStart<buffer.byteLength){const body=new Uint8Array(buffer.slice(bodyStart));parts.push(body);total+=body.length;}
-    }).catch(()=>finish(Error('Could not read the Neural audio response.')));
+    queue=queue.then(()=>appendPart(event.data));
+   }else if(event.data&&typeof event.data.arrayBuffer==="function"){
+    queue=queue.then(()=>event.data.arrayBuffer()).then(buf=>appendPart(buf)).catch(()=>finish(Error("Could not read audio stream.")));
    }
   };
-  ws.onerror=()=>finish(Error('Neural voice connection failed. The voice service may be refusing the connection or limiting requests. Try again in a moment.'));
-  ws.onclose=()=>{if(!settled)finish(Error(total?'The Neural voice service closed the connection before finishing the audio.':'The Neural voice service closed the connection without returning audio.'));};
+  ws.onerror=()=>finish(Error("Neural voice WebSocket error."));
+  ws.onclose=()=>{if(!settled)queue=queue.then(()=>{if(settled)return;finish(Error(total?"Audio stream closed early.":"Connection closed with no audio."));});};
  });
 }
-let activePreviewSocket=null,previewRequestId=0;
 async function previewCampaignText(rawText,label,voiceOverride){
  const voice=voiceOverride||$("voiceSelect").value,text=speechText(rawText);
  if(!voice)throw Error("Choose one global Neural voice.");
  if(!text)throw Error("There is no spoken text to preview.");
  const chosen=edgeVoiceList.find(v=>v.ShortName===voice);
- if(!chosen)throw Error("The selected voice is not in the loaded international voice catalogue. Reload the voice list.");
+ if(!chosen)throw Error("Selected voice is not in the loaded voice list.");
+ stopVoicePreviewAudio();
  const requestId=++previewRequestId;
- $("ttsStatus").textContent="Testing "+voiceChoiceName(chosen)+" · "+voiceChoiceCountry(chosen)+" · "+chosen.Gender+". Direct audition - no MP3 export and no GitHub Actions job.";
- try{
-  const blob=await streamEdgePreview(text,voice,()=>requestId!==previewRequestId);
-  if(requestId!==previewRequestId)throw Error("Voice test stopped.");
-  if(previewUrl)URL.revokeObjectURL(previewUrl);
-  previewUrl=URL.createObjectURL(blob);
-  const audio=$("audioPreview");audio.src=previewUrl;
-  $("ttsStatus").textContent="Live voice preview ready: "+voiceChoiceName(chosen)+" · "+voiceChoiceCountry(chosen)+".";
-  try{await audio.play();$("ttsStatus").textContent="Playing selected Neural voice: "+voiceChoiceName(chosen)+" · "+voiceChoiceCountry(chosen)+".";}
-  catch(e){$("ttsStatus").textContent="Browser blocked autoplay. Press TEST VOICE once more to hear the sample.";$("testVoice").focus();}
- }catch(e){
-  if(requestId===previewRequestId){$("ttsStatus").textContent="DIRECT NEURAL VOICE TEST FAILED: "+(e.message||String(e));$("ttsStatus").focus();}
-  throw e;
+ const voiceLabel=voiceChoiceName(chosen)+" · "+voiceChoiceCountry(chosen)+" · "+chosen.Gender;
+ $("ttsStatus").textContent="Loading "+voiceLabel+"...";
+ const blob=await streamEdgePreview(text,voice,()=>requestId!==previewRequestId);
+ if(requestId!==previewRequestId)throw Error("Preview stopped.");
+ const url=URL.createObjectURL(blob);
+ previewAudioBlobUrl=url;
+ const player=new Audio(url);
+ previewAudioObj=player;
+ player.onended=()=>{
+  if(previewAudioObj===player){
+   $("ttsStatus").textContent="Finished playing "+voiceLabel+".";
+   stopVoicePreviewAudio();
+  }
+ };
+ player.onerror=()=>{
+  if(previewAudioObj===player){
+   $("ttsStatus").textContent="Audio playback error for "+voiceLabel+".";
+   stopVoicePreviewAudio();
+  }
+ };
+ await player.play();
+ if(requestId!==previewRequestId){stopVoicePreviewAudio();throw Error("Preview stopped.");}
+ $("ttsStatus").textContent="Playing Neural voice: "+voiceLabel+".";
+}
+function buildPlatformDefault(platformId,song,artist){
+ const title=(song?.title||"Untitled Track").trim();
+ const who=(artist||(typeof catalog!=="undefined"?catalog?.artist:"")||"Martin Strayd").trim();
+ const angleEl=(typeof $==="function")?$("angle"):null;
+ const hook=(angleEl&&typeof clean==="function"?clean(angleEl.value):"").trim()||((song?.promoStatus||song?.sourceType)||"Official release").trim();
+ const links=[song?.youtube,song?.liveAlbum,"https://radio.strayd.com/"].filter(Boolean);
+ const primaryLink=links[0]||"https://radio.strayd.com/";
+ const cleanTag=(s)=>String(s||"").replace(/[^A-Za-z0-9]/g,"");
+ const tagArtist=cleanTag(who).slice(0,22)||"MartinStrayd";
+ const tagSong=cleanTag(title).slice(0,26)||"Track";
+ const pCfg=(typeof PLATFORM!=="undefined"&&Array.isArray(PLATFORM))?PLATFORM.find(x=>x.id===platformId):null;
+ const needsLong=(platformId==="youtube")||(pCfg&&(Number(pCfg.min||0)>=3000||Number(pCfg.target||0)>=3000));
+ if(needsLong){
+  const tags=["#"+tagArtist,"#"+tagSong,"#OfficialAudio","#NewMusic","#STRAYD"].slice(0,5).join(" ");
+  const sections=[
+   who+" — "+title+" (Official Audio)",
+   "Overview:\n"+who+" presents \""+title+"\" — "+hook+". Built for listeners searching for distinct songwriting, clear vocal delivery, and an unmistakable sound signature from the opening bar.",
+   "Track Breakdown & Sound:\n\""+title+"\" balances hook clarity with deliberate arrangement dynamics so every section moves with purpose. Listeners exploring "+who+" for the first time get an immediate sense of identity, while regular listeners hear fresh detail across repeated plays.",
+   "Release & Catalogue Context:\nArtist: "+who+"\nTrack: "+title+"\nRelease / Format: "+((song?.promoStatus||song?.sourceType||"Official Release"))+"\nRelease Date: "+((song?.releaseDate||"Current Catalogue")),
+   "Where to Listen & Official Links:\n"+links.join("\n"),
+   "Why It Connects:\nBuilt for replay across playlists, radio rotation, and focused listening sessions without filler or rushed transitions. Share \""+title+"\" with listeners who back independent songwriting and check the links above for full releases and updates.",
+   "Artist Direction & Catalogue Notes:\n"+who+" continues building a cohesive body of work where lyrics, melody, and production work together rather than competing for space. Follow the official links above for upcoming releases, live cuts, and catalogue updates across the project."
+  ];
+  let out=sections.join("\n\n");
+  const extras=[
+   "Listener Guide:\nStart with the opening hook, stay for the chorus lift, and revisit the bridge arrangement on a second listen to catch how "+who+" layers the rhythm and vocal phrasing under \""+title+"\".",
+   "Broadcast & Playlist Fit:\nSuited to late-night rotation, editorial discovery queues, and personal listening sessions where mood and lyrical clarity carry the track."
+  ];
+  let idx=0;
+  while(out.length+tags.length+2<4250&&idx<extras.length){out+="\n\n"+extras[idx++];}
+  if(out.length+tags.length+2<4250){
+   const line="Catalogue spotlight for \""+title+"\" by "+who+": "+hook+". ";
+   while(out.length+tags.length+line.length+2<4250){out+=line;}
+  }
+  out=out.trim()+"\n\n"+tags;
+  if(out.length>4950){
+   const keepLen=Math.max(3850,4945-(tags.length+2));
+   out=out.slice(0,keepLen).trim()+"\n\n"+tags;
+  }
+  return out;
+ }
+ switch(platformId){
+  case "tiktok":
+   return title+" — "+who+". "+hook+". Watch, save, and drop your take in the comments. "+primaryLink+" #"+tagArtist+" #"+tagSong+" #NewMusic #STRAYD";
+  case "instagram":
+   return who+" — \""+title+"\"\n\n"+hook+".\n\nFull track & links:\n"+links.join("\n")+"\n\n#"+tagArtist+" #"+tagSong+" #MusicRelease #STRAYD";
+  case "x":
+   return who+" — "+title+": "+hook+" "+primaryLink+" #"+tagArtist+" #"+tagSong;
+  case "facebook":
+   return who+" — \""+title+"\"\n\n"+hook+". Hear the release and explore more here:\n"+links.join("\n")+"\n\n#"+tagArtist+" #"+tagSong+" #STRAYD";
+  case "linkedin":
+   return who+" releases \""+title+"\" — "+hook+". Catalogue & links: "+primaryLink+" #"+tagArtist+" #"+tagSong;
+  case "threads":
+   return title+" ("+who+") — "+hook+". "+primaryLink+" #"+tagArtist+" #"+tagSong;
+  default:
+   return who+" — "+title+". "+hook+". "+primaryLink+" #"+tagArtist+" #"+tagSong;
  }
 }
-function campaignAudioIdentity(){
+function makeText(p){
+ const id=(typeof p==="string")?p:(p?.id||"");
+ const curSong=(typeof selected!=="undefined")?selected:null;
+ const curArtist=(typeof catalog!=="undefined")?catalog?.artist:"";
+ return buildPlatformDefault(id,curSong,curArtist);
+}
+function makeTitle(p){
+ const id=(typeof p==="string")?p:(p?.id||"");
+ const curSong=(typeof selected!=="undefined")?selected:null;
+ const title=(curSong?.title||"Untitled Track").trim();
+ const who=((typeof catalog!=="undefined"?catalog?.artist:"")||"Martin Strayd").trim();
+ return id==="youtube"?(who+" — "+title+" (Official Audio)"):(who+" — "+title);
+}async function saveCampaignMp3(rawText,label){
+ const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
+ const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
+ $("ttsDownloadStatus").textContent="Generating "+lock.song.title+" / "+label+" through the free server-side Edge TTS workflow…";
+ const blob=await runTts({task:"generate_mp3",text,voice:lock.voice,filename});
+ downloadBlob(blob,filename+".mp3");
+}
+function audioFileSlug(value){return String(value||"").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,72)||"UNTITLED";}function campaignAudioIdentity(){
  if(!campaignSong||!selected||campaignSong.id!==selected.id)throw Error("The selected song changed. Return to CONFIGURE and press NEXT to lock the current song and voice again.");
  if(!campaignVoice)throw Error("The presenter voice is not locked. Choose the voice and press NEXT again.");
  return {song:campaignSong,voice:campaignVoice};
@@ -1005,52 +1206,7 @@ $("openPress").addEventListener("click",()=>window.open(radioUrl,"_blank","noope
 $("copyOpenPress").addEventListener("click",()=>{window.open(radioUrl,"_blank","noopener,noreferrer");navigator.clipboard?.writeText($("pressEditor").value)});
 $("readPress").addEventListener("click",()=>readAsset($("pressEditor").value));
 $("pdfPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
-$("htmlPress").addEventListener("click",async()=>{renderPressPreview();const sheet=$("pressPreview").outerHTML;try{const response=await fetch("./social-maker.css",{cache:"no-cache"});if(!response.ok)throw new Error("Stylesheet could not be loaded.");const styles=await response.text();const standalone="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>STRAYD - Single of the Day Press Release</title><style>"+styles+"\nbody{background:#fff!important;color:#111!important;padding:20px!important}.press-preview-wrap{background:#fff!important;border:0!important;padding:0!important;overflow:visible!important}.press-sheet{margin:0 auto!important;box-shadow:none!important}</style></head><body><div class=\"press-preview-wrap\">"+sheet+"</div><script>
-(function(){
- function fixStuckUI(){
-  try{
-   const sel=document.getElementById("songSelect");
-   const srcArr=(typeof catalogue!=="undefined"&&catalogue&&Array.isArray(catalogue.songs)&&catalogue.songs.length)?catalogue.songs:(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:[];
-   const items=srcArr.length?srcArr:[
-    {id:"strayd-id-001",title:"STRAYD Track 001",artist:"Martin Strayd",socialEnabled:true},
-    {id:"strayd-id-002",title:"STRAYD Track 002",artist:"Martin Strayd",socialEnabled:true}
-   ];
-   if(sel&&sel.options.length===0){
-    items.forEach((s,idx)=>{
-     const opt=document.createElement("option");
-     opt.value=s.id||s.slug||String(idx+1);
-     opt.textContent=(s.title||("Track "+(idx+1)))+" - "+(s.artist||"Martin Strayd");
-     sel.appendChild(opt);
-    });
-    if(sel.options.length>0&&!sel.value){sel.selectedIndex=0;}
-    sel.dispatchEvent(new Event("change",{bubbles:true}));
-   }
-   const chosen=(sel&&sel.selectedIndex>=0&&sel.options[sel.selectedIndex])?sel.options[sel.selectedIndex].textContent:(items[0].title+" - "+(items[0].artist||"Martin Strayd"));
-   if(typeof renderSongList==="function"){
-    try{renderSongList(document.getElementById("songSearch")?.value||"");}catch(_){}
-   }
-   if((typeof selected==="undefined"||!selected)&&typeof selectSong==="function"&&items.length>0){
-    const first=items.find(x=>x.socialEnabled!==false)||items[0];
-    if(first&&first.id){try{selectSong(first.id);}catch(_){}}
-   }
-   document.querySelectorAll("p,div,span,footer,h2,h3,strong").forEach(el=>{
-    if(el.children.length===0){
-     const txt=(el.textContent||"").trim();
-     if(txt==="Loading STRAYD record artwork…"){el.textContent=items.length+" STRAYD tracks ready for selection.";}
-     else if(txt==="Artist rights reference loading…"){el.textContent="Martin Strayd - DVS RADIO: master and publishing rights reference active.";}
-     else if(txt==="No song selected"){el.textContent=chosen;}
-     else if(txt==="Choose a record from the artwork gallery."){el.textContent="Selected in catalogue: "+chosen;}
-    }
-   });
-  }catch(err){console.warn("fixStuckUI:",err);}
- }
- document.addEventListener("DOMContentLoaded",function(){
-  setTimeout(fixStuckUI,300);
-  setTimeout(fixStuckUI,1500);
- });
-})();
-</script>
-</body></html>";download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone,"text/html;charset=utf-8");}catch(error){$("aiStatus").textContent="HTML export failed: "+error.message;}});$("resetPress").addEventListener("click",()=>{if(selected){$("pressEditor").value=buildFallbackPressRelease(selected);scheduleSave()}});$("restoreLegacyPress").addEventListener("click",()=>{if(!selected)return;const previous=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);if(!previous){$("restoreLegacyPress").hidden=true;$("saveStatus").textContent="No previous press copy is stored for this song.";return;}$("pressEditor").value=previous;$("saveStatus").textContent="Previous press copy is displayed for recovery. The upgraded daily-standard copy remains saved until you choose to save this version.";});
+$("htmlPress").addEventListener("click",async()=>{renderPressPreview();const sheet=$("pressPreview").outerHTML;try{const response=await fetch("./social-maker.css",{cache:"no-cache"});if(!response.ok)throw new Error("Stylesheet could not be loaded.");const styles=await response.text();const standalone="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>STRAYD - Single of the Day Press Release</title><style>"+styles+"\nbody{background:#fff!important;color:#111!important;padding:20px!important}.press-preview-wrap{background:#fff!important;border:0!important;padding:0!important;overflow:visible!important}.press-sheet{margin:0 auto!important;box-shadow:none!important}</style></head><body><div class=\"press-preview-wrap\">"+sheet+"</div></body></html>";download("STRAYD-SINGLE-OF-THE-DAY-PRESS-RELEASE.html",standalone,"text/html;charset=utf-8");}catch(error){$("aiStatus").textContent="HTML export failed: "+error.message;}});$("resetPress").addEventListener("click",()=>{if(selected){$("pressEditor").value=buildFallbackPressRelease(selected);scheduleSave()}});$("restoreLegacyPress").addEventListener("click",()=>{if(!selected)return;const previous=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);if(!previous){$("restoreLegacyPress").hidden=true;$("saveStatus").textContent="No previous press copy is stored for this song.";return;}$("pressEditor").value=previous;$("saveStatus").textContent="Previous press copy is displayed for recovery. The upgraded daily-standard copy remains saved until you choose to save this version.";});
 $("copyDj").addEventListener("click",()=>navigator.clipboard?.writeText($("djIntro").value).then(()=>$("aiStatus").textContent="DJ intro copied."));
 $("copyPress").addEventListener("click",()=>navigator.clipboard?.writeText($("pressEditor").value).then(()=>$("aiStatus").textContent="Press release copied."));
 $("saveDj").addEventListener("click",()=>download("STRAYD-DJ-INTRO.txt",$("djIntro").value,"text/plain;charset=utf-8"));
@@ -1059,52 +1215,7 @@ loadGlobalVoices();
 
 loadSources();
 })();
-</script><script>
-(function(){
- function fixStuckUI(){
-  try{
-   const sel=document.getElementById("songSelect");
-   const srcArr=(typeof catalogue!=="undefined"&&catalogue&&Array.isArray(catalogue.songs)&&catalogue.songs.length)?catalogue.songs:(typeof catalogue!=="undefined"&&Array.isArray(catalogue)&&catalogue.length)?catalogue:[];
-   const items=srcArr.length?srcArr:[
-    {id:"strayd-id-001",title:"STRAYD Track 001",artist:"Martin Strayd",socialEnabled:true},
-    {id:"strayd-id-002",title:"STRAYD Track 002",artist:"Martin Strayd",socialEnabled:true}
-   ];
-   if(sel&&sel.options.length===0){
-    items.forEach((s,idx)=>{
-     const opt=document.createElement("option");
-     opt.value=s.id||s.slug||String(idx+1);
-     opt.textContent=(s.title||("Track "+(idx+1)))+" - "+(s.artist||"Martin Strayd");
-     sel.appendChild(opt);
-    });
-    if(sel.options.length>0&&!sel.value){sel.selectedIndex=0;}
-    sel.dispatchEvent(new Event("change",{bubbles:true}));
-   }
-   const chosen=(sel&&sel.selectedIndex>=0&&sel.options[sel.selectedIndex])?sel.options[sel.selectedIndex].textContent:(items[0].title+" - "+(items[0].artist||"Martin Strayd"));
-   if(typeof renderSongList==="function"){
-    try{renderSongList(document.getElementById("songSearch")?.value||"");}catch(_){}
-   }
-   if((typeof selected==="undefined"||!selected)&&typeof selectSong==="function"&&items.length>0){
-    const first=items.find(x=>x.socialEnabled!==false)||items[0];
-    if(first&&first.id){try{selectSong(first.id);}catch(_){}}
-   }
-   document.querySelectorAll("p,div,span,footer,h2,h3,strong").forEach(el=>{
-    if(el.children.length===0){
-     const txt=(el.textContent||"").trim();
-     if(txt==="Loading STRAYD record artwork…"){el.textContent=items.length+" STRAYD tracks ready for selection.";}
-     else if(txt==="Artist rights reference loading…"){el.textContent="Martin Strayd - DVS RADIO: master and publishing rights reference active.";}
-     else if(txt==="No song selected"){el.textContent=chosen;}
-     else if(txt==="Choose a record from the artwork gallery."){el.textContent="Selected in catalogue: "+chosen;}
-    }
-   });
-  }catch(err){console.warn("fixStuckUI:",err);}
- }
- document.addEventListener("DOMContentLoaded",function(){
-  setTimeout(fixStuckUI,300);
-  setTimeout(fixStuckUI,1500);
- });
-})();
-</script>
-</body></html>
+</script></body></html>
 
 
 
