@@ -2048,6 +2048,12 @@ jobs:
                   if repaired_match:
                       replacement_text = repaired_match.group("body").strip()
                   elif not re.search(r"(?im)^\s*(?:OPENING FRAME|FIRST-SECOND HOOK|SHOT-BY-SHOT VISUAL SEQUENCE|VOICEOVER SCRIPT|END CARD)\s*:", repaired):
+                  if not re.search(r"(?im)^\s*SHORTS\s+TITLE\s*:", repaired):
+                      _stitle = re.sub(r"[^\w\s-]", "-", str(locals().get("title") or "Single of the Day")).strip() or "Single of the Day"
+                      repaired = f"SHORTS TITLE: {_stitle} - Martin Strayd
+
+{repaired}"
+
                       replacement_text = repaired.strip()
                   else:
                       return original
