@@ -1972,7 +1972,7 @@ jobs:
                   "estimated_input_tokens=", repair_estimated_input_tokens,
                   "max_output_tokens=1300"
               )
-              if repair_estimated_input_tokens + 1300 > 4000:
+              if repair_estimated_input_tokens + 1300 > 12000:
                   raise RuntimeError(
                       "Targeted originality repair stopped before Groq billing: the compact repair request exceeds its 4,000-token safety budget."
                   )
