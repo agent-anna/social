@@ -15,6 +15,8 @@
 - Artist catalogue portal: https://martinstrayd.github.io/artist/
 - Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
 
+- Amazon Music track listing: https://music.amazon.in/albums/B0G64HJ2GW
+
 **Metadata status:** These are source links copied from the Social master catalogue. A URL is a reference, not proof of a claim. Confirm the destination and its relevance before using it as campaign evidence.
 
 - Artist: Martin Strayd
