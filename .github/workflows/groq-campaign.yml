@@ -1717,6 +1717,22 @@ jobs:
                           _editorial_words = len(re.findall(r'\b[\w\x27-]+\b', '\n\n'.join(_press_blocks[:_destination_index_for_count])))
               except Exception:
                   pass
+          if _editorial_words < _release_word_min:
+              try:
+                  _groq_key = os.environ.get('GROQ_API_KEY', '').strip()
+                  _groq_model = os.environ.get('GROQ_MODEL', 'openai/gpt-oss-120b').strip() or 'openai/gpt-oss-120b'
+                  if _groq_key:
+                      _req_body = json.dumps({'model': _groq_model, 'temperature': 0.4, 'messages': [{'role': 'system', 'content': 'Expand only the editorial story prose in the press release so the word count before the discovery heading lands between 245 and 290 words. Keep FOR IMMEDIATE RELEASE, the date line, the exact song title, The Daily Very Show, approved artist bio, approved radio reach wording, and discovery heading intact. Use ASCII hyphens only and zero ownership or rights terms.'}, {'role': 'user', 'content': final_d['press']}]}).encode('utf-8')
+                      _http_req = urllib.request.Request('https://api.groq.com/openai/v1/chat/completions', data=_req_body, headers={'Authorization': 'Bearer ' + _groq_key, 'Content-Type': 'application/json', 'User-Agent': 'strayd-social-updater'}, method='POST')
+                      with urllib.request.urlopen(_http_req, timeout=45) as _resp:
+                          _exp_txt = (json.loads(_resp.read().decode('utf-8'))['choices'][0]['message']['content'] or '').strip()
+                      if _exp_txt:
+                          final_d['press'] = _exp_txt
+                          _press_blocks = [b.strip() for b in final_d['press'].split('\n\n') if b.strip()]
+                          _destination_index_for_count = next((i for i, part in enumerate(_press_blocks) if part == press_anchor('Discovery heading')), len(_press_blocks))
+                          _editorial_words = len(re.findall(r'\b[\w\x27-]+\b', '\n\n'.join(_press_blocks[:_destination_index_for_count])))
+              except Exception:
+                  pass
           if not _release_word_min <= _editorial_words <= _release_word_max:
               raise RuntimeError("Campaign rejected: complete press editorial is outside the Bible publication range (" + str(_editorial_words) + " words; allowed " + str(_release_word_min) + "-" + str(_release_word_max) + ").")
           if re.search(r"(?im)^\s*(?:contact|press contact|email|phone)\s*:", final_d["press"]):
