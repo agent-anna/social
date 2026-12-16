@@ -1224,8 +1224,8 @@ jobs:
               raise RuntimeError("The Press Release Standard is missing its approved anchor: " + label)
           press_only_system = (
               "You are Agent Anna, the press editor. Follow the complete authoritative Press Release Standard supplied below. "
-              "The workflow assembles the fixed publication elements from the Social Media Bible. Write only the song-specific story field. "
-              "Return strict JSON with one string field named song_story.\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
+              "The workflow assembles the fixed publication elements from the Social Media Bible. Write only the song-specific story field in 70 to 100 words across two paragraphs separated by a blank line. "
+              "End with a complete sentence, use only verified facts from the supplied brief with zero padding or links, and return strict JSON with one string field named song_story.\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           approved_radio_reach = press_anchor("Approved international radio fact")
