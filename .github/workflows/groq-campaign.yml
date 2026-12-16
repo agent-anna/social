@@ -1890,7 +1890,7 @@ jobs:
                       "title_character_limit": spec.get("title_character_limit"),
                       "title_hashtags_allowed": spec.get("title_hashtags_allowed"),
                       "platform_rule": platform_rule_texts.get(platform_law_labels[platform_id].lower(), ""),
-                      "video_production_standard": extract_social_subsection("4A. Reels and Shorts - promotional video, not playback selection") if platform_id in ("reels", "shorts") else ""
+                      "video_production_standard": extract_social_subsection("4A. Reels and Shorts - promotional video, not playback selection", "Required video-production brief structure") if platform_id in ("reels", "shorts") else ""
                   })
               repair_properties = {field: {"type": "string"} for field in repair_targets}
               repair_schema = {
