@@ -125,8 +125,10 @@ def build_youtube_description(song: dict, bible_note: str, existing_desc: str = 
         f"Direct MP3 availability where offered by the artist supports keeping a personal copy and sharing purchased "
         f"files for noncommercial listening, while official streaming and video links route listeners straight to verified pages.",
     ]
+    floor_target = max(int(hard_min or 3800), int(target_min or 4200))
     for s in supplemental:
-        if len("\n\n".join(blocks)) + len(tag_line) + len(s) + 4 <= target_max:
+        cur_len = len(("\n\n").join(blocks)) + len(tag_line) + 2
+        if cur_len < floor_target or (cur_len + len(s) + 2 <= target_max):
             blocks.append(s)
 
     joined = "\n\n".join(blocks)
