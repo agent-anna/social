@@ -276,6 +276,10 @@ Shared DVS laws and operating protocol are included in Part 0 of this Social Med
 
 ## 1. Purpose: one song, a coordinated media campaign
 
+### Content purpose
+
+We create content that informs, entertains and inspires. Every asset must give its audience a meaningful reason to notice, understand, feel, respond or discover, while guiding attention towards the selected song and the wider STRAYD scene.
+
 The Single of the Day is the campaign's lead story. Social Maker creates a set of platform-native written posts first. Those approved posts become source material for later radio dialogue, presenter links and spoken segments. This is a media campaign workflow, not a caption factory.
 
 ### Shared editorial umbrella: The Daily Very Show with Veg Anna
@@ -344,19 +348,18 @@ The workflow reads this task-specific manifest from this Bible. It selects the r
 - SECTION: LAW #3 - EVERY POST HAS A JOB
 - SECTION: LAW #4 - ATTENTION BEFORE INFORMATION
 - SECTION: LAW #5 - ANNA IS A RADIO DJ
-- SECTION: LAW #6 - PLATFORM NATIVE CONTENT
 - SECTION: LAW #7 - SEO IS FOREVER
 - SECTION: LAW #8 - AI DISCOVERY OPTIMIZATION
 - SECTION: LAW #10 - SONGS ARE PRODUCTS
 - SECTION: LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY
 - SECTION: LAW #14 - CATALOG THINKING
-- SECTION: LAW #16 - MAXIMUM CONTENT REUSE
 - SECTION: LAW #19 - THE STRAYD SCENE IS THE DESTINATION
 - SECTION: 4. Seven supported platform laws - distinct audience psychology
 - SECTION: 4B. Hashtag requirement - mandatory for publishable social copy
 - SECTION: 5. Originality law - mandatory, measurable
 - SECTION: 5A. Daily originality across campaign dates - mandatory
 - SECTION: 11. Rights, publishing and final approval
+- SUBSECTION: 1. Purpose: one song, a coordinated media campaign :: Content purpose
 - SUBSECTION: 4A. Reels and Shorts - promotional video, not playback selection :: Required video-production brief structure
 - SUBSECTION: 7. Song facts, artist facts and discovery :: Catalogue title integrity - mandatory
 <!-- SOCIAL_CAMPAIGN_MANIFEST_END -->
