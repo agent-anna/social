@@ -627,6 +627,7 @@ jobs:
           section_names = manifest.get("campaignSections", {}).get(manifest.get("platformPsychologyFile"), [])
           if not isinstance(section_names, list) or not section_names:
               raise RuntimeError("Social config has no campaignSections map for bible/SOCIAL-BIBLE.md.")
+          # Every manifest entry is a selector into the authoritative Bible.
           strategic_law_sections = [name for name in section_names if name.startswith("LAW #")]
           if len(section_names) != len(set(section_names)):
               raise RuntimeError("The Social Bible campaign manifest contains duplicate section selectors.")
