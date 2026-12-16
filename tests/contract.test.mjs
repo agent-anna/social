@@ -142,7 +142,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.ok(groqWorkflow.includes('read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)'), "Songs Bible rules are read from the Bible.");
-  assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\s\*\[-\*\]\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
+  assert.match(groqWorkflow, /source_line = re\.sub\(r"^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"response_format": \{[\s\S]{0,420}"type": "json_schema"[\s\S]{0,220}"strict": True[\s\S]{0,260}"properties": response_properties[\s\S]{0,140}"required": response_required[\s\S]{0,120}"additionalProperties": False/, "main campaign uses strict JSON schema for every selected asset field");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
@@ -484,7 +484,6 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('extract_social_subsection("4A. Reels and Shorts - promotional video, not playback selection", "Required video-production brief structure")'), "targeted repair reads the video production standard from the Bible.");
   assert.ok(groqWorkflow.includes("repair_estimated_input_tokens + 1300 > 4000"), "targeted repair reserves sufficient output within its bounded budget");
   assert.ok(groqWorkflow.includes('"canonical_originality_standards"'), "targeted repair receives originality standards read from the Bible.");
-  assert.ok(groqWorkflow.includes('"canonical_originality_standards"'), "repair reads originality standards from the Bible.");
   assert.ok(groqWorkflow.includes('"max_tokens": 1300'), "targeted repair has enough output room for all selected platform repairs");
   assert.ok(groqWorkflow.includes("time.sleep(65)"), "a single 429 retry waits long enough for the model TPM window to clear");
 });
