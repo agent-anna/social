@@ -142,7 +142,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
   assert.ok(groqWorkflow.includes('read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)'), "Songs Bible rules are read from the Bible.");
-  assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
+  assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\s\*\[-\*\]\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"response_format": \{[\s\S]{0,420}"type": "json_schema"[\s\S]{0,220}"strict": True[\s\S]{0,260}"properties": response_properties[\s\S]{0,140}"required": response_required[\s\S]{0,120}"additionalProperties": False/, "main campaign uses strict JSON schema for every selected asset field");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
@@ -461,7 +461,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.doesNotMatch(groqWorkflow, /Selected platform psychology is supplied separately|Do not put dates in social posts|obey every supplied character and hashtag limit/);
   assert.ok(socialBible.includes("Do not add dates to social posts, YouTube titles or descriptions."));
   assert.ok(socialBible.includes("Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below."));
-  assert.ok(groqWorkflow.includes('"4. Seven supported platform laws - distinct audience psychology"'));
+  assert.ok(socialBible.includes("## 4. Seven supported platform laws - distinct audience psychology"));
   assert.ok(groqWorkflow.includes('"4A. Reels and Shorts - promotional video, not playback selection"'));
   assert.ok(groqWorkflow.includes("extract_bible_limits(social_bible_text)"), "platform limits are parsed from the complete Social Bible.");
   assert.doesNotMatch(groqWorkflow, /item\["binding_psychology_rule"\]/);
@@ -495,7 +495,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\\s*##\\s+(.+?)\\s*$/);
+      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === headingName;
@@ -512,7 +512,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     let active = false;
     const found = [];
     for (const row of section) {
-      const heading = row.match(/^\\s*###+\\s+(.+?)\\s*$/);
+      const heading = row.match(/^\s*###+\s+(.+?)\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === subsectionName;
