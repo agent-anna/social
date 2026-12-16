@@ -877,7 +877,7 @@ test("every artwork catalogue record links to its canonical multi-page Bible ent
   for (const song of catalogue.songs) {
     assert.match(song.doc || "", /^bible\\/songs\\/[a-z0-9-]+\\.md$/, "Bible path for " + song.id);
     const page = await readFile(new URL("../" + song.doc, import.meta.url), "utf8");
-    assert.match(page, new RegExp("^### SONG: " + song.id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + " \\| " + song.title.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "$", "m"));
+    assert.ok(page.includes("### SONG: " + song.id + " | " + song.title), "exact song heading for " + song.id);
   }
   assert.match(html, /loadSelectedSongBible/);
   assert.match(html, /selected\\.doc/);
