@@ -522,9 +522,12 @@ jobs:
           if not song_id:
               raise RuntimeError("Selected catalogue song has no stable ID.")
           title = dash_clean(track.get("title") or track.get("name") or "")
-          songs_bible_path = pathlib.Path("bible/SONGS-BIBLE.md")
+          song_doc = str(track.get("doc") or "").strip()
+          if not song_doc.startswith("bible/songs/") or ".." in pathlib.PurePosixPath(song_doc).parts:
+              raise RuntimeError("The selected catalogue record has no safe linked page inside bible/songs/.")
+          songs_bible_path = pathlib.Path(song_doc)
           if not songs_bible_path.is_file():
-              raise RuntimeError("The Songs Bible is missing from the Social repository.")
+              raise RuntimeError("The selected song's linked Bible page is missing: " + song_doc)
           songs_bible_text = songs_bible_path.read_text(encoding="utf-8")
           song_bible_context = parse_song_bible_record(songs_bible_text, song_id, title)
           verified_facts = song_bible_context["verified_facts"]

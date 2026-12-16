@@ -305,6 +305,9 @@ async function saveMaster(){
  setStatus("Saving selected metadata to the Social main catalogue…");
  if(updated.title!==current.title){
   const renamed=replaceSongBibleTitle(songsBible,selectedId,current.title,updated.title);
+  const pageCurrent=await loadText(raw("main",current.doc));
+  const pageRenamed=replaceSongBibleTitle(pageCurrent,selectedId,current.title,updated.title);
+  await apiWriteText(current.doc,BRANCH,pageRenamed,"Update linked song Bible page title",pageCurrent);
   await apiWriteText(SONGS_BIBLE_PATH,BRANCH,renamed,"Match Songs Bible heading to catalogue title",publishedSongsBible);
   songsBible=renamed;publishedSongsBible=renamed;
  }
@@ -321,13 +324,16 @@ async function saveSongBibleEntry(){
  const facts=$("songFacts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const plays=$("radioHistory").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const next=replaceSongBibleBlock(songsBible,selectedId,song.title,facts,plays,song.artist||catalogue.artist);
- setStatus("Saving the selected song's evidence and radio history to the Social Songs Bible…");
- await apiWriteText(SONGS_BIBLE_PATH,BRANCH,next,"Update selected song entry in Social Songs Bible",publishedSongsBible);
+ const pageCurrent=await loadText(raw("main",song.doc));
+ const pageNext=replaceSongBibleBlock(pageCurrent,selectedId,song.title,facts,plays,song.artist||catalogue.artist);
+ setStatus("Saving this song's evidence and radio history to its linked Bible page…");
+ await apiWriteText(song.doc,BRANCH,pageNext,"Update selected linked song Bible page",pageCurrent);
+ await apiWriteText(SONGS_BIBLE_PATH,BRANCH,next,"Update selected song entry in Songs Bible index",publishedSongsBible);
  songsBible=next;publishedSongsBible=next;
  $("songFacts").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Verified song facts");
  $("radioHistory").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Radio play history");
  updateBibleButton();
- setStatus("Saved "+song.title+" to bible/SONGS-BIBLE.md. The next Social Maker load and Groq generation can use these verified facts.");
+ setStatus("Saved "+song.title+" to its linked page in bible/songs/ and synchronized the Songs Bible index. The Maker and Groq use the selected song page.");
 }
 function discardSongBible(){
  const song=catalogue?.songs.find(item=>item.id===selectedId);if(!song)return;
