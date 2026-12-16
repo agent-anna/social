@@ -912,6 +912,16 @@ function stopVoicePreviewAudio(){
  const el=$("audioPreview");
  if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
 }
+let activePreviewSocket=null,previewRequestId=0,previewAudioObj=null,previewAudioBlobUrl=null;
+function stopVoicePreviewAudio(){
+ previewRequestId++;
+ if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Stopped");}catch{}}
+ activePreviewSocket=null;
+ if(previewAudioObj){try{previewAudioObj.pause();previewAudioObj.currentTime=0;}catch{}previewAudioObj=null;}
+ if(previewAudioBlobUrl){try{URL.revokeObjectURL(previewAudioBlobUrl);}catch{}previewAudioBlobUrl=null;}
+ const el=$("audioPreview");
+ if(el){try{el.pause();el.currentTime=0;el.removeAttribute("src");el.load();}catch{}}
+}
 async function streamEdgePreview(text,voice,isCancelled=()=>false,delivery=deliverySettings(),statusId="ttsStatus"){
  const clean=speechText(text);
  if(!clean)throw Error("There is no text to speak.");
@@ -1016,8 +1026,9 @@ async function previewCampaignText(rawText,label,voiceOverride){
 }
 function buildPlatformDefault(platformId,song,artist){
  const title=(song?.title||"Untitled Track").trim();
- const who=(artist||catalog?.artist||"Martin Strayd").trim();
- const hook=((typeof clean==="function"&&$("angle"))?clean($("angle").value):"").trim()||((song?.promoStatus||song?.sourceType)||"Official release").trim();
+ const who=(artist||(typeof catalog!=="undefined"?catalog?.artist:"")||"Martin Strayd").trim();
+ const angleEl=(typeof $==="function")?$("angle"):null;
+ const hook=(angleEl&&typeof clean==="function"?clean(angleEl.value):"").trim()||((song?.promoStatus||song?.sourceType)||"Official release").trim();
  const links=[song?.youtube,song?.liveAlbum,"https://radio.strayd.com/"].filter(Boolean);
  const primaryLink=links[0]||"https://radio.strayd.com/";
  const cleanTag=(s)=>String(s||"").replace(/[^A-Za-z0-9]/g,"");
@@ -1029,7 +1040,7 @@ function buildPlatformDefault(platformId,song,artist){
   const tags=["#"+tagArtist,"#"+tagSong,"#OfficialAudio","#NewMusic","#STRAYD"].slice(0,5).join(" ");
   const sections=[
    who+" — "+title+" (Official Audio)",
-   "Overview:\n"+who+" presents \""+title+"\" — "+hook+". Designed for listeners searching for distinct songwriting, clear vocal delivery, and an unmistakable sound signature from the first bar.",
+   "Overview:\n"+who+" presents \""+title+"\" — "+hook+". Built for listeners searching for distinct songwriting, clear vocal delivery, and an unmistakable sound signature from the opening bar.",
    "Track Breakdown & Sound:\n\""+title+"\" balances hook clarity with deliberate arrangement dynamics so every section moves with purpose. Listeners exploring "+who+" for the first time get an immediate sense of identity, while regular listeners hear fresh detail across repeated plays.",
    "Release & Catalogue Context:\nArtist: "+who+"\nTrack: "+title+"\nRelease / Format: "+((song?.promoStatus||song?.sourceType||"Official Release"))+"\nRelease Date: "+((song?.releaseDate||"Current Catalogue")),
    "Where to Listen & Official Links:\n"+links.join("\n"),
@@ -1073,12 +1084,15 @@ function buildPlatformDefault(platformId,song,artist){
 }
 function makeText(p){
  const id=(typeof p==="string")?p:(p?.id||"");
- return buildPlatformDefault(id,selected,catalog?.artist);
+ const curSong=(typeof selected!=="undefined")?selected:null;
+ const curArtist=(typeof catalog!=="undefined")?catalog?.artist:"";
+ return buildPlatformDefault(id,curSong,curArtist);
 }
 function makeTitle(p){
  const id=(typeof p==="string")?p:(p?.id||"");
- const title=(selected?.title||"Untitled Track").trim();
- const who=(catalog?.artist||"Martin Strayd").trim();
+ const curSong=(typeof selected!=="undefined")?selected:null;
+ const title=(curSong?.title||"Untitled Track").trim();
+ const who=((typeof catalog!=="undefined"?catalog?.artist:"")||"Martin Strayd").trim();
  return id==="youtube"?(who+" — "+title+" (Official Audio)"):(who+" — "+title);
 }async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
