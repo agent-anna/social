@@ -91,7 +91,10 @@ async function loadSources(){try{
  const stale=loaded.some(item=>item.source.includes("older than 7 days"));
  setStatus("Social master catalogue and its two Bibles loaded. "+(stale?"WARNING: an offline source copy is older than 7 days. Reconnect and refresh before using its facts.":offline?"Saved Social source copies are being used where needed.":"The catalogue, rules and campaign workflow are Social-owned. Artwork files load from the canonical artist asset host."),stale?"warn":"good");
  $("referenceStatus").innerHTML=loaded.map(item=>"<div>✓ "+safe(item.path)+" <span class='count'>("+safe(item.source)+")</span></div>").join("");
- const restored=restoreDraft();if(!restored&&catalogue.songs.some(song=>song.socialEnabled!==false)){selectSong(catalogue.songs.find(song=>song.socialEnabled!==false).id);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
+ const restored=restoreDraft();
+ if(selected?.doc)await loadSelectedSongBible(selected);
+ if(!restored&&catalogue.songs.some(song=>song.socialEnabled!==false))await chooseSong(catalogue.songs.find(song=>song.socialEnabled!==false).id);
+ if(selected)fillStarterExtras();
 }catch(error){setStatus("Social repository source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The Social Maker will not fall back to Home or Radio. Check the Social-owned files and reload."}}
 function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
 function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artwork prefix","Canonical artwork base"],["Legacy artist portal prefix","Canonical artist portal base"]];
@@ -129,6 +132,15 @@ function selectSong(id){
  $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+bibleLine+videoLine+"</div><p class='small art-status' id='artStatus' aria-live='polite'>"+(art?"Loading original cover artwork…":"No artwork URL is recorded for this song.")+"</p></div>";
  const cover=$("songDetails").querySelector("img");
  if(cover&&art){const title=selected.title;cover.onload=()=>{const status=$("artStatus");if(status)status.textContent="Original cover artwork loaded.";};cover.onerror=()=>{cover.onerror=null;cover.src=artworkPlaceholder(title);const status=$("artStatus");if(status)status.textContent="Original cover did not load. Showing the STRAYD fallback instead.";};}
+}
+async function loadSelectedSongBible(song){
+ if(!song?.doc||!song.doc.startsWith("bible/songs/"))throw Error("The selected song has no linked Bible page inside bible/songs/.");
+ const item=await loadText(song.doc);
+ const heading="### SONG: "+song.id+" | "+song.title;
+ if(!item.text.split("\n").includes(heading))throw Error("The linked song Bible page does not match the selected catalogue ID and exact title: "+song.id);
+ songsBibleText=item.text;
+ sources["selected-song-bible:"+song.id]=item;
+ return item;
 }
 function titlePrompt(title){
  return "the complete song title “"+String(title||"").trim()+"”, treated as one work identity";
@@ -502,7 +514,7 @@ function campaignText(){
 }
 
 $("songSearch").addEventListener("input",e=>renderSongList(e.target.value));
-function chooseSong(id){if(!id||!catalogue.songs.some(s=>s.id===id&&s.socialEnabled!==false))return;if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";if(preparedAudioUrl){URL.revokeObjectURL(preparedAudioUrl);preparedAudioUrl=""}$("ttsDownloadLink").hidden=true;selectSong(id);const restored=restoreDraft(selected.id);if(!restored){renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);}refreshSingleMp3AssetOptions();$("restoreLegacyPress").hidden=!localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);scheduleSave();} $("songGrid").addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(card)chooseSong(card.dataset.songId);}); $("songSelect").addEventListener("change",e=>chooseSong(e.target.value));
+async function chooseSong(id){if(!id||!catalogue.songs.some(s=>s.id===id&&s.socialEnabled!==false))return;if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";if(preparedAudioUrl){URL.revokeObjectURL(preparedAudioUrl);preparedAudioUrl=""}$("ttsDownloadLink").hidden=true;selectSong(id);const chosen=selected;setStatus("Loading the linked song Bible page for "+chosen.title+"…");try{await loadSelectedSongBible(chosen);}catch(error){setStatus("Song Bible page could not be loaded: "+error.message,"warn");return;}const restored=restoreDraft(chosen.id);if(!restored){renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);}refreshSingleMp3AssetOptions();$("restoreLegacyPress").hidden=!localStorage.getItem(DRAFT_KEY+"_legacy_press_"+selected.id);scheduleSave();} $("songGrid").addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(card)chooseSong(card.dataset.songId);}); $("songSelect").addEventListener("change",e=>chooseSong(e.target.value));
 $("loadStarter").addEventListener("click",()=>{if(!selected)return;renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);saveDraft();$("saveStatus").textContent="Starter copy reset for "+selected.title+". You can edit every field."});
 $("saveNow").addEventListener("click",saveDraft);$("restore").addEventListener("click",restoreDraft);
 $("objective").addEventListener("change",scheduleSave);$("angle").addEventListener("input",scheduleSave);
