@@ -344,22 +344,15 @@ The workflow reads this task-specific manifest from this Bible. It selects the r
 
 <!-- SOCIAL_CAMPAIGN_MANIFEST_BEGIN -->
 - SECTION: LAW #1 - WE ARE A MEDIA COMPANY FIRST
-- SECTION: LAW #2 - EVERY SONG IS A STORY
-- SECTION: LAW #3 - EVERY POST HAS A JOB
-- SECTION: LAW #4 - ATTENTION BEFORE INFORMATION
-- SECTION: LAW #5 - ANNA IS A RADIO DJ
 - SECTION: LAW #7 - SEO IS FOREVER
 - SECTION: LAW #8 - AI DISCOVERY OPTIMIZATION
-- SECTION: LAW #10 - SONGS ARE PRODUCTS
 - SECTION: LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY
-- SECTION: LAW #14 - CATALOG THINKING
 - SECTION: LAW #19 - THE STRAYD SCENE IS THE DESTINATION
 - SECTION: 4. Seven supported platform laws - distinct audience psychology
-- SECTION: 4B. Hashtag requirement - mandatory for publishable social copy
-- SECTION: 5. Originality law - mandatory, measurable
 - SECTION: 5A. Daily originality across campaign dates - mandatory
 - SECTION: 11. Rights, publishing and final approval
 - SUBSECTION: 1. Purpose: one song, a coordinated media campaign :: Content purpose
+- SUBSECTION: 4B. Hashtag requirement - mandatory for publishable social copy :: Hashtag writing rules
 - SUBSECTION: 4A. Reels and Shorts - promotional video, not playback selection :: Required video-production brief structure
 - SUBSECTION: 7. Song facts, artist facts and discovery :: Catalogue title integrity - mandatory
 <!-- SOCIAL_CAMPAIGN_MANIFEST_END -->
@@ -423,6 +416,8 @@ Each generated Reel and Short must be a usable, editable production brief, not j
 
 ## 4B. Hashtag requirement - mandatory for publishable social copy
 
+### Hashtag writing rules
+
 Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below. Hashtags are visible metadata, not spoken dialogue. Do not put hashtags in the DJ voice script or the press release.
 
 - X: include 1-2 relevant hashtags; never exceed 2.
@@ -430,6 +425,9 @@ Every publishable social caption must include relevant, searchable hashtags with
 - YouTube title: no hashtags.
 - Prefer a useful mix of artist identity, the daily Single of the Day campaign and the exact song/theme. Do not pad with unrelated trending tags or repeat a generic block mechanically when a more relevant song tag is available.
 - Place hashtags at the end of the publishable caption or description, separated from the editorial copy. Do not let hashtags replace the hook, story, useful action or platform-native writing.
+
+### Hashtag validation and offline fallback
+
 - The offline starter generator must also include hashtags. A Groq failure must never be the reason a publishable draft has no hashtags.
 - Run hashtag count and character-limit validation after hashtags are added. Never silently truncate the editorial copy to make room.
 
