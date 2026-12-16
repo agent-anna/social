@@ -459,8 +459,8 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes("social_sections = [extract_social_section(name) for name in section_names]"));
   assert.ok(groqWorkflow.includes("voice_standard_context, songs_bible_prompt"));
   assert.doesNotMatch(groqWorkflow, /Selected platform psychology is supplied separately|Do not put dates in social posts|obey every supplied character and hashtag limit/);
-  assert.ok(socialBible.includes("Do not put dates in social posts or YouTube titles/descriptions"));
-  assert.ok(socialBible.includes("obey every supplied character and hashtag limit"));
+  assert.ok(socialBible.includes("Do not add dates to social posts, YouTube titles or descriptions."));
+  assert.ok(socialBible.includes("Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below."));
   assert.ok(groqWorkflow.includes('"4. Seven supported platform laws - distinct audience psychology"'));
   assert.ok(groqWorkflow.includes('"4A. Reels and Shorts - promotional video, not playback selection"'));
   assert.ok(groqWorkflow.includes('"9. Platform limits"'));
