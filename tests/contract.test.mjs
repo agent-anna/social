@@ -463,7 +463,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(socialBible.includes("Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below."));
   assert.ok(groqWorkflow.includes('"4. Seven supported platform laws - distinct audience psychology"'));
   assert.ok(groqWorkflow.includes('"4A. Reels and Shorts - promotional video, not playback selection"'));
-  assert.ok(groqWorkflow.includes('"9. Platform limits"'));
+  assert.ok(groqWorkflow.includes("extract_bible_limits(social_bible_text)"), "platform limits are parsed from the complete Social Bible.");
   assert.doesNotMatch(groqWorkflow, /item\["binding_psychology_rule"\]/);
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes("youtube_description_length_match"));
@@ -481,7 +481,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('return original.rstrip() + "\\n\\n" + heading + ": " + replacement_text'), "missing publishable video sections are added without replacing the production brief");
   assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
   assert.ok(groqWorkflow.includes("comparison_drafts"), "targeted repair receives only the drafts involved in failed comparisons");
-  assert.ok(groqWorkflow.includes('extract_social_section("4A. Reels and Shorts - promotional video, not playback selection")'), "targeted repair reads the video production standard from the Bible.");
+  assert.ok(groqWorkflow.includes('extract_social_subsection("4A. Reels and Shorts - promotional video, not playback selection", "Required video-production brief structure")'), "targeted repair reads the video production standard from the Bible.");
   assert.ok(groqWorkflow.includes("repair_estimated_input_tokens + 1300 > 4000"), "targeted repair reserves sufficient output within its bounded budget");
   assert.ok(groqWorkflow.includes('"canonical_originality_standards"'), "targeted repair receives originality standards read from the Bible.");
   assert.ok(groqWorkflow.includes('"canonical_originality_standards"'), "repair reads originality standards from the Bible.");
@@ -495,7 +495,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     let active = false;
     const found = [];
     for (const row of rows) {
-      const heading = row.match(/^\s*##\s+(.+?)\s*$/);
+      const heading = row.match(/^\\s*##\\s+(.+?)\\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === headingName;
@@ -504,7 +504,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       }
       if (active) found.push(row);
     }
-    assert.ok(active, "required Social Bible section exists: " + headingName);
+    assert.ok(active, "required Bible section exists: " + headingName);
     return found.join(String.fromCharCode(10)).trim();
   };
   const extractSubsection = (source, sectionName, subsectionName) => {
@@ -512,7 +512,7 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     let active = false;
     const found = [];
     for (const row of section) {
-      const heading = row.match(/^\s*###+\s+(.+?)\s*$/);
+      const heading = row.match(/^\\s*###+\\s+(.+?)\\s*$/);
       if (heading) {
         if (active) break;
         active = heading[1].trim() === subsectionName;
@@ -521,45 +521,33 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
       }
       if (active) found.push(row);
     }
-    assert.ok(active, "required Social Bible subsection exists: " + subsectionName);
+    assert.ok(active, "required Bible subsection exists: " + subsectionName);
     return found.join(String.fromCharCode(10)).trim();
   };
-  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile]
-    .filter(name => ![
-      "1. Purpose: one song, a coordinated media campaign",
-      "2. Authority and source of truth",
-      "3. The campaign's psychological sequence",
-      "2A. Verified international radio reach",
-      "6. Ethical promotional click psychology",
-      "4A. Reels and Shorts production brief - mandatory",
-      "4B. Hashtag requirement - mandatory for publishable social copy",
-      "5. Originality law",
-      "5A. Daily originality across campaign dates - mandatory",
-      "8. Spoken-readiness and later radio dialogue",
-      "11. Rights, publishing and final approval",
-      "10. Visual identity"
-    ].includes(name))
-    .filter(name => !name.startsWith("LAW #"));
+  const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
+  assert.equal(new Set(names).size, names.length, "manifest section selectors must be unique");
+  assert.equal(names.filter(name => name.startsWith("LAW #")).length, 19, "all 19 strategic laws remain selected");
+  const subsections = campaignManifest.campaignSubsections[campaignManifest.platformPsychologyFile];
+  for (const [parent, children] of Object.entries(subsections)) {
+    assert.ok(!names.includes(parent), "do not select a parent section and its child twice: " + parent);
+  }
   const socialSections = names.map(name => extractSection(socialBible, name));
-  const dailyOriginality = "DAILY ORIGINALITY LAW (condensed from Social Media Bible sections 5 and 5A): Write every day's five core written platforms from a fresh song-specific angle and confirmed context. Do not recycle prior hooks, openings, metaphors, questions, story angles, sentence structures, calls to action or sign-offs with only the title or date changed. Keep each platform genuinely native; never recycle one caption with only tags or format changed. Keep each platform's distinct audience psychology. Reels and Shorts need separate visual hooks, edit plans, excerpts and on-screen text. Compare recent approved campaign records when available; otherwise never claim a cross-day comparison was performed. Always apply the within-day originality gate. Shared verified factual anchors are allowed. Use curiosity gaps, surprise, contrast, belonging and discovery ethically; never deceive or make false claims. Strategy: make each song a fresh entry into the wider STRAYD scene via verified destinations; use natural SEO and AI-discoverable context; adapt verified ideas to each platform without copying captions; sequence attention, trust, engagement, streaming and direct support.";
-  const sequence = extractSubsection(socialBible, "1. Purpose: one song, a coordinated media campaign", "The 10-part operating sequence");
-  const voiceNames = ["Presenter identity", "Spoken audio", "Broadcast workflow"];
-  const voiceContext = voiceNames.map(name => extractSection(voiceStandard, name));
-  const videoBrief = "VIDEO BRIEF LAW: Reels and Shorts are distinct vertical 9:16 production briefs, not captions alone. Include opening frame and first-second hook, shot-by-shot visual sequence, exact on-screen text, optional VOICEOVER SCRIPT (or NONE), artist-approved excerpt instruction, end card, and separate publishable caption/description. Shorts also requires a separate title. Keep the two formats creatively distinct.";
-  const songsRules = "SONGS BIBLE - CATALOGUE AND EVIDENCE RULES:\n\n" + [
+  const selectedSubsections = Object.entries(subsections).flatMap(([parent, children]) =>
+    children.map(child => extractSubsection(socialBible, parent, child))
+  );
+  const voiceContext = [extractSection(voiceStandard, "Presenter identity")];
+  const songsRules = [
     "1. The two-source contract",
-    "2. One entry for every song",
-    "3. Evidence format - append, never guess",
-    "4. How Social uses new radio history",
-    "5. Catalogue maintenance and expansion",
-    "6. Boundaries"
-  ].map(name => extractSection(songsBible, name)).join(String.fromCharCode(10)+String.fromCharCode(10));
-  const context = [...socialSections, dailyOriginality, videoBrief, sequence, voiceContext.join(String.fromCharCode(10)+String.fromCharCode(10)), songsRules]
+    "4. How Social uses new radio history"
+  ].map(name => extractSection(songsBible, name));
+  const context = [...socialSections, ...selectedSubsections, ...voiceContext, ...songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
   assert.ok(Buffer.byteLength(context, "utf8") <= 32000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
-  assert.match(context, /## 4\. Seven supported platform laws - distinct audience psychology/);
   assert.match(context, /Required video-production brief structure/);
-  assert.match(context, /Originality law - mandatory, measurable/);
+  assert.match(context, /Catalogue title integrity - mandatory/);
+  assert.match(context, /Daily originality across campaign dates - mandatory/);
+  assert.match(context, /Rights, publishing and final approval/);
+  assert.doesNotMatch(context, /The 10-part operating sequence/);
 });
 
 test("press release HTML and PDF do not append ownership or rights footers", () => {
