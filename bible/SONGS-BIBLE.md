@@ -1,10 +1,10 @@
 # SONGS BIBLE - LIVING CATALOGUE KNOWLEDGE AND RADIO HISTORY
 
-**Authority:** this Bible is the song-by-song editorial and evidence record for the independent Social repository. It contains one entry for every song in the root `catalog.json`, matched by immutable stable ID.
+**Compatibility ledger:** the canonical song-by-song evidence records now live as individual linked pages in `bible/songs/`, matched by immutable stable ID and referenced by each `catalog.json` record's `doc` field. This aggregate file is retained as a synchronized index/compatibility ledger for the Maker's offline starter drafts and existing validation.
 
 ## 1. The two-source contract
 
-- `catalog.json` is the one and only JSON catalogue. It owns song identity, stable ID, exact title, artwork URL, source classification, release/store destinations and Social eligibility.
+- `catalog.json` is the one and only JSON catalogue. It owns song identity, stable ID, exact title, artwork URL, canonical per-song Bible page (`doc`), source classification, release/store destinations and Social eligibility.
 - This Songs Bible is the one and only song-by-song editorial knowledge record. It owns song-specific verified facts, artist-approved story context, and verified radio-play history.
 - The stable ID is the link between a JSON catalogue record and this Bible entry. The title must match exactly.
 - The Songs Bible is not a second catalogue: it does not replace, reorder, classify, enable, remove or redefine song records. It contains one evidence entry per catalogue ID.

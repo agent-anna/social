@@ -5,7 +5,7 @@ The independent Social campaign studio. This repository owns its application, tw
 ## One Social repository. Two Bibles. One JSON.
 
 - **Social Media Bible** - `bible/SOCIAL-BIBLE.md`: DVS identity, operating laws, platform psychology, press rules, presenter rules, approved artist facts, links, rights and the Groq section manifest.
-- **Songs Bible** - `bible/SONGS-BIBLE.md`: one entry for every song in the JSON, keyed by stable ID. It records verified song facts, artist-approved editorial context and song-specific radio-play history.
+- **Songs Bible** - `bible/songs/`: one canonical linked Markdown page per song, addressed by the `doc` field in `catalog.json`. `bible/SONGS-INDEX.md` is the human-readable index. `bible/SONGS-BIBLE.md` remains the aggregate compatibility ledger; Admin keeps it synchronized when a song page is edited.
 - **One master JSON** - root `catalog.json`: the only song catalogue. It stores song identity, exact title, artwork, source classification, destination metadata and Social eligibility.
 
 The JSON and Songs Bible are not competing catalogues: each has a distinct job. The Maker and Groq read both, and the selected song's verified radio history can inform platform copy and the SINGLE OF THE DAY press release. No `data/` catalogue folder, second song JSON, per-song sidecar, Home dependency or Radio dependency is used.
@@ -24,11 +24,11 @@ The campaign section manifest is inside the Social Media Bible. Catalogue valida
 
 ## Song Bible and radio history
 
-Every record in `catalog.json` has one `SONG:` entry in `bible/SONGS-BIBLE.md`. Add verified radio plays to the selected song's entry using the evidence format defined there. The next Maker load and next manually launched Groq campaign can use the new verified information. Pending or disputed evidence is never stated as fact. A radio play is not proof of endorsement, chart status, audience size or rights.
+Every record in `catalog.json` has one `doc` path pointing to its canonical page in `bible/songs/`. The artwork picker links directly to that page. Admin writes the selected page and synchronizes the aggregate `bible/SONGS-BIBLE.md` ledger. Add verified radio plays to the selected song's page using the evidence format defined there. The next Maker load and next manually launched Groq campaign can use the new verified information. Pending or disputed evidence is never stated as fact. A radio play is not proof of endorsement, chart status, audience size or rights.
 
 ## Operator catalogue admin
 
-`operator-admin.html` is the unlisted Advanced Admin page. It edits catalogue metadata and Social eligibility in the same root `catalog.json`, and provides a separate selected-song editor for its Songs Bible facts and radio-play history. Both files are in this Social repository. Saves use optimistic concurrency checks and a session-only GitHub token with Contents write permission. GitHub Pages is public hosting; unlisted does not mean private.
+`operator-admin.html` is the first-stage Song Selection and Advanced Admin page: search the artwork catalogue and set which songs are enabled for Social. `index.html` is the second-stage Social Maker: choose one enabled song, select/test a voice, choose platforms and create campaign copy. It edits catalogue metadata and Social eligibility in the same root `catalog.json`, and provides a separate selected-song editor for its Songs Bible facts and radio-play history. Both files are in this Social repository. Saves use optimistic concurrency checks and a session-only GitHub token with Contents write permission. GitHub Pages is public hosting; unlisted does not mean private.
 
 ## Voice audition and MP3 export
 
