@@ -2160,32 +2160,3 @@ jobs:
           print("Wrote text-only campaign:", out_path, "status:", api_status)
           print("Manual Social campaign only. The Social repository owns its catalogue, Bibles and campaign references.")
           PY
-      - name: Commit generated dispatch JSON
-        run: |
-          git config user.name "agent-anna"
-          git config user.email "agent-anna@users.noreply.github.com"
-          git add campaign-output/
-          if ! git diff --staged --quiet; then
-            git commit -m "feat(dispatch): text-only bible-laws dispatch JSON"
-            git pull --rebase origin "$GITHUB_REF_NAME" --autostash
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          else
-            echo "No dispatch changes to commit."
-          fi
-      - name: Preserve Groq usage even if campaign validation fails
-        if: always()
-        run: |
-          if compgen -G "campaign-output/campaign-usage-*.json" > /dev/null || [ -f campaign-output/campaign-usage.json ]; then
-            git config user.name "agent-anna"
-            git config user.email "agent-anna@users.noreply.github.com"
-            git add campaign-output/
-            if ! git diff --staged --quiet; then
-              git commit -m "chore(usage): record Groq campaign token usage"
-              git pull --rebase origin "$GITHUB_REF_NAME" --autostash
-              git push origin "HEAD:$GITHUB_REF_NAME"
-            else
-              echo "Groq usage ledger already committed."
-            fi
-          else
-            echo "No completed Groq response to record."
-          fi
