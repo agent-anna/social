@@ -343,10 +343,8 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 The workflow reads this task-specific manifest from this Bible. It selects the rules needed for Social campaign generation; all 19 strategic laws remain in this Bible. These selectors are not substitute laws.
 
 <!-- SOCIAL_CAMPAIGN_MANIFEST_BEGIN -->
-- SECTION: LAW #1 - WE ARE A MEDIA COMPANY FIRST
 - SECTION: LAW #7 - SEO IS FOREVER
 - SECTION: LAW #8 - AI DISCOVERY OPTIMIZATION
-- SECTION: LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY
 - SECTION: LAW #19 - THE STRAYD SCENE IS THE DESTINATION
 - SECTION: 4. Seven supported platform laws - distinct audience psychology
 - SECTION: 5A. Daily originality across campaign dates - mandatory
