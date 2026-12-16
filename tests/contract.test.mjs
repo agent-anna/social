@@ -38,7 +38,7 @@ const bible = socialBible;
 test("the Bible architecture has one canonical home and exactly two rule authorities", async () => {
   assert.ok(socialBible.includes("exactly two Bibles"));
   assert.ok(socialBible.includes("catalog.json"));
-  assert.ok(socialBible.includes("individual canonical Markdown page"));
+  assert.ok(socialBible.includes("No per-song Markdown notes, per-song JSON sidecars"));
   assert.ok(socialBible.length > 20000);
   assert.ok(songsBible.length > 5000);
   assert.doesNotMatch(socialBible, /root-level `bible\//);
@@ -123,7 +123,7 @@ test("the app reads both Social-owned Bibles and the one Social catalogue", () =
   assert.ok(!html.includes("radio-controls.json"));
   assert.ok(!html.includes("radio-schedule.json"));
   assert.ok(html.includes("SOCIAL MEDIA BIBLE ↗"));
-  assert.ok(html.includes("SONG PAGES / GITBOOK ↗"));
+  assert.ok(html.includes("SONGS BIBLE ↗"));
   assert.ok(html.includes('REPO_API="https://api.github.com/repos/agent-anna/social"'));
   assert.ok(socialBible.length > 20000);
   assert.ok(socialBible.includes("## 4. Seven supported platform laws"));
@@ -149,7 +149,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses the original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses the same original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "press copy remains on the original Groq GPT-OSS 120B model");
-  assert.ok(groqWorkflow.includes("SONG PAGE LAW"));
+  assert.ok(groqWorkflow.includes("TWO-SOURCE SONGS BIBLE LAW"));
   const titleNormalizerStart = groqWorkflow.indexOf("def normalize_title_spacing(");
   const titleNormalizerEnd = groqWorkflow.indexOf("\\n          def clean_line", titleNormalizerStart);
   const titleNormalizer = groqWorkflow.slice(titleNormalizerStart, titleNormalizerEnd);
@@ -370,31 +370,26 @@ test("the Social Media Bible and press section carry the approved campaign facts
   assert.doesNotMatch(socialBible, /Never grant listener, commercial, advertising, redistribution or AI-training rights/);
 });
 
-test("every catalogue record has one individual GitBook-ready song page", async () => {
-  const pages = await Promise.all(catalogue.songs.map(async song => {
-    assert.match(song.doc || "", /^songs\/[a-z0-9-]+\.md$/);
-    const page = await readFile(new URL("../" + song.doc, import.meta.url), "utf8");
-    const heading = page.match(/^### SONG: ([^|]+) \| (.+)$/m);
-    assert.ok(heading, "song page heading exists for " + song.id);
-    assert.equal(heading[1].trim(), song.id);
-    assert.equal(heading[2].trim(), song.title);
-    return { song, page };
-  }));
-  assert.equal(pages.length, catalogue.songs.length);
-  assert.equal(new Set(catalogue.songs.map(song => song.doc)).size, catalogue.songs.length);
-  for (const {page} of pages) {
-    assert.match(page, /#### Verified song facts/);
-    assert.match(page, /#### Radio play history/);
-    assert.match(page, /#### Artist-approved editorial notes/);
+test("Songs Bible has exactly one evidence and radio-history entry for every root catalogue song", () => {
+  const entries = [...songsBible.matchAll(/^### SONG: ([^|]+) \| (.+)$/gm)].map(match => ({ id: match[1].trim(), title: match[2].trim() }));
+  assert.equal(entries.length, catalogue.songs.length);
+  assert.equal(new Set(entries.map(entry => entry.id)).size, entries.length);
+  for (const song of catalogue.songs) {
+    const matches = entries.filter(entry => entry.id === song.id);
+    assert.equal(matches.length, 1, "one Songs Bible entry for " + song.id);
+    assert.equal(matches[0].title, song.title, "exact title match for " + song.id);
   }
-  const summary = await readFile(new URL("../SUMMARY.md", import.meta.url), "utf8");
-  assert.equal([...summary.matchAll(/^\* \[/gm)].length, catalogue.songs.length);
+  assert.match(songsBible, /#### Verified song facts/);
+  assert.match(songsBible, /#### Radio play history/);
+  assert.match(songsBible, /#### Artist-approved editorial notes/);
+  assert.match(songsBible, /\[verified\].*YYYY-MM-DD/);
   assert.match(groqWorkflow, /parse_song_bible_record/);
   assert.match(groqWorkflow, /verified_radio_plays/);
-  assert.match(groqWorkflow, /song_doc = str\(track\.get\("doc"\)/);
+  assert.match(groqWorkflow, /Songs Bible verified radio-play history/);
+  assert.match(groqWorkflow, /selected Songs Bible entry/);
   assert.match(html, /getSongBibleInfo\(song\)\.radioPlays/);
   assert.doesNotMatch(groqWorkflow, /track\.get\("facts"\)/);
-  assert.doesNotMatch(html, /track\.get\("facts"\)/);
+  assert.doesNotMatch(html, /track\\.get\\("facts"\\)/);
 });
 
 test("explicit Social song selection is resolved against the Social master catalogue", () => {
@@ -809,9 +804,9 @@ test("operator artwork admin edits the same catalogue at the correct root branch
   assert.ok(operator.includes('loadJson(raw(BRANCH,CATALOG_PATH))'), "Advanced Admin loads the same JSON path as Social Maker");
   assert.ok(operator.includes('apiWrite(CATALOG_PATH,BRANCH'), "Both Admin save actions update the one master JSON");
   assert.ok(operator.includes("live Social Maker reads this same main catalogue"));
+  assert.ok(operator.includes('SONGS_BIBLE_PATH="bible/SONGS-BIBLE.md"'));
   assert.ok(operator.includes('id="saveSongBible"'));
-  assert.ok(operator.includes("apiWriteText(song.doc,BRANCH"));
-  assert.ok(operator.includes("songDocs[song.id]"));
+  assert.ok(operator.includes("apiWriteText(SONGS_BIBLE_PATH,BRANCH"));
   assert.doesNotMatch(operator, /operator\/catalogue-review/);
   assert.ok(operator.includes('Authorization:"Bearer "+token()'));
   assert.ok(operator.includes('method:"PUT"'));
