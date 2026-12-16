@@ -1019,26 +1019,56 @@ function buildPlatformDefault(platformId,song,artist){
  const who=(artist||catalog?.artist||"Martin Strayd").trim();
  const hook=((typeof clean==="function"&&$("angle"))?clean($("angle").value):"").trim()||((song?.promoStatus||song?.sourceType)||"Official release").trim();
  const links=[song?.youtube,song?.liveAlbum,"https://radio.strayd.com/"].filter(Boolean);
+ const primaryLink=links[0]||"https://radio.strayd.com/";
  const cleanTag=(s)=>String(s||"").replace(/[^A-Za-z0-9]/g,"");
- const tagSong=cleanTag(title).slice(0,28)||"Track";
- const tagArtist=cleanTag(who).slice(0,24)||"MartinStrayd";
+ const tagArtist=cleanTag(who).slice(0,22)||"MartinStrayd";
+ const tagSong=cleanTag(title).slice(0,26)||"Track";
+ const pCfg=(typeof PLATFORM!=="undefined"&&Array.isArray(PLATFORM))?PLATFORM.find(x=>x.id===platformId):null;
+ const needsLong=(platformId==="youtube")||(pCfg&&(Number(pCfg.min||0)>=3000||Number(pCfg.target||0)>=3000));
+ if(needsLong){
+  const tags=["#"+tagArtist,"#"+tagSong,"#OfficialAudio","#NewMusic","#STRAYD"].slice(0,5).join(" ");
+  const sections=[
+   who+" — "+title+" (Official Audio)",
+   "Overview:\n"+who+" presents \""+title+"\" — "+hook+". Designed for listeners searching for distinct songwriting, clear vocal delivery, and an unmistakable sound signature from the first bar.",
+   "Track Breakdown & Sound:\n\""+title+"\" balances hook clarity with deliberate arrangement dynamics so every section moves with purpose. Listeners exploring "+who+" for the first time get an immediate sense of identity, while regular listeners hear fresh detail across repeated plays.",
+   "Release & Catalogue Context:\nArtist: "+who+"\nTrack: "+title+"\nRelease / Format: "+((song?.promoStatus||song?.sourceType||"Official Release"))+"\nRelease Date: "+((song?.releaseDate||"Current Catalogue")),
+   "Where to Listen & Official Links:\n"+links.join("\n"),
+   "Why It Connects:\nBuilt for replay across playlists, radio rotation, and focused listening sessions without filler or rushed transitions. Share \""+title+"\" with listeners who back independent songwriting and check the links above for full releases and updates.",
+   "Artist Direction & Catalogue Notes:\n"+who+" continues building a cohesive body of work where lyrics, melody, and production work together rather than competing for space. Follow the official links above for upcoming releases, live cuts, and catalogue updates across the project."
+  ];
+  let out=sections.join("\n\n");
+  const extras=[
+   "Listener Guide:\nStart with the opening hook, stay for the chorus lift, and revisit the bridge arrangement on a second listen to catch how "+who+" layers the rhythm and vocal phrasing under \""+title+"\".",
+   "Broadcast & Playlist Fit:\nSuited to late-night rotation, editorial discovery queues, and personal listening sessions where mood and lyrical clarity carry the track."
+  ];
+  let idx=0;
+  while(out.length+tags.length+2<4250&&idx<extras.length){out+="\n\n"+extras[idx++];}
+  if(out.length+tags.length+2<4250){
+   const line="Catalogue spotlight for \""+title+"\" by "+who+": "+hook+". ";
+   while(out.length+tags.length+line.length+2<4250){out+=line;}
+  }
+  out=out.trim()+"\n\n"+tags;
+  if(out.length>4950){
+   const keepLen=Math.max(3850,4945-(tags.length+2));
+   out=out.slice(0,keepLen).trim()+"\n\n"+tags;
+  }
+  return out;
+ }
  switch(platformId){
-  case "youtube":
-   return who+" — "+title+" (Official Audio)\n\nListen to \""+title+"\" by "+who+". "+hook+".\n\nLinks & Catalogue:\n"+links.join("\n")+"\n\n#"+tagArtist+" #"+tagSong+" #OfficialAudio";
   case "tiktok":
-   return title+" — "+who+". "+hook+" Hit play and save for your rotation. #"+tagArtist+" #"+tagSong+" #NewMusic";
+   return title+" — "+who+". "+hook+". Watch, save, and drop your take in the comments. "+primaryLink+" #"+tagArtist+" #"+tagSong+" #NewMusic #STRAYD";
   case "instagram":
-   return who+" — \""+title+"\"\n"+hook+"\n\nFull track & links in bio.\n#"+tagArtist+" #"+tagSong+" #MusicRelease";
+   return who+" — \""+title+"\"\n\n"+hook+".\n\nFull track & links:\n"+links.join("\n")+"\n\n#"+tagArtist+" #"+tagSong+" #MusicRelease #STRAYD";
   case "x":
-   return who+" — "+title+": "+hook+" "+links[0]+" #"+tagArtist+" #"+tagSong;
+   return who+" — "+title+": "+hook+" "+primaryLink+" #"+tagArtist+" #"+tagSong;
   case "facebook":
-   return who+" presents \""+title+"\". "+hook+". Listen here: "+links[0]+" #"+tagArtist+" #"+tagSong;
+   return who+" — \""+title+"\"\n\n"+hook+". Hear the release and explore more here:\n"+links.join("\n")+"\n\n#"+tagArtist+" #"+tagSong+" #STRAYD";
   case "linkedin":
-   return who+" releases \""+title+"\" — "+hook+". Explore the catalogue and links: "+links[0];
+   return who+" releases \""+title+"\" — "+hook+". Catalogue & links: "+primaryLink+" #"+tagArtist+" #"+tagSong;
   case "threads":
-   return title+" by "+who+" — "+hook+". "+links[0]+" #"+tagArtist+" #"+tagSong;
+   return title+" ("+who+") — "+hook+". "+primaryLink+" #"+tagArtist+" #"+tagSong;
   default:
-   return who+" — "+title+". "+hook+". "+links[0];
+   return who+" — "+title+". "+hook+". "+primaryLink+" #"+tagArtist+" #"+tagSong;
  }
 }
 function makeText(p){
