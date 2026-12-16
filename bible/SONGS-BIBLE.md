@@ -9,11 +9,11 @@
 - The stable ID is the link between a JSON catalogue record and this Bible entry. The title must match exactly.
 - The Songs Bible is not a second catalogue: it does not replace, reorder, classify, enable, remove or redefine song records. It contains one evidence entry per catalogue ID.
 - Social Maker and Groq must load both Bibles and the root JSON from this Social repository. For a selected song, they must read the matching Songs Bible entry by stable ID.
-- Do not create per-song files, per-song JSON, another song list, a radio database, or a second knowledge store.
+- The canonical song-by-song Bible is the multi-page `bible/songs/` folder: exactly one Markdown evidence page per catalogue record, linked by that record's `doc` field. `bible/SONGS-INDEX.md` is the human-readable index. `bible/SONGS-BIBLE.md` is the synchronized aggregate compatibility ledger, not a competing source. Do not create per-song JSON, another song list, a radio database, or a second knowledge store.
 
 ## 2. One entry for every song
 
-Each catalogue song must have exactly one heading in the form:
+Each individual page in `bible/songs/` must have exactly one heading in the form:
 
 `### SONG: <unique stable ID> | Exact artist-approved title`
 
@@ -71,7 +71,7 @@ A statement directly supplied by the artist may identify the artist as its sourc
 2. Give each new song one permanent unique stable ID in an artist-specific namespace. Never recycle or renumber an ID. Existing STRAYD IDs remain unchanged; future artists use their own stable ID namespace.
 3. Add the matching `SONG:` entry here using that ID and exact title. Start with `[none]` where there are no verified facts, plays or artist-approved notes.
 4. Keep existing records and history. Append new evidence; do not silently overwrite or delete earlier plays.
-5. Before committing, confirm the JSON and Bible contain exactly the same set of IDs and exact titles.
+5. Before committing, confirm `catalog.json`, the `bible/songs/` pages, `bible/SONGS-INDEX.md` and the aggregate compatibility ledger contain exactly the same set of IDs and exact titles.
 6. The same structure supports the first artist and future multi-artist catalogues. The artist identity comes from the song record when supplied, otherwise from the catalogue default. Stable IDs remain globally unique within this Social catalogue.
 7. A new artist or song never authorizes copying data from another repository. Import only supplied or verified source information into this Social repository.
 
@@ -79,7 +79,7 @@ A statement directly supplied by the artist may identify the artist as its sourc
 
 ### Optional operator campaign switch
 
-- Catalogue artwork and public destination URLs stay in `catalog.json`; this Bible records evidence and editorial knowledge, not duplicated catalogue fields.
+- Catalogue artwork and public destination URLs stay in `catalog.json`. Each individual song page repeats the relevant artwork and direct store links for fast human access; `catalog.json` remains the machine-readable source of truth.
 - Social eligibility is the `socialEnabled` flag in `catalog.json`. It is not Radio eligibility or a rights decision.
 - A radio play does not grant music, advertising, sync, sublicensing, commercial, AI-training or other usage rights.
 - Social Maker creates drafts only. Nothing is automatically published.
@@ -2964,3 +2964,13 @@ These artist-supplied records are preserved here because the track is not presen
 #### Artist-approved editorial notes
 - [none] No artist-approved song-specific editorial notes are recorded in this Bible yet.
 
+
+
+## 7. Public catalogue and artwork discovery
+
+- The root `catalog.json` contains `artistSources`, the verified artist-level discovery directory for Apple Music, Amazon Music, Qobuz, triple j Unearthed and Label Signal.
+- Artist-level discovery links are entry points only. Never present an artist profile or discography as proof that a particular track is listed.
+- Add a song-level platform URL only when the exact track or release listing has been identified. Record whether the URL is a track listing or an album track listing.
+- Prefer the high-resolution Apple Music artwork URL in `platforms.appleMusic.artworkUrlHighRes` for the catalogue `art` field when it exists. Retain the existing artwork source when no verified replacement is available.
+- Do not mark a song as unavailable merely because one platform field is blank. Search the artist catalogue, other music services, label release pages and artist-approved video/social sources before recording a source gap.
+- Keep the original catalogue ID and exact artist-approved title. Never merge similarly titled versions without confirming they are the same recording.
