@@ -141,7 +141,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
-  assert.match(groqWorkflow, /targeting 90-100 words while staying within the complete Bible range/, "press story should aim high enough to meet the fixed publication minimum without padding");
+  assert.ok(groqWorkflow.includes('read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)'), "Songs Bible rules are read from the Bible.");
   assert.match(groqWorkflow, /source_line = re\.sub\(r"\^\\s\*\[-\*\]\\s\+", "", ln\)/, "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"response_format": \{[\s\S]{0,420}"type": "json_schema"[\s\S]{0,220}"strict": True[\s\S]{0,260}"properties": response_properties[\s\S]{0,140}"required": response_required[\s\S]{0,120}"additionalProperties": False/, "main campaign uses strict JSON schema for every selected asset field");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
@@ -149,7 +149,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses the original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses the same original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /press_request = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "press copy remains on the original Groq GPT-OSS 120B model");
-  assert.ok(groqWorkflow.includes("TWO-SOURCE SONGS BIBLE LAW"));
+  assert.doesNotMatch(groqWorkflow, /TWO-SOURCE SONGS BIBLE LAW:|DAILY ORIGINALITY LAW:|VIDEO BRIEF LAW:/, "workflow must not carry a second copy of Bible rules.");
   const titleNormalizerStart = groqWorkflow.indexOf("def normalize_title_spacing(");
   const titleNormalizerEnd = groqWorkflow.indexOf("\\n          def clean_line", titleNormalizerStart);
   const titleNormalizer = groqWorkflow.slice(titleNormalizerStart, titleNormalizerEnd);
@@ -168,7 +168,7 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(!groqWorkflow.includes("data/song-knowledge"));
   assert.ok(groqWorkflow.includes("parse_song_bible_record"));
   assert.ok(groqWorkflow.includes("verified_radio_plays"));
-  assert.ok(groqWorkflow.includes("Use only verified song facts") || groqWorkflow.includes("Use only verified facts and verified song-specific radio plays"));
+  assert.ok(groqWorkflow.includes('verified_facts = song_bible_context["verified_facts"]'), "selected song claims are sourced from the linked Songs Bible evidence.");
   assert.equal(groqWorkflow.split("usage_path.parent.mkdir(parents=True, exist_ok=True)").length - 1, 4, "every usage-ledger write must create campaign-output first");
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + run_id + ".json"'));
   assert.ok(groqWorkflow.includes('"manual-groq-preview-" + source_run_id + ".json"'));
@@ -455,13 +455,16 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
   assert.match(groqWorkflow, /social_context_bytes > 32000/);
-  assert.match(groqWorkflow, /Selected platform psychology is supplied separately from the same Social Media Bible/);
-  assert.match(groqWorkflow, /Do not put dates in social posts or YouTube titles\/descriptions/);
-  assert.match(groqWorkflow, /obey every supplied character and hashtag limit/);
+  assert.ok(groqWorkflow.includes("Every manifest entry is a selector into the authoritative Bible."));
+  assert.ok(groqWorkflow.includes("social_sections = [extract_social_section(name) for name in section_names]"));
+  assert.ok(groqWorkflow.includes("voice_standard_context, songs_bible_prompt"));
+  assert.doesNotMatch(groqWorkflow, /Selected platform psychology is supplied separately|Do not put dates in social posts|obey every supplied character and hashtag limit/);
+  assert.ok(socialBible.includes("Do not put dates in social posts or YouTube titles/descriptions"));
+  assert.ok(socialBible.includes("obey every supplied character and hashtag limit"));
   assert.ok(groqWorkflow.includes('"4. Seven supported platform laws - distinct audience psychology"'));
   assert.ok(groqWorkflow.includes('"4A. Reels and Shorts - promotional video, not playback selection"'));
   assert.ok(groqWorkflow.includes('"9. Platform limits"'));
-  assert.ok(groqWorkflow.includes('item["binding_psychology_rule"] = platform_rule_texts.get(label.lower(), "")'));
+  assert.doesNotMatch(groqWorkflow, /item\["binding_psychology_rule"\]/);
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes("youtube_description_length_match"));
   assert.ok(groqWorkflow.includes("strategic_law_sections = [name for name in section_names if name.startswith(\"LAW #\")]"));
@@ -478,10 +481,10 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('return original.rstrip() + "\\n\\n" + heading + ": " + replacement_text'), "missing publishable video sections are added without replacing the production brief");
   assert.ok(groqWorkflow.includes('VOICEOVER SCRIPT: NONE'), "video briefs receive the explicit NONE fallback when no voiceover is supplied");
   assert.ok(groqWorkflow.includes("comparison_drafts"), "targeted repair receives only the drafts involved in failed comparisons");
-  assert.ok(groqWorkflow.includes("required_video_sections"), "targeted repair receives the exact mandatory Reels and Shorts section checklist");
+  assert.ok(groqWorkflow.includes('extract_social_section("4A. Reels and Shorts - promotional video, not playback selection")'), "targeted repair reads the video production standard from the Bible.");
   assert.ok(groqWorkflow.includes("repair_estimated_input_tokens + 1300 > 4000"), "targeted repair reserves sufficient output within its bounded budget");
-  assert.ok(groqWorkflow.includes("If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing, create it as a separate final labelled section"), "video repair can create missing publishable sections instead of assuming they exist");
-  assert.ok(groqWorkflow.includes("different opening eight words"), "targeted repairs enforce visibly distinct platform openings");
+  assert.ok(groqWorkflow.includes('"canonical_originality_standards"'), "targeted repair receives originality standards read from the Bible.");
+  assert.doesNotMatch(groqWorkflow, /different opening eight words|If PUBLISHABLE CAPTION or PUBLISHABLE DESCRIPTION is missing/);
   assert.ok(groqWorkflow.includes('"max_tokens": 1300'), "targeted repair has enough output room for all selected platform repairs");
   assert.ok(groqWorkflow.includes("time.sleep(65)"), "a single 429 retry waits long enough for the model TPM window to clear");
 });
@@ -883,4 +886,11 @@ test("every artwork catalogue record links to its canonical multi-page Bible ent
   assert.ok(html.includes("selected.doc"));
   assert.ok(operatorAdmin.includes("apiWriteText(song.doc"));
   assert.ok(groqWorkflow.includes("pathlib.Path(song_doc)"));
+});
+
+
+test("the native song selector is available to screen readers and keyboard users", () => {
+  assert.match(html, /id="songSelect" class="visually-hidden-select" tabindex="0" aria-label="Choose a song by exact title from the Social catalogue"/);
+  assert.doesNotMatch(html, /id="songSelect"[^>]*aria-hidden="true"/);
+  assert.match(stylesheet, /\.visually-hidden-select:focus\s*\{[^}]*position:static/s);
 });
