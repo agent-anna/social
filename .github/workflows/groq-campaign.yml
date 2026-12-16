@@ -59,7 +59,7 @@ jobs:
           CAMPAIGN_TRIGGER: ${{ github.event_name }}
         run: |
           python3 - << 'PY'
-          import datetime, difflib, hashlib, html, json, os, pathlib, re, urllib.error, urllib.request, sys
+          import datetime, difflib, hashlib, html, json, math, os, pathlib, re, urllib.error, urllib.request, sys
           from zoneinfo import ZoneInfo
 
           key = (os.environ.get("GROQ_API_KEY") or "").strip()
@@ -634,8 +634,8 @@ jobs:
           strategic_law_sections = [name for name in section_names if name.startswith("LAW #")]
           if len(section_names) != len(set(section_names)):
               raise RuntimeError("The Social Bible campaign manifest contains duplicate section selectors.")
-          if len(strategic_law_sections) != 13:
-              raise RuntimeError("The Social Bible manifest must select all 13 Social-relevant strategic laws; found " + str(len(strategic_law_sections)) + ".")
+          if len(strategic_law_sections) != 11:
+              raise RuntimeError("The Social Bible manifest must select all 11 Social-relevant strategic laws; found " + str(len(strategic_law_sections)) + ".")
           social_sections = [extract_social_section(name) for name in section_names]
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           for section_heading, subsection_headings in subsection_map.items():
@@ -645,21 +645,13 @@ jobs:
                   raise RuntimeError("The Social Bible manifest contains duplicate subsection selectors: " + section_heading)
               for subsection_heading in subsection_headings:
                   social_sections.append(extract_social_subsection(section_heading, subsection_heading))
-          # Read operating rules from the Songs Bible itself; selected song evidence
-          # is separately parsed from its canonical page by stable ID and exact title.
-          songs_bible_prompt = "\n\n".join(
-              read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)
-              for heading in (
-                  "1. The two-source contract",
-                  "4. How Social uses new radio history",
-              )
-          )
-          if len(songs_bible_prompt) < 2000:
-              raise RuntimeError("The operational Songs Bible sections are incomplete; refusing to generate from partial catalogue rules.")
-          social_laws_corpus = "\n\n".join(social_sections + [voice_standard_context, songs_bible_prompt])
+          # The writing prompt receives only selected Social rules and presenter
+          # standards. The selected song evidence is supplied once in campaign_brief.
+          # The full Songs Bible is validated locally, never sent as a catalogue dump.
+          social_laws_corpus = "\n\n".join(social_sections + [voice_standard_context])
           social_context_bytes = len(social_laws_corpus.encode("utf-8"))
-          if social_context_bytes > 23500:
-              raise RuntimeError("Selected Social Bible, Songs Bible and presenter-standard sections exceed the 23,500-byte campaign context budget; refine the Social config section map before calling Groq.")
+          if social_context_bytes > 20500:
+              raise RuntimeError("Selected Social Bible and presenter-standard sections exceed the 20,500-byte campaign context budget; refine the Social config section map before calling Groq.")
           print("Groq loaded the selected Social Bible sections, complete presenter standard and Songs Bible rules:", social_context_bytes, "bytes.")
           laws_corpus = social_laws_corpus
           print("Platform psychology and every campaign rule are read from the selected Social Bible sections.")
@@ -785,6 +777,11 @@ jobs:
                   "max_tokens": 1800
               }, ensure_ascii=False).encode("utf-8")
               import time
+              revision_estimated_input_tokens = math.ceil(len(request_body) / 3.8)
+              revision_estimated_total_tokens = revision_estimated_input_tokens + 1800
+              print("A4 revision preflight:", "request_bytes=", len(request_body), "estimated_input_tokens=", revision_estimated_input_tokens, "max_output_tokens=1800", "estimated_total_tokens=", revision_estimated_total_tokens)
+              if revision_estimated_total_tokens > 7900:
+                  raise RuntimeError("A4 revision stopped before Groq billing: the conservative input/output estimate exceeds the 7,900-token safety budget.")
               revision_started = time.perf_counter()
               req = urllib.request.Request(
                   "https://api.groq.com/openai/v1/chat/completions",
@@ -866,7 +863,7 @@ jobs:
 
           # This Social repository owns both Bibles, the master catalogue and factual references.
           sys_msg = (
-              "You are Agent Anna, the campaign editor. Read and follow the supplied authoritative Social Media Bible, presenter standard and Songs Bible rules, together with the selected song's verified evidence entry. "
+              "You are Agent Anna, the campaign editor. Read and follow the supplied authoritative Social Media Bible and presenter standard, together with the selected song's verified evidence entry. "
               "The Bibles are the only editorial rule authorities. Do not substitute, paraphrase into new rules or rely on policy text outside those sources. "
               "Create only the selected platform assets and the required DJ intro. The separate press stage assembles the press release from the Press Release Standard. "
               "Return only the complete required JSON object.\n\nCANONICAL BIBLE CONTENT:\n" + social_laws_corpus
@@ -1058,10 +1055,9 @@ jobs:
                       },
                        "max_tokens": 2400
                   }, ensure_ascii=False).encode("utf-8")
-                  estimated_input_tokens = (len(sys_msg.encode("utf-8")) + len(usr_msg.encode("utf-8")) + 3) // 4
-                  calibrated_input_tokens = int(estimated_input_tokens * 0.85 + 0.999)
-                  estimated_total_tokens = calibrated_input_tokens + 2400
-                  print("Groq preflight: request_bytes=", len(request_body), "estimated_input_tokens=", estimated_input_tokens, "calibrated_input_tokens=", calibrated_input_tokens, "max_output_tokens=2400", "estimated_total_tokens=", estimated_total_tokens)
+                  estimated_input_tokens = math.ceil(len(request_body) / 3.8)
+                  estimated_total_tokens = estimated_input_tokens + 2400
+                  print("Groq preflight: request_bytes=", len(request_body), "conservative_input_token_estimate=", estimated_input_tokens, "max_output_tokens=2400", "estimated_total_tokens=", estimated_total_tokens)
                   if len(request_body) > 100000 or estimated_total_tokens > 7900:
                       raise RuntimeError("Campaign stopped before Groq billing: request exceeds the calibrated 7,900-token input/output safety budget; estimated total was " + str(estimated_total_tokens) + " tokens.")
                   import time
@@ -1219,21 +1215,31 @@ jobs:
           press_only_system = (
               "You are Agent Anna, the press editor. Follow the complete authoritative Press Release Standard supplied below. "
               "The workflow assembles the fixed publication elements from the Social Media Bible. Write only the song-specific story field. "
-              "Return strict JSON with one string field named song_story.\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
-              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\\n" + press_anchor("Approved international radio fact")
+              "Return strict JSON with one string field named song_story.\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           approved_radio_reach = press_anchor("Approved international radio fact")
           if not approved_artist_bio or not approved_radio_reach:
               raise RuntimeError("Press release cannot continue without the exact approved artist biography and international radio fact.")
           press_brief = {
-              "campaign": campaign_brief,
+              "campaign": {
+                  "song": song_brief,
+                  "artist": artist,
+                  "objective": objective,
+                  "audience": audience,
+                  "theme_or_angle": topic,
+                  "support_cta": support_cta,
+                  "support_destination": support_destination,
+                  "artist_hub": artist_hub,
+                  "catalogue_video_source": catalogue_video_source,
+                  "is_new_release_today": campaign.get("is_new_release_today") is True
+              },
               "approved_artist_biography_verbatim": approved_artist_bio,
               "approved_radio_reach_verbatim": approved_radio_reach,
               "song_bible_context": song_bible_context,
               "editorial_anchors": {
                   "approved_standfirst": press_anchor("Approved standfirst")
-              },
+              }
           }
           press_only_user = (
               "Write only the song_story field, using the supplied Press Release Standard and selected song evidence. "
@@ -1262,6 +1268,11 @@ jobs:
               },
               "max_tokens": 700
           }, ensure_ascii=False).encode("utf-8")
+          _press_estimated_input_tokens = math.ceil(len(press_request) / 3.8)
+          _press_estimated_total_tokens = _press_estimated_input_tokens + 700
+          print("Press request preflight:", "request_bytes=", len(press_request), "estimated_input_tokens=", _press_estimated_input_tokens, "max_output_tokens=700", "estimated_total_tokens=", _press_estimated_total_tokens)
+          if _press_estimated_total_tokens > 7900:
+              raise RuntimeError("Press request stopped before Groq billing: the conservative input/output estimate exceeds the 7,900-token safety budget.")
           import time
           _press_started = time.perf_counter()
           _press_req = urllib.request.Request(
@@ -1929,9 +1940,9 @@ jobs:
                   "Rewrite only the listed targets and leave every other asset untouched. Return only JSON with exactly the requested asset fields."
               )
               repair_user = json.dumps(repair_context, ensure_ascii=False)
-              repair_estimated_input_tokens = (
-                  len(repair_system.encode("utf-8")) + len(repair_user.encode("utf-8")) + 3
-              ) // 4
+              repair_estimated_input_tokens = math.ceil(
+                  (len(repair_system.encode("utf-8")) + len(repair_user.encode("utf-8"))) / 3.8
+              )
               print(
                   "Targeted repair preflight:",
                   "targets=", repair_targets,
