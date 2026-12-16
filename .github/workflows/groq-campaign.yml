@@ -2096,7 +2096,8 @@ jobs:
                   elif field == "shorts":
                       _original_shorts = original_video_drafts.get(field, "")
                       _merged_shorts = replace_video_publishable_section(_original_shorts, repaired_text, "PUBLISHABLE DESCRIPTION")
-                          if not re.search(r"(?im)^\\s*SHORTS TITLE\\s*:", _merged_shorts):
+                      _merged_shorts = replace_video_publishable_section(_merged_shorts, repaired_text, "SHORTS TITLE")
+                      if not re.search(r"(?im)^\\s*SHORTS TITLE\\s*:", _merged_shorts):
                           _merged_shorts = _merged_shorts.rstrip() + "\\n\\nSHORTS TITLE: " + title
                       final_d[field] = _merged_shorts
                   else:
