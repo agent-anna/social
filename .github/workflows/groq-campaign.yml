@@ -634,8 +634,8 @@ jobs:
           strategic_law_sections = [name for name in section_names if name.startswith("LAW #")]
           if len(section_names) != len(set(section_names)):
               raise RuntimeError("The Social Bible campaign manifest contains duplicate section selectors.")
-          if len(strategic_law_sections) != 19:
-              raise RuntimeError("The Social Bible manifest must select all 19 strategic laws; found " + str(len(strategic_law_sections)) + ".")
+          if len(strategic_law_sections) != 13:
+              raise RuntimeError("The Social Bible manifest must select all 13 Social-relevant strategic laws; found " + str(len(strategic_law_sections)) + ".")
           social_sections = [extract_social_section(name) for name in section_names]
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           for section_heading, subsection_headings in subsection_map.items():
