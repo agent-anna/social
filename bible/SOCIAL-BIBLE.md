@@ -521,7 +521,7 @@ The five core written campaign outputs are TikTok, Instagram feed, X, Facebook a
 - Instagram: maximum 2,200 characters; maximum 5 hashtags.
 - Facebook: maximum 63,206 characters; maximum 5 hashtags.
 - YouTube Video: maximum 5,000 characters; maximum 5 hashtags.
-- YouTube Video description length: target 900-2,200 characters including spaces and 3-5 hashtags; minimum 500; never exceed 5,000. Build substantial, searchable single and artist discovery copy with verified song story, Martin Strayd context, 11 countries / 6 continents / 12 radio spins context where relevant, DVS RADIO / The Daily Very Show with Veg Anna, and one official destination without padding, repetition, dates, or invented facts.
+- YouTube Video description length: target 900-2,200 characters including spaces and 3-5 hashtags; hard minimum 500; never exceed 5,000. Build substantial, searchable single and artist discovery copy with verified song story, Martin Strayd context, 11 countries / 6 continents / 12 radio spins context where relevant, DVS RADIO / The Daily Very Show with Veg Anna, and one official destination without padding, repetition, dates, or invented facts.
 - Instagram Reels: maximum 2,200 characters; maximum 5 hashtags. This is the caption limit.
 - YouTube Shorts: maximum 5,000 characters; maximum 5 hashtags. This is the description limit.
 - YouTube Shorts title: maximum 100 characters; no hashtags.
