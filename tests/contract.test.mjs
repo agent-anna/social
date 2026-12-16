@@ -141,10 +141,16 @@ test("Groq reads only the Social-owned Bibles, catalogue and local factual data"
   assert.ok(groqWorkflow.includes("secrets.GROQ_KEY"));
   assert.ok(groqWorkflow.includes("load_laws_corpus(manifest)"));
   assert.match(groqWorkflow, /bible_chars, bible_tags = extract_bible_limits\(social_bible_text\)/, "platform limits must always be parsed from the full canonical Social Bible");
-  assert.ok(groqWorkflow.includes('read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)'), "Songs Bible rules are read from the Bible.");
+  assert.ok(groqWorkflow.includes("song_bible_context = parse_song_bible_record(songs_bible_text, song_id, title)"), "only the selected song evidence entry is read from its canonical page.");
+  assert.ok(groqWorkflow.includes("The full Songs Bible is validated locally, never sent as a catalogue dump."));
+  assert.doesNotMatch(groqWorkflow, /songs_bible_prompt/, "aggregate Songs Bible operating text is not sent with every campaign.");
   assert.ok(groqWorkflow.includes('source_line = re.sub(r"^\\s*[-*]\\s+", "", ln)'), "Bible limit extraction must parse Markdown bullet lines");
   assert.match(groqWorkflow, /"response_format": \{[\s\S]{0,420}"type": "json_schema"[\s\S]{0,220}"strict": True[\s\S]{0,260}"properties": response_properties[\s\S]{0,140}"required": response_required[\s\S]{0,120}"additionalProperties": False/, "main campaign uses strict JSON schema for every selected asset field");
   assert.ok(groqWorkflow.includes("estimated_total_tokens > 7900"), "main campaign reserves input and output within a bounded request budget");
+  assert.ok(groqWorkflow.includes("math.ceil(len(request_body) / 3.8)"), "main preflight uses a conservative request-size estimate without an undercount discount.");
+  assert.ok(groqWorkflow.includes("_press_estimated_total_tokens > 7900"), "press generation has its own pre-billing token guard.");
+  assert.ok(groqWorkflow.includes("revision_estimated_total_tokens > 7900"), "A4 revision has its own pre-billing token guard.");
+  assert.doesNotMatch(groqWorkflow, /calibrated_input_tokens = int\(estimated_input_tokens \* 0\.85/);
   assert.ok(groqWorkflow.includes('locals().get("finish_reason") == "length"'), "truncated Groq responses are rejected instead of accepted as complete");
   assert.match(groqWorkflow, /request_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "main campaign uses the original Groq GPT-OSS 120B model");
   assert.match(groqWorkflow, /repair_body = json\.dumps\([\s\S]{0,120}"model": "openai\/gpt-oss-120b"/, "targeted originality repair uses the same original Groq GPT-OSS 120B model");
@@ -454,10 +460,11 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.match(groqWorkflow, /def extract_social_section\(heading_name\)/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSections"/);
   assert.match(groqWorkflow, /manifest\.get\("campaignSubsections"/);
-  assert.match(groqWorkflow, /social_context_bytes > 23500/);
+  assert.match(groqWorkflow, /social_context_bytes > 20500/);
   assert.ok(groqWorkflow.includes("Every manifest entry is a selector into the authoritative Bible."));
   assert.ok(groqWorkflow.includes("social_sections = [extract_social_section(name) for name in section_names]"));
-  assert.ok(groqWorkflow.includes("voice_standard_context, songs_bible_prompt"));
+  assert.ok(groqWorkflow.includes("social_sections + [voice_standard_context]"));
+  assert.ok(groqWorkflow.includes("20,500-byte campaign context budget"));
   assert.doesNotMatch(groqWorkflow, /Selected platform psychology is supplied separately|Do not put dates in social posts|obey every supplied character and hashtag limit/);
   assert.ok(socialBible.includes("Do not add dates to social posts, YouTube titles or descriptions."));
   assert.ok(socialBible.includes("Every publishable social caption must include relevant, searchable hashtags within the exact platform limits below."));
@@ -468,11 +475,14 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes("youtube_description_length_match"));
   assert.ok(groqWorkflow.includes("strategic_law_sections = [name for name in section_names if name.startswith(\"LAW #\")]"));
-  assert.ok(groqWorkflow.includes("must select all 13 Social-relevant strategic laws"));
+  assert.ok(groqWorkflow.includes("must select all 11 Social-relevant strategic laws"));
   assert.doesNotMatch(groqWorkflow, /and not name\.startswith\("LAW #"/, "the writer must not filter out the strategic laws");
   assert.ok(groqWorkflow.includes("YouTube Video description is only"));
   assert.ok(socialBible.includes("target 4,200-4,800 characters"));
   assert.ok(socialBible.includes("hard minimum 3,800"));
+  assert.ok(html.includes("TARGET 4,200-4,800 CHARACTERS / HARD MIN 3,800 / MAX 5,000"));
+  assert.ok(html.includes("BELOW HARD MINIMUM - NOT READY"));
+  assert.ok(html.includes("Groq must use the selected song evidence and verified artist context"));
   assert.ok(groqWorkflow.includes('return "\\n".join('), "nested platform fields use real line breaks, not literal backslash-n text");
   assert.ok(groqWorkflow.includes('key_text.casefold() == "platforms"'), "nested platform JSON is explicitly unpacked into Social asset fields");
   assert.ok(groqWorkflow.includes('key_text.casefold() in ("youtube", "youtubevideo", "yt")'), "nested and top-level YouTube fields map to the exact title and description assets");
@@ -525,8 +535,9 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
   };
   const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   assert.equal(new Set(names).size, names.length, "manifest section selectors must be unique");
-  assert.equal(names.filter(name => name.startsWith("LAW #")).length, 13, "the Social manifest selects the 13 relevant strategic laws");
-  assert.equal([...socialBible.matchAll(/^## LAW #\\d+/gm)].length, 19, "all 19 strategic laws remain preserved in the authoritative Bible");
+  assert.equal(names.filter(name => name.startsWith("LAW #")).length, 11, "the Social manifest selects only strategic laws not already fully covered by specialist sections");
+  const preservedLaws = socialBible.split(String.fromCharCode(10)).filter(line => line.startsWith("## LAW #") && Number.parseInt(line.slice(8), 10) > 0);
+  assert.equal(preservedLaws.length, 19, "all 19 strategic laws remain preserved in the authoritative Bible");
   const subsections = campaignManifest.campaignSubsections[campaignManifest.platformPsychologyFile];
   for (const [parent, children] of Object.entries(subsections)) {
     assert.ok(!names.includes(parent), "do not select a parent section and its child twice: " + parent);
@@ -536,19 +547,18 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
     children.map(child => extractSubsection(socialBible, parent, child))
   );
   const voiceContext = [extractSection(voiceStandard, "Presenter identity"), extractSection(voiceStandard, "Spoken audio")];
-  const songsRules = [
-    "1. The two-source contract",
-    "4. How Social uses new radio history"
-  ].map(name => extractSection(songsBible, name));
-  const context = [...socialSections, ...selectedSubsections, ...voiceContext, ...songsRules]
+  const context = [...socialSections, ...selectedSubsections, ...voiceContext]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 23500, "selected Social Bible, presenter and Songs Bible context must leave room for the selected campaign data and response.");
+  assert.ok(Buffer.byteLength(context, "utf8") <= 20500, "only selected Social rules and presenter standards are sent; selected song evidence is added separately.");
+  assert.match(context, /We create content that informs, entertains and inspires/);
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Catalogue title integrity - mandatory/);
   assert.match(context, /Daily originality across campaign dates - mandatory/);
   assert.match(context, /Rights, publishing and final approval/);
   assert.match(context, /## Spoken audio/);
   assert.doesNotMatch(context, /The 10-part operating sequence/);
+  assert.doesNotMatch(context, /The two-source contract/);
+  assert.doesNotMatch(context, /How Social uses new radio history/);
 });
 
 test("press release HTML and PDF do not append ownership or rights footers", () => {
