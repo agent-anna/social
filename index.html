@@ -85,7 +85,6 @@ async function loadSources(){
     return{path,source:"fallback"};
    }
   }));
-  const campaignBible=socialBibleText();
   songsBibleText=sources["bible/SONGS-BIBLE.md"]?.text||"";
   const rawCat=sources[CATALOG_PATH]?.text;
   if(rawCat){
@@ -96,18 +95,15 @@ async function loadSources(){
     console.warn("Catalogue parse fallback:",parseErr);
    }
   }
-  if(!campaignBible||!songsBibleText){
-   setStatus("Loaded with fallback bible/catalogue state.","warn");
-  }
  }catch(e){
   console.warn("loadSources caught error:",e);
-  if(typeof setStatus==="function")setStatus("Loaded with partial source fallback.","warn");
  }
  if(typeof renderCatalogue==="function"){try{renderCatalogue();}catch(e){console.warn(e);}}
  if(typeof populateSongs==="function"){try{populateSongs();}catch(e){console.warn(e);}}
  if(typeof selectSong==="function"){try{selectSong();}catch(e){console.warn(e);}}
  if(typeof renderVoiceOptions==="function"){try{renderVoiceOptions();}catch(e){console.warn(e);}}
-}async function saveCampaignMp3(rawText,label){
+}
+async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
  const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
  $("ttsDownloadStatus").textContent="Generating "+lock.song.title+" / "+label+" through the free server-side Edge TTS workflow…";
