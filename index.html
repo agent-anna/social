@@ -704,7 +704,7 @@ function zipFind(bytes,accept){
  }
  throw Error("Requested file was not found inside the GitHub artifact.");
 }
-function deliverySettings(){return {rate:"+0%",pitch:"+0Hz"};}return values[$("delivery").value]||values.natural;}
+function deliverySettings(){return {rate:"+0%",pitch:"+0Hz"};}
 async function runTts(inputs){
  if(!sessionToken())throw Error("Paste your GitHub token first.");
  const headers=apiHeaders(),started=Date.now(),expected=inputs.task==="generate_batch"?JSON.parse(inputs.batch_json||"[]").length:1;
@@ -1015,5 +1015,6 @@ loadGlobalVoices();
 loadSources();
 })();
 </script></body></html>
+
 
 
