@@ -871,3 +871,16 @@ test("Social catalogue selection is a separate admin page and release class is d
   assert.ok(!html.includes("social-preview"), "the old preview route is removed from the standalone app");
   assert.match(previewWorkflow, /branches:\s*\n\s*- main/);
 });
+
+
+test("every artwork catalogue record links to its canonical multi-page Bible entry", async () => {
+  for (const song of catalogue.songs) {
+    assert.match(song.doc || "", /^bible\\/songs\\/[a-z0-9-]+\\.md$/, "Bible path for " + song.id);
+    const page = await readFile(new URL("../" + song.doc, import.meta.url), "utf8");
+    assert.match(page, new RegExp("^### SONG: " + song.id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + " \\| " + song.title.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "$", "m"));
+  }
+  assert.match(html, /loadSelectedSongBible/);
+  assert.match(html, /selected\\.doc/);
+  assert.match(operatorAdmin, /apiWriteText\\(song\\.doc/);
+  assert.match(groqWorkflow, /pathlib\\.Path\\(song_doc\\)/);
+});
