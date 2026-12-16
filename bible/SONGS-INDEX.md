@@ -2,6 +2,17 @@
 
 Every song has an individual evidence page in this folder. The root `catalog.json` is the master catalogue; each record's `doc` field links to its matching page.
 
+
+## Verified artist-wide discovery links
+
+These are artist/label discovery entry points, not proof of an individual song listing. Each song's exact track/release links remain in its master JSON record and individual page.
+
+- [Apple Music - Martin Strayd](https://music.apple.com/us/artist/martin-strayd/1714956004)
+- [Amazon Music - Martin Strayd](https://music.amazon.com/artists/B0CMJ1D47M/martin-strayd)
+- [Qobuz - Martin Strayd discography](https://www.qobuz.com/us-en/interpreter/martin-strayd/20218546)
+- [triple j Unearthed - Martin Strayd](https://www.abc.net.au/triplejunearthed/artist/martin-strayd)
+- [Label Signal - Love Served Daily release directory](https://labelsignal.com/label/love-served-daily)
+
 ## Song pages
 
 - [ADHD I Can Do That (Travillen Disorder)](songs/strayd-id-001.md) - `STRAYD-ID-001`
