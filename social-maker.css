@@ -473,6 +473,7 @@ footer {
   white-space:nowrap!important;
   border:0!important
 }
+.visually-hidden-select:focus { position:static!important; width:100%!important; height:auto!important; margin:10px 0!important; padding:12px!important; clip:auto!important; clip-path:none!important; overflow:visible!important; white-space:normal!important; }
 
 .hero-song h3 {
   font-size:clamp(1.1rem,2vw,1.6rem);
