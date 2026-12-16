@@ -362,7 +362,6 @@ The workflow reads this manifest from this Bible. These are section selectors, n
 - SECTION: 4B. Hashtag requirement - mandatory for publishable social copy
 - SECTION: 5. Originality law - mandatory, measurable
 - SECTION: 5A. Daily originality across campaign dates - mandatory
-- SECTION: 8. Spoken-readiness and later radio dialogue
 - SECTION: 11. Rights, publishing and final approval
 - SUBSECTION: 4A. Reels and Shorts - promotional video, not playback selection :: Required video-production brief structure
 - SUBSECTION: 7. Song facts, artist facts and discovery :: Catalogue title integrity - mandatory
