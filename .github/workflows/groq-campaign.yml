@@ -741,7 +741,7 @@ jobs:
               revision_system = (
                   "You are Agent Anna. Revise only the song-specific story in the supplied press release. Apply the supplied authoritative Social Media Bible and Press Release Standard. "
                   "The workflow preserves the protected blocks and restores them unchanged. The browser measured the release as " + target_instruction + ". "
-                  "Return strict JSON with exactly one string field: story.\\n\\nCANONICAL SOCIAL BIBLE CONTENT:\\n" + laws_corpus + "\\n\\nPRESS RELEASE STANDARD:\\n" + press_standard_text
+                  "Return strict JSON with exactly one string field: story.\n\nCANONICAL SOCIAL BIBLE CONTENT:\n" + laws_corpus + "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
               )
               revision_user = {
                   "song_title": title,
@@ -868,7 +868,7 @@ jobs:
               "You are Agent Anna, the campaign editor. Read and follow the supplied authoritative Social Media Bible, presenter standard and Songs Bible rules, together with the selected song's verified evidence entry. "
               "The Bibles are the only editorial rule authorities. Do not substitute, paraphrase into new rules or rely on policy text outside those sources. "
               "Create only the selected platform assets and the required DJ intro. The separate press stage assembles the press release from the Press Release Standard. "
-              "Return only the complete required JSON object.\\n\\nCANONICAL BIBLE CONTENT:\\n" + social_laws_corpus
+              "Return only the complete required JSON object.\n\nCANONICAL BIBLE CONTENT:\n" + social_laws_corpus
           )
 
           # Send only the facts the writer needs. Catalogue URLs, artwork paths, IDs,
@@ -1224,8 +1224,8 @@ jobs:
           press_only_system = (
               "You are Agent Anna, the press editor. Follow the complete authoritative Press Release Standard supplied below. "
               "The workflow assembles the fixed publication elements from the Social Media Bible. Write only the song-specific story field. "
-              "Return strict JSON with one string field named song_story.\\n\\nPRESS RELEASE STANDARD:\\n" + press_standard_text +
-              "\\n\\nVERIFIED ARTIST FACTS:\\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\\n" + press_anchor("Approved international radio fact")
+              "Return strict JSON with one string field named song_story.\n\nPRESS RELEASE STANDARD:\n" + press_standard_text +
+              "\n\nVERIFIED ARTIST FACTS:\n" + dash_clean(read_markdown_section(profile_path, "Artist biography")) + "\\n" + press_anchor("Approved international radio fact")
           )
           approved_artist_bio = dash_clean(read_markdown_section(profile_path, "Artist biography"))
           approved_radio_reach = press_anchor("Approved international radio fact")
