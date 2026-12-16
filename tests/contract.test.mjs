@@ -534,18 +534,19 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
   const selectedSubsections = Object.entries(subsections).flatMap(([parent, children]) =>
     children.map(child => extractSubsection(socialBible, parent, child))
   );
-  const voiceContext = [extractSection(voiceStandard, "Presenter identity")];
+  const voiceContext = [extractSection(voiceStandard, "Presenter identity"), extractSection(voiceStandard, "Spoken audio")];
   const songsRules = [
     "1. The two-source contract",
     "4. How Social uses new radio history"
   ].map(name => extractSection(songsBible, name));
   const context = [...socialSections, ...selectedSubsections, ...voiceContext, ...songsRules]
     .join(String.fromCharCode(10)+String.fromCharCode(10));
-  assert.ok(Buffer.byteLength(context, "utf8") <= 32000, "selected Social Bible, presenter and Songs Bible context must fit its dedicated budget");
+  assert.ok(Buffer.byteLength(context, "utf8") <= 23500, "selected Social Bible, presenter and Songs Bible context must leave room for the selected campaign data and response.");
   assert.match(context, /Required video-production brief structure/);
   assert.match(context, /Catalogue title integrity - mandatory/);
   assert.match(context, /Daily originality across campaign dates - mandatory/);
   assert.match(context, /Rights, publishing and final approval/);
+  assert.match(context, /## Spoken audio/);
   assert.doesNotMatch(context, /The 10-part operating sequence/);
 });
 
