@@ -879,3 +879,12 @@ There are exactly two Bibles and one root-level song JSON in this Social reposit
 No per-song Markdown notes, per-song JSON sidecars, second catalogue, song-knowledge folder or separate song database is permitted. This is the single Social source of truth; do not fetch or require Home or Radio repositories at runtime.
 
 The operator catalogue page changes only the `socialEnabled` field for campaign eligibility. It does not change rights, release classification or Radio permission. Song titles and stable IDs remain linked exactly between `catalog.json` and the Songs Bible.
+
+
+## Human-readable Songs Bible navigation - mandatory
+
+- The Songs Bible index at `bible/SONGS-INDEX.md` must be organised alphabetically by exact song title (A-Z), not by stable ID or upload order.
+- Every visible song entry in the index must use the song title as its clickable link text. The stable ID may appear after the title as a secondary reference only.
+- A reader must be able to find a song by scanning the A-Z index and open its individual page directly. The individual page must display the exact song title as its heading, with the stable ID below it.
+- Keep the stable ID and `catalog.json` `doc` field for machine matching. Do not make a human reader search by ID.
+- When the catalogue changes, regenerate/update the A-Z index from the master JSON and verify every link resolves to the matching song page.
