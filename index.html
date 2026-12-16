@@ -646,11 +646,49 @@ async function runGroqCampaign(){
   throw Error("Groq workflow failed at "+detail+". Exact run: "+run.html_url);
  }
  $("aiStatus").textContent="Groq finished. Loading the campaign result from the Social repository…";updateProgress("PRESS RELEASE & EDITORIAL VALIDATION",78,"press");
- const resultPath="manual-groq-preview-"+String(run.id)+".json";
- const cr=await fetch(REPO_API+"/contents/campaign-output/"+resultPath+"?ref="+encodeURIComponent(BRANCH_NAME),{headers});
- if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
- const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
- const result=JSON.parse(new TextDecoder().decode(bytes)),dispatch=result.dispatch||{};
+ const decodeGhFile = async (ghJson) => {
+    const raw = atob(String(ghJson.content || "").replace(/\s/g, ""));
+    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  };
+  const matchesRunAndSeed = (obj) => {
+    if (!obj || typeof obj !== "object") return false;
+    const d = obj.dispatch || {};
+    const idOk = String(obj.run_id || "") === String(run.id) || String(d.source_run_id || obj.source_run_id || "") === String(run.id);
+    const seedOk = String(obj.dispatch_seed || d.dispatch_seed || "") === String(seed);
+    return idOk && seedOk;
+  };
+  const resultPath = "manual-groq-preview-" + String(run.id) + ".json";
+  const directUrl = REPO_API + "/contents/campaign-output/" + resultPath + "?ref=" + encodeURIComponent(BRANCH_NAME);
+  let result = null, lastStatus = 404;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const cr = await fetch(directUrl, { headers });
+    lastStatus = cr.status;
+    if (cr.ok) {
+      result = await decodeGhFile(await cr.json());
+      break;
+    }
+    if (cr.status !== 404) throw Error("Groq succeeded but the isolated campaign JSON could not be read (" + cr.status + ").");
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  if (!result) {
+    const listUrl = REPO_API + "/contents/campaign-output?ref=" + encodeURIComponent(BRANCH_NAME);
+    const lr = await fetch(listUrl, { headers });
+    if (lr.ok) {
+      const entries = await lr.json();
+      const candidates = (Array.isArray(entries) ? entries : [])
+        .filter(e => e && e.type === "file" && /^manual-groq-preview-.*\.json$/i.test(e.name))
+        .reverse();
+      for (const item of candidates) {
+        const ir = await fetch(item.url, { headers });
+        if (!ir.ok) continue;
+        const parsed = await decodeGhFile(await ir.json());
+        if (matchesRunAndSeed(parsed)) { result = parsed; break; }
+      }
+    }
+  }
+  if (!result) throw Error("Groq succeeded but no matching campaign JSON was found in campaign-output (" + lastStatus + ").");
+  dispatch=result.dispatch||{};
  if(String(result.run_id||"")!==String(run.id))throw Error("The saved campaign belongs to a different GitHub workflow run. It was rejected to prevent stale or overlapping results.");
  if(String(result.dispatch_seed||"")!==seed)throw Error("The saved campaign does not match this dispatch request. It was rejected to prevent stale or overlapping results.");
  if(!campaignSong||!selected||campaignSong.id!==expectedSongId||selected.id!==expectedSongId)throw Error("The selected song changed while Groq was working. The returned campaign was not applied; select the intended song and press NEXT again.");
