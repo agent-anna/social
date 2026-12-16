@@ -468,7 +468,7 @@ test("Groq extracts selected Social Media Bible sections using the Social config
   assert.ok(groqWorkflow.includes('item["character_limit"] = bible_limits["character_limit"]'));
   assert.ok(groqWorkflow.includes("youtube_description_length_match"));
   assert.ok(groqWorkflow.includes("strategic_law_sections = [name for name in section_names if name.startswith(\"LAW #\")]"));
-  assert.ok(groqWorkflow.includes("must select all 19 strategic laws"));
+  assert.ok(groqWorkflow.includes("must select all 13 Social-relevant strategic laws"));
   assert.doesNotMatch(groqWorkflow, /and not name\.startswith\("LAW #"/, "the writer must not filter out the strategic laws");
   assert.ok(groqWorkflow.includes("YouTube Video description is only"));
   assert.ok(socialBible.includes("target 4,200-4,800 characters"));
@@ -525,7 +525,8 @@ test("the Social Media Bible and presenter context fit the Groq prompt budget", 
   };
   const names = campaignManifest.campaignSections[campaignManifest.platformPsychologyFile];
   assert.equal(new Set(names).size, names.length, "manifest section selectors must be unique");
-  assert.equal(names.filter(name => name.startsWith("LAW #")).length, 19, "all 19 strategic laws remain selected");
+  assert.equal(names.filter(name => name.startsWith("LAW #")).length, 13, "the Social manifest selects the 13 relevant strategic laws");
+  assert.equal([...socialBible.matchAll(/^## LAW #\\d+/gm)].length, 19, "all 19 strategic laws remain preserved in the authoritative Bible");
   const subsections = campaignManifest.campaignSubsections[campaignManifest.platformPsychologyFile];
   for (const [parent, children] of Object.entries(subsections)) {
     assert.ok(!names.includes(parent), "do not select a parent section and its child twice: " + parent);
