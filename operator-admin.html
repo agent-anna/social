@@ -201,7 +201,7 @@ function render(){
   img.src=artwork(song)||"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="100%" height="100%" fill="#17131a"/><text x="50%" y="50%" fill="#ff1e9c" text-anchor="middle" font-size="24">NO COVER</text></svg>');
   const title=document.createElement("strong");title.textContent=song.title;
   const meta=document.createElement("small");meta.textContent=song.id+" · "+(song.sourceType||"SOURCE UNKNOWN");
-  choose.append(img,title,meta);choose.addEventListener("click",()=>selectRecord(song.id));
+  choose.append(img,title,meta);choose.addEventListener("click",()=>selectRecord(song.id));\n  if(song.doc){const bibleLink=document.createElement("a");bibleLink.href=song.doc;bibleLink.target="_blank";bibleLink.rel="noopener noreferrer";bibleLink.textContent="OPEN SONG BIBLE PAGE";bibleLink.setAttribute("aria-label","Open the Bible page for "+song.title);card.append(bibleLink);}
   const videoUrl=String(song.youtube||"").trim();
   const videoInfo=document.createElement("small");
   if(/^https:\/\//i.test(videoUrl)){const videoLink=document.createElement("a");videoLink.href=videoUrl;videoLink.target="_blank";videoLink.rel="noopener";videoLink.textContent="YOUTUBE VIDEO LINK: OPEN";videoInfo.append(videoLink)}else{videoInfo.textContent="REVIEW: NO SONG-SPECIFIC YOUTUBE URL"}
