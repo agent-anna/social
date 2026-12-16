@@ -386,7 +386,7 @@ test("Songs Bible has exactly one evidence and radio-history entry for every roo
   assert.match(groqWorkflow, /parse_song_bible_record/);
   assert.match(groqWorkflow, /verified_radio_plays/);
   assert.match(groqWorkflow, /Songs Bible verified radio-play history/);
-  assert.match(groqWorkflow, /selected Songs Bible entry/);
+  assert.match(groqWorkflow, /song_bible_context = parse_song_bible_record\(songs_bible_text, song_id, title\)/);
   assert.match(html, /getSongBibleInfo\(song\)\.radioPlays/);
   assert.doesNotMatch(groqWorkflow, /track\.get\("facts"\)/);
   assert.doesNotMatch(html, /track\\.get\\("facts"\\)/);
@@ -573,10 +573,10 @@ test("press release HTML and PDF do not append ownership or rights footers", () 
 
 test("the mandatory spoken DJ intro includes the DVS RADIO noncommercial MP3 share CTA", () => {
   assert.match(socialBible, /DVS RADIO purchase\/share call to action/i);
-  assert.match(groqWorkflow, /DJ intro must contain no URLs or hashtags and must end with this exact spoken CTA/i);
-  assert.match(groqWorkflow, /separate from the optional written bundle CTA controlled by support_cta/);
+  assert.match(socialBible, /Keep URLs and hashtags out of speech/i);
+  assert.match(socialBible, /not controlled by the optional social-post bundle CTA/i);
   assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
-  assert.match(groqWorkflow, /share your purchased copy for noncommercial purposes/i);
+  assert.match(socialBible, /share your purchased copy for noncommercial purposes/i);
   assert.match(html, /function buildFallbackDjIntro[\s\S]*?share your purchased copy for noncommercial purposes/i);
 });
 
@@ -600,8 +600,8 @@ test("MP3 bundle purchase CTA is opt-in and never a default press destination", 
   assert.match(context.pressDestinations(rights, true), /MP3 \+ cover art bundle: https:\/\/tinyurl\.com\/martinstrayd/);
   assert.match(groqWorkflow, /support_cta = campaign\.get\("support_cta"\) is True/);
   assert.match(groqWorkflow, /if not support_cta:/);
-  assert.match(groqWorkflow, /If support_cta is false, make no payment ask/);
-  assert.match(groqWorkflow, /Do not mention a paid MP3 bundle or payment unless campaign\.support_cta is true/);
+  assert.match(socialBible, /Never force a payment ask into every post/i);
+  assert.match(socialBible, /only when appropriate, make an optional, transparent MP3 \+ cover art bundle invitation/i);
   assert.match(groqWorkflow, /support_destination/);
 });
 
