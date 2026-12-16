@@ -358,22 +358,14 @@ The workflow reads this manifest from this Bible. These are section selectors, n
 - SECTION: LAW #17 - REVENUE FOLLOWS ATTENTION
 - SECTION: LAW #18 - ANNA NEVER SLEEPS
 - SECTION: LAW #19 - THE STRAYD SCENE IS THE DESTINATION
-- SECTION: 1. Purpose: one song, a coordinated media campaign
-- SECTION: 2. Authority and source of truth
-- SECTION: 2A. Verified international radio reach
-- SECTION: 3. The campaign's psychological sequence
 - SECTION: 4. Seven supported platform laws - distinct audience psychology
 - SECTION: 4B. Hashtag requirement - mandatory for publishable social copy
-- SECTION: 4A. Reels and Shorts - promotional video, not playback selection
 - SECTION: 5. Originality law - mandatory, measurable
 - SECTION: 5A. Daily originality across campaign dates - mandatory
-- SECTION: 6. Ethical promotional click psychology
-- SECTION: 7. Song facts, artist facts and discovery
 - SECTION: 8. Spoken-readiness and later radio dialogue
-- SECTION: 9. Platform limits
-- SECTION: 10. Visual identity
 - SECTION: 11. Rights, publishing and final approval
-- SUBSECTION: 1. Purpose: one song, a coordinated media campaign :: The 10-part operating sequence
+- SUBSECTION: 4A. Reels and Shorts - promotional video, not playback selection :: Required video-production brief structure
+- SUBSECTION: 7. Song facts, artist facts and discovery :: Catalogue title integrity - mandatory
 <!-- SOCIAL_CAMPAIGN_MANIFEST_END -->
 ## 2A. Verified international radio reach
 
