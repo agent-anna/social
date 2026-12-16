@@ -336,7 +336,7 @@ Each part consumes the approved output of the previous part. Keep the catalogue,
 
 ## GROQ campaign section manifest
 
-The workflow reads this manifest from this Bible. These are section selectors, not substitute laws.
+The workflow reads this task-specific manifest from this Bible. It selects the rules needed for Social campaign generation; all 19 strategic laws remain in this Bible. These selectors are not substitute laws.
 
 <!-- SOCIAL_CAMPAIGN_MANIFEST_BEGIN -->
 - SECTION: LAW #1 - WE ARE A MEDIA COMPANY FIRST
@@ -347,16 +347,10 @@ The workflow reads this manifest from this Bible. These are section selectors, n
 - SECTION: LAW #6 - PLATFORM NATIVE CONTENT
 - SECTION: LAW #7 - SEO IS FOREVER
 - SECTION: LAW #8 - AI DISCOVERY OPTIMIZATION
-- SECTION: LAW #9 - DAILY RELEASE PROTOCOL
 - SECTION: LAW #10 - SONGS ARE PRODUCTS
 - SECTION: LAW #11 - WORLD-CLASS CLICK PSYCHOLOGY
-- SECTION: LAW #12 - THE MARTIN STRAYD MYTHOLOGY
-- SECTION: LAW #13 - PODCAST MODE
 - SECTION: LAW #14 - CATALOG THINKING
-- SECTION: LAW #15 - THE NETWORK EFFECT
 - SECTION: LAW #16 - MAXIMUM CONTENT REUSE
-- SECTION: LAW #17 - REVENUE FOLLOWS ATTENTION
-- SECTION: LAW #18 - ANNA NEVER SLEEPS
 - SECTION: LAW #19 - THE STRAYD SCENE IS THE DESTINATION
 - SECTION: 4. Seven supported platform laws - distinct audience psychology
 - SECTION: 4B. Hashtag requirement - mandatory for publishable social copy
