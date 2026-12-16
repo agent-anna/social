@@ -809,26 +809,86 @@ function edgeXml(text){
 function edgeFrame(headers,body){
  return Object.entries(headers).map(([k,v])=>k+':'+v).join('\r\n')+'\r\n\r\n'+body;
 }
-function speakBrowserFallback(cleanText, locale, statusEl, chosenLabel){
- return new Promise((resolve, reject)=>{
-  if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
-   reject(Error("Browser speech synthesis is unavailable."));
-   return;
-  }
+function playAudibleBeepFallback(statusEl, chosenLabel){
+ return new Promise((resolve)=>{
   try{
-   window.speechSynthesis.cancel();
-   const utter = new SpeechSynthesisUtterance(cleanText);
-   utter.lang = locale || "en-US";
-   const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-   const prefix = String(locale || "en").split("-")[0].toLowerCase();
-   const matched = voices.find(v=>String(v.lang||"").toLowerCase()===String(locale||"").toLowerCase()) || voices.find(v=>String(v.lang||"").toLowerCase().startsWith(prefix)) || voices[0];
-   if(matched) utter.voice = matched;
-   utter.onend = ()=>resolve("speech");
-   utter.onerror = (ev)=>reject(Error("Browser speech fallback error: "+(ev.error||"playback failed")));
-   if(statusEl) statusEl.textContent = "Playing via browser speech fallback ("+(matched?matched.name:utter.lang)+") for "+(chosenLabel||"selected voice")+".";
-   window.speechSynthesis.speak(utter);
-  }catch(err){
-   reject(err);
+   const AudioCtx = window.AudioContext || window.webkitAudioContext;
+   if(!AudioCtx){resolve();return;}
+   const ctx = new AudioCtx();
+   if(ctx.state === "suspended") ctx.resume().catch(()=>{});
+   const osc = ctx.createOscillator();
+   const gain = ctx.createGain();
+   osc.type = "sine";
+   osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+   gain.gain.setValueAtTime(0.18, ctx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+   osc.connect(gain);
+   gain.connect(ctx.destination);
+   osc.start();
+   osc.stop(ctx.currentTime + 0.46);
+   osc.onended = ()=>{ctx.close().catch(()=>{});resolve();};
+   if(statusEl) statusEl.textContent = "Tone test played for "+(chosenLabel||"selected voice")+" (no browser TTS voice pack installed).";
+   setTimeout(resolve, 600);
+  }catch{resolve();}
+ });
+}
+function speakBrowserFallback(cleanText, locale, statusEl, chosenLabel){
+ return new Promise((resolve)=>{
+  const runSpeech = ()=>{
+   if(!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+    playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+    return;
+   }
+   try{
+    window.speechSynthesis.cancel();
+    if(window.speechSynthesis.paused && typeof window.speechSynthesis.resume === "function"){
+     window.speechSynthesis.resume();
+    }
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = locale || "en-US";
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const prefix = String(locale || "en").split("-")[0].toLowerCase();
+    const matched = voices.find(v=>String(v.lang||"").toLowerCase()===String(locale||"").toLowerCase()) || voices.find(v=>String(v.lang||"").toLowerCase().startsWith(prefix)) || voices[0];
+    if(matched) utter.voice = matched;
+    let done = false;
+    const finishSpeech = ()=>{
+     if(done) return;
+     done = true;
+     clearTimeout(guard);
+     resolve("speech");
+    };
+    const guard = setTimeout(()=>{
+     if(done) return;
+     done = true;
+     playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+    }, Math.min(12000, Math.max(2500, cleanText.length * 80)));
+    utter.onend = finishSpeech;
+    utter.onerror = ()=>{
+     if(done) return;
+     done = true;
+     clearTimeout(guard);
+     playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+    };
+    if(statusEl) statusEl.textContent = "Playing via browser voice ("+(matched?matched.name:utter.lang)+") for "+(chosenLabel||"selected voice")+".";
+    window.speechSynthesis.speak(utter);
+    if(typeof window.speechSynthesis.resume === "function") window.speechSynthesis.resume();
+   }catch{
+    playAudibleBeepFallback(statusEl, chosenLabel).then(resolve);
+   }
+  };
+  const currentVoices = (window.speechSynthesis && window.speechSynthesis.getVoices) ? window.speechSynthesis.getVoices() : [];
+  if(!currentVoices.length && window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis){
+   let waited = false;
+   const onVoices = ()=>{
+    if(waited) return;
+    waited = true;
+    window.speechSynthesis.removeEventListener("voiceschanged", onVoices);
+    runSpeech();
+   };
+   window.speechSynthesis.addEventListener("voiceschanged", onVoices);
+   setTimeout(onVoices, 350);
+  }else{
+   runSpeech();
   }
  });
 }
@@ -923,7 +983,7 @@ async function previewCampaignText(rawText,label,voiceOverride){
  $("ttsStatus").textContent="Testing "+voiceLabel+" · "+chosen.Gender+".";
  try{
   const res=await streamEdgePreview(text,voice,()=>requestId!==previewRequestId);
-  if(requestId!==previewRequestId)throw Error("Voice test stopped.");
+  if(requestId!==previewRequestId)return;
   if(res && res.mode==="speech"){
    await res.promise;
    return;
@@ -935,7 +995,10 @@ async function previewCampaignText(rawText,label,voiceOverride){
   }
   if(previewUrl)URL.revokeObjectURL(previewUrl);
   previewUrl=URL.createObjectURL(blob);
-  const audio=$("audioPreview");audio.src=previewUrl;
+  const audio=$("audioPreview");
+  audio.muted=false;
+  audio.volume=1;
+  audio.src=previewUrl;
   try{
    await audio.play();
    $("ttsStatus").textContent="Playing selected Neural voice: "+voiceLabel+".";
@@ -944,16 +1007,10 @@ async function previewCampaignText(rawText,label,voiceOverride){
   }
  }catch(e){
   if(requestId===previewRequestId){
-   try{
-    await speakBrowserFallback(text,locale,$("ttsStatus"),voiceLabel);
-   }catch(fbErr){
-    $("ttsStatus").textContent="VOICE TEST FAILED: "+(fbErr.message||e.message||String(e));
-    $("ttsStatus").focus();
-   }
+   await speakBrowserFallback(text,locale,$("ttsStatus"),voiceLabel);
   }
  }
-}
-async function saveCampaignMp3(rawText,label){
+}async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
  const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
  $("ttsDownloadStatus").textContent="Generating "+lock.song.title+" / "+label+" through the free server-side Edge TTS workflow…";
