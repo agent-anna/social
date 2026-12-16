@@ -64,14 +64,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <div class="actions"><button id="saveMaster" class="primary" disabled>SAVE MASTER CATALOGUE</button><button id="discardEdit" disabled>DISCARD RECORD EDITS</button></div>
 <p class="small">This saves metadata to catalog.json on main. The Social Maker reads this same master JSON.</p>
 <hr>
-<h3>Individual song Markdown page - editorial facts and radio history</h3>
-<p class="small">Selected song's own GitBook-ready Markdown record. Only verified, sourced facts and song-specific radio plays can be used as factual campaign claims.</p>
+<h3>Song Bible - editorial facts and radio history</h3>
+<p class="small">Selected song evidence record. Only verified, sourced facts and song-specific radio plays can be used as factual campaign claims.</p>
 <label for="songFacts">SONG-SPECIFIC VERIFIED FACTS - ONE LINE PER FACT</label>
 <textarea id="songFacts" rows="4" disabled placeholder="[verified] | exact fact | source | https://evidence-link"></textarea>
 <label for="radioHistory">SONG-SPECIFIC RADIO PLAYS - ONE PLAY PER LINE</label>
 <textarea id="radioHistory" rows="5" disabled placeholder="[verified] | YYYY-MM-DD | station | country | programme/show | presenter/DJ or unknown | https://evidence-link | optional note"></textarea>
 <p class="small">Use [pending] until sourced and [disputed] when sources conflict. Do not enter artist-wide spins as song-specific plays. Verified radio entries require the actual date, station, country, programme, presenter field and HTTPS evidence link.</p>
-<div class="actions"><button id="saveSongBible" class="primary" disabled>SAVE SONG PAGE</button><button id="discardSongBible" disabled>DISCARD SONG-PAGE EDITS</button></div>
+<div class="actions"><button id="saveSongBible" class="primary" disabled>SAVE SONG BIBLE ENTRY</button><button id="discardSongBible" disabled>DISCARD BIBLE EDITS</button></div>
 <p class="small">Saving updates only this song's entry in bible/SONGS-BIBLE.md. The Social Maker and Groq read that same entry next time they load or generate.</p>
 </section>
 <section class="panel">
@@ -87,9 +87,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 "use strict";
 const OWNER="agent-anna",REPO="social",BRANCH="main";
 const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
-const CATALOG_PATH="catalog.json";
+const CATALOG_PATH="catalog.json",SONGS_BIBLE_PATH="bible/SONGS-BIBLE.md";
 const $=id=>document.getElementById(id);
-let catalogue=null,selectedId="",publishedCatalogText="",publishedRecord=null,songDocs={},publishedSongDocs={};
+let catalogue=null,selectedId="",publishedCatalogText="",publishedRecord=null,songsBible="",publishedSongsBible="";
 let selectedIds=new Set(),publishedIds=new Set();
 const token=()=>$("pat").value.trim();
 const headers=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+token(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"});
@@ -129,31 +129,27 @@ function recordChanged(){
 }
 
 function selectedSongBibleBlock(id,title){
- const text=songDocs[id];if(typeof text!=="string")throw Error("Individual song page is missing for "+id+".");
- const heading="### SONG: "+id+" | "+title;
- if(!text.includes(heading))throw Error("Individual song page exact ID/title does not match the catalogue for "+id+".");
- return text;
+ const lines=songsBible.split("\n"),prefix="### SONG: "+id+" | ",start=lines.findIndex(line=>line.startsWith(prefix));
+ if(start<0)throw Error("Songs Bible entry is missing for "+id+".");
+ if(lines[start]!==prefix+title)throw Error("Songs Bible exact title does not match the catalogue for "+id+".");
+ let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
+ if(end<0)end=lines.length;
+ return lines.slice(start,end).join("\n");
 }
 function validateSongBibleAgainstCatalogue(){
- const paths=new Set();
- for(const song of catalogue.songs){
-  if(typeof song.doc!=="string"||!/^songs\/[a-z0-9-]+\.md$/.test(song.doc))throw Error("Missing or unsafe song-page path for "+song.id+".");
-  if(paths.has(song.doc))throw Error("Two catalogue records point to the same song page: "+song.doc);paths.add(song.doc);
-  const page=songDocs[song.id],heading="### SONG: "+song.id+" | "+song.title;
-  if(typeof page!=="string"||!page.includes(heading))throw Error("Individual song page ID/title mismatch: "+song.id+" / "+song.title);
- }
- if(Object.keys(songDocs).length!==catalogue.songs.length)throw Error("Individual song page count does not match the root catalogue.");
+ const headings=songsBible.split("\n").map(line=>{const m=line.match(/^### SONG: ([^|]+) \| (.+)$/);return m?{id:m[1].trim(),title:m[2].trim()}:null}).filter(Boolean);
+ if(headings.length!==catalogue.songs.length)throw Error("Songs Bible and root catalogue counts do not match.");
+ const byId=new Map();for(const entry of headings){if(byId.has(entry.id))throw Error("Duplicate Songs Bible ID: "+entry.id);byId.set(entry.id,entry.title);}
+ for(const song of catalogue.songs){if(byId.get(song.id)!==song.title)throw Error("Songs Bible ID/title mismatch: "+song.id+" / "+song.title);}
 }
 function replaceSongBibleTitle(text,id,oldTitle,newTitle){
  const oldHeading="### SONG: "+id+" | "+oldTitle,newHeading="### SONG: "+id+" | "+newTitle;
- if(text.split(oldHeading).length-1!==1)throw Error("individual song page must contain exactly one heading for "+id+".");
- const pageHeading="# "+oldTitle+"\n";
- const updatedPage=text.startsWith(pageHeading)?"# "+newTitle+"\n"+text.slice(pageHeading.length):text;
- return updatedPage.replace(oldHeading,newHeading);
+ if(text.split(oldHeading).length-1!==1)throw Error("Songs Bible must contain exactly one heading for "+id+".");
+ return text.replace(oldHeading,newHeading);
 }
 function bibleRows(block,heading){
  const lines=block.split("\n"),marker="#### "+heading,start=lines.indexOf(marker);
- if(start<0)throw Error("Song-page section missing: "+heading);
+ if(start<0)throw Error("Songs Bible section missing: "+heading);
  let end=lines.findIndex((line,index)=>index>start&&line.startsWith("#### "));
  if(end<0)end=lines.length;
  return lines.slice(start+1,end).map(line=>line.trim()).filter(line=>line.startsWith("- [")&&line.includes("] |")&&!line.startsWith("- [none]")).map(line=>line.slice(2)).join("\n");
@@ -229,13 +225,13 @@ function refreshSourceTypes(){
  if(types.includes(previous))select.value=previous;
 }
 function selectRecord(id){
- if(selectedId&&(recordChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue or individual song-page edits for the current record?"))return;
+ if(selectedId&&(recordChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue or Songs Bible edits for the current record?"))return;
  selectedId=id;const song=catalogue.songs.find(item=>item.id===id);if(!song)return;
  publishedRecord=JSON.parse(JSON.stringify(song));
  const bibleBlock=selectedSongBibleBlock(id,song.title);
  $("songFacts").value=bibleRows(bibleBlock,"Verified song facts");$("radioHistory").value=bibleRows(bibleBlock,"Radio play history");
  $("songFacts").disabled=false;$("radioHistory").disabled=false;
- $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record · Markdown page: "+song.doc;
+ $("editIdentity").textContent=song.title;$("editHelp").textContent=song.id+" · Social master record";
  $("title").value=song.title||"";$("sourceType").value=song.sourceType||"";
  $("art").value=song.art||"";$("youtube").value=song.youtube||"";
  $("cover").src=artwork(song)||"";$("cover").hidden=!artwork(song);
@@ -275,16 +271,16 @@ async function apiWrite(path,branch,content,message,expectedText){
 async function apiWriteText(path,branch,content,message,expectedText){
  const existing=await apiRead(path,branch);
  if(!existing?.sha)throw Error("The target Bible is missing on "+branch+"; reload before saving.");
- if(expectedText!==undefined&&decodeFileContent(existing.content)!==expectedText)throw Error("Another operator changed the song page after it was loaded. Nothing was overwritten. Reload and review the latest version.");
+ if(expectedText!==undefined&&decodeFileContent(existing.content)!==expectedText)throw Error("Another operator changed the Songs Bible after it was loaded. Nothing was overwritten. Reload and review the latest version.");
  const body={message,branch,content:b64(content),sha:existing.sha};
  const response=await fetch(API+"/contents/"+path,{method:"PUT",headers:headers(),body:JSON.stringify(body)});
- if(!response.ok)throw Error("Song-page save failed ("+response.status+"): "+(await response.text()).slice(0,400));
+ if(!response.ok)throw Error("Songs Bible save failed ("+response.status+"): "+(await response.text()).slice(0,400));
  return response.json();
 }
 function replaceSongBibleBlock(text,id,title,facts,plays,artist){
  const lines=text.split("\n"),prefix="### SONG: "+id+" | ",start=lines.findIndex(line=>line.startsWith(prefix));
- if(start<0)throw Error("Individual song page is missing for "+id+".");
- if(lines[start]!==prefix+title)throw Error("Song-page title mismatch for "+id+". Nothing was saved.");
+ if(start<0)throw Error("Songs Bible entry is missing for "+id+".");
+ if(lines[start]!==prefix+title)throw Error("Songs Bible title mismatch for "+id+". Nothing was saved.");
  let end=lines.findIndex((line,index)=>index>start&&line.startsWith("### SONG: "));
  if(end<0)end=lines.length;
  const oldBlock=lines.slice(start,end).join("\n"),editorial=bibleRows(oldBlock,"Artist-approved editorial notes");
@@ -308,9 +304,9 @@ async function saveMaster(){
  next.total=next.songs.length;
  setStatus("Saving selected metadata to the Social main catalogue…");
  if(updated.title!==current.title){
-  const renamed=replaceSongBibleTitle(songDocs[selectedId],selectedId,current.title,updated.title);
-  await apiWriteText(current.doc,BRANCH,renamed,"Update individual song page title",publishedSongDocs[selectedId]);
-  songDocs[selectedId]=renamed;publishedSongDocs[selectedId]=renamed;
+  const renamed=replaceSongBibleTitle(songsBible,selectedId,current.title,updated.title);
+  await apiWriteText(SONGS_BIBLE_PATH,BRANCH,renamed,"Match Songs Bible heading to catalogue title",publishedSongsBible);
+  songsBible=renamed;publishedSongsBible=renamed;
  }
  await apiWrite(CATALOG_PATH,BRANCH,JSON.stringify(next,null,2)+"\n","Update Social master catalogue metadata",publishedCatalogText);
  catalogue=next;publishedCatalogText=JSON.stringify(catalogue);publishedRecord=JSON.parse(JSON.stringify(updated));
@@ -324,14 +320,14 @@ async function saveSongBibleEntry(){
  validateBibleEditor();
  const facts=$("songFacts").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  const plays=$("radioHistory").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const next=replaceSongBibleBlock(songDocs[selectedId],selectedId,song.title,facts,plays,song.artist||catalogue.artist);
- setStatus("Saving the selected song's evidence and radio history to its individual Markdown page…");
- await apiWriteText(song.doc,BRANCH,next,"Update individual song page evidence and radio history",publishedSongDocs[selectedId]);
- songDocs[selectedId]=next;publishedSongDocs[selectedId]=next;
+ const next=replaceSongBibleBlock(songsBible,selectedId,song.title,facts,plays,song.artist||catalogue.artist);
+ setStatus("Saving the selected song's evidence and radio history to the Social Songs Bible…");
+ await apiWriteText(SONGS_BIBLE_PATH,BRANCH,next,"Update selected song entry in Social Songs Bible",publishedSongsBible);
+ songsBible=next;publishedSongsBible=next;
  $("songFacts").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Verified song facts");
  $("radioHistory").value=bibleRows(selectedSongBibleBlock(selectedId,song.title),"Radio play history");
  updateBibleButton();
- setStatus("Saved "+song.title+" to "+song.doc+". The next Social Maker load and manually launched Groq campaign can use these verified facts.");
+ setStatus("Saved "+song.title+" to bible/SONGS-BIBLE.md. The next Social Maker load and Groq generation can use these verified facts.");
 }
 function discardSongBible(){
  const song=catalogue?.songs.find(item=>item.id===selectedId);if(!song)return;
@@ -342,7 +338,7 @@ function discardSongBible(){
 }
 async function saveSocialEligibility(){
  if(!token())throw Error("Paste your GitHub PAT first.");
- if(recordChanged()||bibleEntryChanged())throw Error("Save or discard the selected catalogue and song-page edits before saving Social eligibility.");
+ if(recordChanged()||bibleEntryChanged())throw Error("Save or discard the selected catalogue and Songs Bible edits before saving Social eligibility.");
  const next={...catalogue,updatedAt:new Date().toISOString(),songs:catalogue.songs.map(song=>({...song,socialEnabled:selectedIds.has(song.id)}))};
  next.total=next.songs.length;
  setStatus("Saving Social eligibility into the one master catalogue…");
@@ -354,16 +350,9 @@ async function saveSocialEligibility(){
 }
 async function init(){
  socialBible=await loadText(raw("main","bible/SOCIAL-BIBLE.md"));
+ songsBible=await loadText(raw("main",SONGS_BIBLE_PATH));publishedSongsBible=songsBible;
  if(!bibleValue("Legacy artwork prefix")||!bibleValue("Canonical artwork base"))throw Error("Social Bible is missing the canonical artwork URL rules. No artwork URLs were guessed.");
  catalogue=validate(await loadJson(raw(BRANCH,CATALOG_PATH)));
- for(let offset=0;offset<catalogue.songs.length;offset+=10){
-  const batch=catalogue.songs.slice(offset,offset+10);
-  await Promise.all(batch.map(async song=>{
-   if(typeof song.doc!=="string"||!/^songs\/[a-z0-9-]+\.md$/.test(song.doc))throw Error("Missing or unsafe individual song page for "+song.id+".");
-   songDocs[song.id]=await loadText(raw(BRANCH,song.doc));
-  }));
- }
- publishedSongDocs={...songDocs};
  validateSongBibleAgainstCatalogue();
  publishedCatalogText=JSON.stringify(catalogue);
  selectedIds=new Set(catalogue.songs.filter(song=>song.socialEnabled!==false).map(song=>song.id));
@@ -373,7 +362,7 @@ async function init(){
  $("sourceFilter").addEventListener("change",render);
  $("selectVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.add(song.id));render()});
  $("clearVisible").addEventListener("click",()=>{filtered().forEach(song=>selectedIds.delete(song.id));render()});
- $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue, individual song pages and Social eligibility changes and reload?"))return;location.reload()});
+ $("refresh").addEventListener("click",()=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Discard unsaved catalogue, Songs Bible and Social eligibility changes and reload?"))return;location.reload()});
  const backLink=document.querySelector('a[href="./index.html"]');
  if(backLink)backLink.addEventListener("click",event=>{if((recordChanged()||selectionChanged()||bibleEntryChanged())&&!confirm("Leave this page and discard unsaved catalogue or Songs Bible changes?"))event.preventDefault()});
  $("saveMaster").addEventListener("click",()=>saveMaster().catch(error=>setStatus(error.message,true)));
@@ -389,7 +378,7 @@ async function init(){
   updateSelectionStatus();
  }));
  render();updateSelectionStatus();
- setStatus("Loaded "+catalogue.songs.length+" records from root catalog.json and "+Object.keys(songDocs).length+" individual song pages. "+selectedIds.size+" are enabled for Social.");
+ setStatus("Loaded "+catalogue.songs.length+" records from root catalog.json and "+SONGS_BIBLE_PATH+". "+selectedIds.size+" are enabled for Social.");
 }
 init().catch(error=>setStatus(error.message,true));
 </script></body></html>
