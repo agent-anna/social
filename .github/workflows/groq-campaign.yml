@@ -587,7 +587,10 @@ jobs:
           social_bible_text = canonical_laws["social_bible"]
           press_standard_text = canonical_laws["press_standard"]
           voice_standard_text = canonical_laws["voice_standard"]
-          voice_standard_context = voice_standard_text
+          voice_standard_context = "\n\n".join(
+              read_markdown_section(canonical_laws["voice_path"], heading)
+              for heading in ("Presenter identity",)
+          )
           def extract_social_section(heading_name):
               rows = social_bible_text.splitlines()
               active = False
@@ -636,8 +639,10 @@ jobs:
           social_sections = [extract_social_section(name) for name in section_names]
           subsection_map = manifest.get("campaignSubsections", {}).get(manifest.get("platformPsychologyFile"), {})
           for section_heading, subsection_headings in subsection_map.items():
-              if section_heading not in section_names:
-                  raise RuntimeError("A Social Bible subsection selector has no parent section: " + section_heading)
+              if section_heading in section_names:
+                  raise RuntimeError("The Social Bible manifest must not select both a full section and one of its subsections: " + section_heading)
+              if len(subsection_headings) != len(set(subsection_headings)):
+                  raise RuntimeError("The Social Bible manifest contains duplicate subsection selectors: " + section_heading)
               for subsection_heading in subsection_headings:
                   social_sections.append(extract_social_subsection(section_heading, subsection_heading))
           # Read operating rules from the Songs Bible itself; selected song evidence
@@ -646,11 +651,7 @@ jobs:
               read_markdown_section(pathlib.Path("bible/SONGS-BIBLE.md"), heading)
               for heading in (
                   "1. The two-source contract",
-                  "2. One entry for every song",
-                  "3. Evidence format - append, never guess",
                   "4. How Social uses new radio history",
-                  "5. Catalogue maintenance and expansion",
-                  "6. Boundaries",
               )
           )
           if len(songs_bible_prompt) < 2500:
@@ -741,7 +742,7 @@ jobs:
               revision_system = (
                   "You are Agent Anna. Revise only the song-specific story in the supplied press release. Apply the supplied authoritative Social Media Bible and Press Release Standard. "
                   "The workflow preserves the protected blocks and restores them unchanged. The browser measured the release as " + target_instruction + ". "
-                  "Return strict JSON with exactly one string field: story.\n\nCANONICAL SOCIAL BIBLE CONTENT:\n" + laws_corpus + "\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
+                  "Return strict JSON with exactly one string field: story.\n\nPRESS RELEASE STANDARD:\n" + press_standard_text
               )
               revision_user = {
                   "song_title": title,
@@ -968,7 +969,7 @@ jobs:
                   raise RuntimeError("Duplicate selected platform: " + pid)
               item = {
                   field: platform.get(field) for field in
-                  ("id", "name", "objective") if platform.get(field) is not None
+                  ("id", "name") if platform.get(field) is not None
               }
               label = platform_law_labels[pid]
               bible_limits = platform_limit_specs.get(label.lower())
@@ -1022,15 +1023,9 @@ jobs:
               "verified_radio_reach": radio_reach, "artist_hub": artist_hub,
               "catalogue_video_source": catalogue_video_source,
               "is_new_release_today": campaign.get("is_new_release_today") is True,
-              "song_evidence_rule": (
-                  "Use only the verified facts supplied in verified_song_facts and the catalogue-linked public video metadata. Do not add unsupported genre, sound, instrument, vocal, lyric, production, recording, mood, scene, event or listener-reaction claims."
-                  if verified_facts or verified_radio_plays or catalogue_video_source else
-                  "NO VERIFIED SONG-SPECIFIC FACTS OR APPROVED SONG VIDEO SOURCE ARE AVAILABLE. Use only the exact song title, artist, catalogue context and SINGLE OF THE DAY framing. Do not describe genre, sound, instruments, vocals, lyrics, production, recording, mood, song sections, scenes, events or listener reactions. Do not call this a new, fresh, latest or just-released track. A title-led open question is allowed; do not claim the title proves the song's meaning."
-              ),
-              "video_evidence_rule": "Reels and Shorts may propose original abstract or typographic production concepts, clearly labelled as proposed creative direction. Do not invent existing footage, performance scenes, lyrics, audio, instruments, song sections or excerpt timestamps. If no approved excerpt is supplied, say the artist must select the approved excerpt.",
               "platform_requirements": platform_brief
           }
-          usr_msg = "Write one native output for each selected platform only, plus the separate DJ intro. Use these exact top-level JSON keys and do not nest them inside a platforms object: " + json.dumps(response_required, ensure_ascii=False) + ". Every platform must have a different opening, information order, rhythm and audience action; do not reuse a hook or CTA across platforms. Reels and Shorts are complete, distinct vertical 9:16 production briefs. For BOTH, include the literal heading VOICEOVER SCRIPT: and write narration or NONE. Also include OPENING FRAME, FIRST-SECOND HOOK, numbered SHOT-BY-SHOT VISUAL SEQUENCE with durations, EXACT ON-SCREEN TEXT, ARTIST-APPROVED EXCERPT INSTRUCTION, END CARD and a separate PUBLISHABLE CAPTION/DESCRIPTION. Shorts also needs its own TITLE. Do not omit headings. YouTube Video needs a separate exact-title field and description. Use the paid MP3 + cover-art CTA only when support_cta is true and only with support_destination; the approved wording is BUY THE MP3. KEEP IT. SHARE IT. Buyers may share purchased MP3 copies for noncommercial purposes only. Never imply commercial, advertising, brand, sync, sublicensing or AI-training rights. If support_cta is false, make no payment ask. The press release is generated separately. Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Create one native output for each selected platform and the separate DJ intro. Use these exact top-level JSON keys and do not nest them inside a platforms object: " + json.dumps(response_required, ensure_ascii=False) + ". Apply the authoritative Bible sections and selected song evidence supplied in the system message and campaign data. The press release is generated separately. Return JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
@@ -1896,7 +1891,9 @@ jobs:
                       "title_character_limit": spec.get("title_character_limit"),
                       "title_hashtags_allowed": spec.get("title_hashtags_allowed"),
                       "platform_rule": platform_rule_texts.get(platform_law_labels[platform_id].lower(), ""),
-                      "video_production_standard": extract_social_section("4A. Reels and Shorts - promotional video, not playback selection") if platform_id in ("reels", "shorts") else ""
+                      "video_production_standard": extract_social_subsection("4A. Reels and Shorts - promotional video, not playback selection", "Required video-production brief structure") if platform_id in ("reels", "shorts") else "",
+                  "canonical_hashtag_standard": extract_social_section("4B. Hashtag requirement - mandatory for publishable social copy"),
+                  "canonical_rights_standard": extract_social_section("11. Rights, publishing and final approval")
                   })
               repair_properties = {field: {"type": "string"} for field in repair_targets}
               repair_schema = {
