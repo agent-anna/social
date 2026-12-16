@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "runs": [
+    {
+      "date": "2026-12-16",
+      "run_id": "49746513110",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 4227,
+      "completion_tokens": 1197,
+      "total_tokens": 5424,
+      "generation_ms": 2899
+    },
+    {
+      "date": "2026-12-16",
+      "run_id": "49746513110",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 2568,
+      "completion_tokens": 162,
+      "total_tokens": 2730,
+      "generation_ms": 65743,
+      "task": "press_release_generation"
+    },
+    {
+      "date": "2026-12-16",
+      "run_id": "49746513110",
+      "model": "openai/gpt-oss-120b",
+      "prompt_tokens": 1993,
+      "completion_tokens": 149,
+      "total_tokens": 2142,
+      "generation_ms": 853,
+      "task": "targeted_platform_originality_repair",
+      "repaired_assets": [
+        "shorts"
+      ]
+    }
+  ]
+}
