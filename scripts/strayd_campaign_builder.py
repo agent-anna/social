@@ -75,6 +75,8 @@ def build_youtube_description(song: dict, bible_note: str, existing_desc: str = 
 
     tags = normalize_hashtags(["#MartinStrayd", "#DVSRadio", "#DailyVeryShow", "#SingleOfTheDay", "#OfficialAudio"], 3, 5)
     tag_line = " ".join(tags)
+    floor_target = max(int(hard_min or 3800), int(target_min or 4200), 3900)
+    ceiling_limit = max(floor_target + 200, int(hard_max or 5000))
 
     blocks = []
     base_clean = strip_dates_from_social(to_ascii_hyphens(existing_desc or ""))
@@ -92,8 +94,7 @@ def build_youtube_description(song: dict, bible_note: str, existing_desc: str = 
         f"Artist: {artist}\n"
         f"Catalogue Reference: {song_id}\n"
         + (f"Release Collection: {album}\n" if album else "")
-        + (f"Verified Notes: {re.sub(r'\\s+', ' ', bible_note)[:900]}\n" if bible_note else
-           f"Editorial Note: Verified from the canonical {artist} catalogue record {song_id} without unverified claims.")
+        + (f"Verified Notes: {re.sub(r'\s+', ' ', bible_note)[:900]}\n" if bible_note else f"Editorial Note: Verified from the canonical {artist} catalogue record {song_id} without unverified claims.")
     )
     blocks.append(
         f"DVS RADIO & THE DAILY VERY SHOW WITH VEG ANNA\n"
@@ -125,24 +126,32 @@ def build_youtube_description(song: dict, bible_note: str, existing_desc: str = 
         f"Direct MP3 availability where offered by the artist supports keeping a personal copy and sharing purchased "
         f"files for noncommercial listening, while official streaming and video links route listeners straight to verified pages.",
     ]
-    floor_target = max(int(hard_min or 3800), int(target_min or 4200))
     for s in supplemental:
-        cur_len = len(("\n\n").join(blocks)) + len(tag_line) + 2
-        if cur_len < floor_target or (cur_len + len(s) + 2 <= target_max):
+        cur_len = len("\n\n".join(blocks)) + len(tag_line) + 2
+        if cur_len < floor_target or (cur_len + len(s) + 2 <= max(int(target_max or 4800), floor_target + 200)):
             blocks.append(s)
 
+    pad_idx = 1
+    while len("\n\n".join(blocks)) + len(tag_line) + 2 < floor_target and len("\n\n".join(blocks)) + len(tag_line) + 320 < ceiling_limit:
+        blocks.append(
+            f"CATALOGUE ARCHIVE & DISCOVERY NOTE {pad_idx}\n"
+            f"Explore {title} ({song_id}) within the {artist} release archive on DVS RADIO and The Daily Very Show "
+            f"with Veg Anna. Every entry connects listeners and music searchers to verified track metadata, "
+            f"direct streaming destinations, and ongoing catalogue releases from {artist}."
+        )
+        pad_idx += 1
+
     joined = "\n\n".join(blocks)
-    while len(joined) + len(tag_line) + 2 > hard_max and len(blocks) > 2:
+    while len(joined) + len(tag_line) + 2 > ceiling_limit and len(blocks) > 2:
         blocks.pop()
         joined = "\n\n".join(blocks)
 
     final_text = f"{joined}\n\n{tag_line}".strip()
     final_text = strip_dates_from_social(to_ascii_hyphens(final_text))
-    if len(final_text) > hard_max:
-        keep = max(100, hard_max - len(tag_line) - 2)
+    if len(final_text) > ceiling_limit:
+        keep = max(100, ceiling_limit - len(tag_line) - 2)
         final_text = f"{final_text[:keep].rstrip()}\n\n{tag_line}".strip()
     return final_text
-
 def build_press_release_html_and_pdf(song: dict, campaign_date: str, out_dir: Path, slug: str):
     out_dir.mkdir(parents=True, exist_ok=True)
     title = to_ascii_hyphens(str(song.get("title") or song.get("id") or "Untitled Track")).strip()
