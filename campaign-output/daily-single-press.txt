@@ -1,26 +1,26 @@
 FOR IMMEDIATE RELEASE
-2026-12-16
-SINGLE OF THE DAY: Move It for the Lady BY MARTIN STRAYD
+2026-12-17
+SINGLE OF THE DAY: No Romance in France (Eiffel Tower Twins) BY MARTIN STRAYD
 Presented on The Daily Very Show with Veg Anna (DVS RADIO)
-Catalogue ID: STRAYD-ID-042 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
+Catalogue ID: STRAYD-ID-043 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
 
-# Move It for the Lady
+# No Romance in France (Eiffel Tower Twins)
 
-**Stable catalogue ID:** `STRAYD-ID-042`  
+**Stable catalogue ID:** `STRAYD-ID-043`  
 **Artist:** Martin Strayd  
 **Master record:** [catalog.json](../catalog.json)
 
 ---
 
-### SONG: STRAYD-ID-042 | Move It for the Lady
+### SONG: STRAYD-ID-043 | No Romance in France (Eiffel Tower Twins)
 
 **Catalogue artwork and online destinations:**
-- Stable catalogue ID: `STRAYD-ID-042`
-- Exact catalogue title: Move It for the Lady
-- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Move It for the Lady.png
+- Stable catalogue ID: `STRAYD-ID-043`
+- Exact catalogue title: No Romance in France (Eiffel Tower Twins)
+- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - No Romance in France (Eiffel Tower Twins).png
 - Artist catalogue portal: https://martinstrayd.github.io/artist/
 - Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
-- Apple Music: https://music.apple.com/us/album/move-it-for-the-lady/1842501014?i=1842501047&uo=4
+- Apple Music: https://music.apple.com/us/album/no-romance-in-france-eiffel-tower-twins/1861250817?i=1861250819&uo=4
 
 **Metadata status:** These are source links copied from the Social master catalogue. A URL is a reference, not proof of a claim. Confirm the destination and its relevance before using it as campaign evidence.
 
