@@ -1768,7 +1768,7 @@ jobs:
                   from strayd_campaign_builder import load_catalogue_song, load_song_bible_excerpt, build_youtube_description, build_press_release_html_and_pdf, build_spoken_mp3
                   _cat_song = load_catalogue_song(_repo_root, song_id)
                   _bible_note = load_song_bible_excerpt(_repo_root, song_id, title)
-                  _yt_description = build_youtube_description(_cat_song, _bible_note, _yt_description, 4200, 4800, _yt_hard_minimum, _yt_hard_maximum)
+                  _yt_description = build_youtube_description(_cat_song, _bible_note, _yt_description, 900, 2200, _yt_hard_minimum, _yt_hard_maximum)
                   final_d['ytDesc'] = _yt_description
               import sys as _sys
               from pathlib import Path as _Path
