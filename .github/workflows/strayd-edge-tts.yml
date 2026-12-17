@@ -40,6 +40,16 @@ on:
         required: false
         type: string
         default: "+0Hz"
+      art_url:
+        description: "Optional cover artwork URL to embed as ID3 APIC front cover"
+        required: false
+        type: string
+        default: ""
+      song_title:
+        description: "Optional song title for ID3 TIT2 metadata"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -77,6 +87,7 @@ jobs:
         if: inputs.task == 'refresh_voice_catalogue'
         run: |
           mkdir -p voice-data
+          python -m pip install -q mutagen
           python - <<'PY'
           import asyncio, json
           import edge_tts
@@ -112,6 +123,7 @@ jobs:
           TTS_PITCH: ${{ inputs.pitch }}
           TTS_FILENAME: ${{ inputs.filename }}
         run: |
+          python -m pip install -q mutagen
           python - <<'PY'
           import asyncio, os, re
           from pathlib import Path
@@ -170,6 +182,7 @@ jobs:
           TTS_RATE: ${{ inputs.rate }}
           TTS_PITCH: ${{ inputs.pitch }}
         run: |
+          python -m pip install -q mutagen
           python - <<'PY'
           import asyncio, json, os, re, zipfile
           from pathlib import Path
@@ -217,6 +230,28 @@ jobs:
                       raise SystemExit(f"{label}: text exceeds 60,000 characters.")
                   target = outdir / f"{label}.mp3"
                   await generate_with_retry(content, rate, pitch, target, label)
+                  art_url = os.environ.get("INPUT_ART_URL", "").strip()
+                  song_title = os.environ.get("INPUT_SONG_TITLE", "").strip()
+                  if art_url:
+                      try:
+                          import urllib.parse, urllib.request
+                          from mutagen.id3 import ID3, APIC, TIT2, TPE1, TALB, ID3NoHeaderError
+                          safe_url = urllib.parse.quote(art_url, safe=":/?#[]@!$&'()*+,;=%")
+                          req = urllib.request.Request(safe_url, headers={"User-Agent": "Mozilla/5.0"})
+                          with urllib.request.urlopen(req, timeout=20) as resp:
+                              img_data = resp.read()
+                              ctype = resp.headers.get_content_type() or "image/jpeg"
+                          try: tags = ID3(str(target))
+                          except ID3NoHeaderError: tags = ID3()
+                          tags.delall("APIC")
+                          tags.add(APIC(encoding=3, mime=ctype, type=3, desc="Cover", data=img_data))
+                          if song_title: tags.add(TIT2(encoding=3, text=song_title))
+                          tags.add(TPE1(encoding=3, text="Martin Strayd"))
+                          tags.add(TALB(encoding=3, text="STRAYD / DVS Radio"))
+                          tags.save(str(target), v2_version=3)
+                          print(f"{label}: embedded cover art ({len(img_data)} bytes, {ctype})")
+                      except Exception as exc:
+                          print(f"::warning::{label}: cover art embed skipped ({type(exc).__name__}: {exc})")
                   generated.append(target)
               if not generated:
                   raise SystemExit("No non-empty campaign text was supplied.")
