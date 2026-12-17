@@ -103,6 +103,7 @@ jobs:
           fi
 
       - name: Generate selected voice MP3
+        id: single_mp3
         if: inputs.task == 'generate_mp3'
         env:
           TTS_TEXT: ${{ inputs.text }}
@@ -231,7 +232,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: strayd-mp3-output
-          path: ${{ steps.single_mp3.outputs.mp3_path }}
+          path: generated-audio/*.mp3
           retention-days: 1
 
       - name: Upload campaign ZIP as a temporary download artifact
