@@ -239,7 +239,7 @@ jobs:
         if: inputs.task == 'generate_batch'
         uses: actions/upload-artifact@v7
         with:
-          name: strayd-mp3-output
+          name: strayd-batch-mp3-output
           path: generated-audio/STRAYD_CAMPAIGN_MP3S.zip
           retention-days: 1
 
