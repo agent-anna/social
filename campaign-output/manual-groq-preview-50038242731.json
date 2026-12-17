@@ -1,0 +1,104 @@
+{
+  "date": "December 17, 2026",
+  "generated_at": "2026-12-17T11:05:44Z",
+  "run_id": "50038242731",
+  "dispatch_seed": "1797505529774",
+  "track": "ADHD I Can Do That (Travillen Disorder)",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "discovery",
+  "audience": "International music listeners discovering Martin Strayd's independent catalogue",
+  "catalog_id": "STRAYD-ID-001",
+  "variant": 3,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-17",
+    "run_id": "50038242731",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4089,
+    "completion_tokens": 1221,
+    "total_tokens": 5310,
+    "generation_ms": 4267
+  },
+  "voice": "de-DE-TanjaNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "editorial_fact_guard": "sound-claims-v2",
+  "press_template_version": "daily-template-v9",
+  "hashtag_policy_version": "required-platform-tags-v1",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram feed",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "reels",
+      "name": "Instagram Reels",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE CAPTION section only"
+    },
+    {
+      "id": "shorts",
+      "name": "YouTube Shorts",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE DESCRIPTION section only",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "description_length_target": {
+        "target_min": 900,
+        "target_max": 2200,
+        "hard_minimum": 500,
+        "hard_maximum": 5000
+      }
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Hey listeners, this is Veg Anna on The Daily Very Show. Up next, Martin Strayd’s new single ‘ADHD I Can Do That (Travillen Disorder)’ - a punchy, genre‑bending track that’s already spinning across 11 countries on 6 continents. Stay tuned and dive into the STRAYD scene.",
+    "press": "FOR IMMEDIATE RELEASE\n\nDecember 17, 2026\n\nONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.\n\nMartin Strayd's “ADHD I Can Do That (Travillen Disorder)” takes the spotlight as today's SINGLE OF THE DAY.\n\nThe SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO.\n\nMartin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. 11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS\n\n\"ADHD I Can Do That (Travillen Disorder)\" is featured as today's SINGLE OF THE DAY from Martin Strayd's catalogue, giving listeners a focused point of entry into the release without guessing beyond verified facts.\n\nPresented through The Daily Very Show on DVS RADIO, each daily spotlight pairs a single track with broader context across the STRAYD catalogue and scene so listeners can explore further when curiosity leads them there.\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nThe Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.\n\nPresented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned.\n\nDISCOVER DVS RADIO\n\nToday's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.",
+    "x": "‘ADHD I Can Do That (Travillen Disorder)’ proves a title can be a paradox and a promise all at once. Listen and tell me your take. #MartinStrayd #ADHDICanDoThat A song title can start a first impression. The song gets the final word.",
+    "tiktok": "Here is the complete song title. Listen, then tell us what the song actually made you think about.\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "instagram": "When the title reads like a diary entry and the music feels like a restless sprint through neon streets - that’s ‘ADHD I Can Do That (Travillen Disorder)’ by Martin Strayd. 🌟 Save this post if you need a soundtrack for those hyper‑focused moments. #MartinStrayd #ADHDICanDoThat #StraydScene #IndieDiscovery #DailySingle",
+    "facebook": "Friends, have you ever felt a song capture that jittery, unstoppable energy of a busy mind? Martin Strayd’s new single ‘ADHD I Can Do That (Travillen Disorder)’ does just that. It’s already lighting up radios in 11 countries. What’s your go‑to track when you need that extra boost? 🎧 Listen here: https://tinyurl.com/martinstrayd\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "reels": "On‑screen text: ‘ADHD I Can Do That (Travillen Disorder) - Martin Strayd’. Voiceover: NONE. Mid‑section: quick cuts of listeners dancing, text snippets ‘Hyper‑focus’, ‘Creative burst’. End card: ‘Stream now → tinyurl.com/martinstrayd’. Caption: “A soundtrack for the unstoppable you. #MartinStrayd #ADHDICanDoThat #StraydScene #DailySingle #DiscoverMusic” Show the complete song title exactly as written. Let the song and visual carry the reveal.\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE CAPTION: A soundtrack for the unstoppable you. #MartinStrayd #ADHDICanDoThat #StraydScene #DailySingle #DiscoverMusic",
+    "shorts": "On‑screen text: ‘ADHD I Can Do That (Travillen Disorder) - Martin Strayd’. Voiceover: NONE. End card: ‘Full track → tinyurl.com/martinstrayd’. SHORTS TITLE: “Martin Strayd - ADHD I Can Do That (Travillen Disorder)”. PUBLISHABLE DESCRIPTION: “Experience the kinetic energy of Martin Strayd’s latest single. Stream the full track now! #MartinStrayd #ADHDICanDoThat #NewMusic #StraydScene #DailySingle”. Discover the song by its exact title, then decide what stays with you.\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE DESCRIPTION: Experience the kinetic energy of Martin Strayd’s latest single. Stream the full track now! #MartinStrayd #ADHDICanDoThat #NewMusic #StraydScene #DailySingle\n\nSHORTS TITLE: Martin Strayd - ADHD I Can Do That (Travillen Disorder)\\n\\nSHORTS TITLE: ADHD I Can Do That (Travillen Disorder)",
+    "ytTitle": "Martin Strayd - ADHD I Can Do That (Travillen Disorder) | Daily Single of the Day",
+    "ytDesc": "Discover Martin Strayd’s newest single, “ADHD I Can Do That (Travillen Disorder)”, the featured Daily Single of the Day on The Daily Very Show with Veg Anna. Why this song matters: It’s already receiving airplay across 11 countries on six continents, with 12 radio spins confirming its global resonance. As part of the STRAYD scene, the single invites listeners into an ever‑growing independent catalogue that blends classic rock craftsmanship with modern electronic textures. Listen now on the official STRAYD hub: https://radio.strayd.com/ or stream directly via the purchase link: https://tinyurl.com/martinstrayd. Share your thoughts and join the conversation using #MartinStrayd #ADHDICanDoThat #StraydScene. About Martin Strayd: With a career spanning mastering engineering, tour management for legends like Steve Jones and Doug Fieger, and decades living across Asia, Strayd brings a unique, worldly perspective to his music. This release continues his tradition of innovative, heartfelt songwriting. Support the independent music community by purchasing the MP3 - free to share non‑commercially once bought. Commercial use requires prior approval.\n\n#NewMusic #IndieArtist Discover this song and explore Martin Strayd's wider catalogue."
+  },
+  "clean_text": "{\n \"djIntro\": \"Hey listeners, this is Veg Anna on The Daily Very Show. Up next, Martin Strayd’s new single ‘ADHD I Can Do That (Travillen Disorder)’ - a punchy, genre‑bending track that’s already spinning across 11 countries on 6 continents. Stay tuned and dive into the STRAYD scene.\",\n \"tiktok\": \"🚨 Did you know a song can sound like a brain‑burst of energy and still feel oddly calm? 🎧 ‘ADHD I Can Do That (Travillen Disorder)’ by Martin Strayd drops that exact vibe. 🎶 Drop a comment with the first word that pops into your head when you hear the opening beat! #MartinStrayd #ADHDICanDoThat #NewMusic #DiscoverStrayd #DailySingle\",\n \"instagram\": \"When the title reads like a diary entry and the music feels like a restless sprint through neon streets - that’s ‘ADHD I Can Do That (Travillen Disorder)’ by Martin Strayd. 🌟 Save this post if you need a soundtrack for those hyper‑focused moments. #MartinStrayd #ADHDICanDoThat #StraydScene #IndieDiscovery #DailySingle\",\n \"x\": \"‘ADHD I Can Do That (Travillen Disorder)’ proves a title can be a paradox and a promise all at once. How does Martin Strayd flip that tension into sound? Listen and tell me your take. #MartinStrayd #ADHDICanDoThat\",\n \"facebook\": \"Friends, have you ever felt a song capture that jittery, unstoppable energy of a busy mind? Martin Strayd’s new single ‘ADHD I Can Do That (Travillen Disorder)’ does just that. It’s already lighting up radios in 11 countries. What’s your go‑to track when you need that extra boost? 🎧 Listen here: https://tinyurl.com/martinstrayd\",\n \"reels\": \"Opening frame: bold text ‘Ever felt your brain on fast‑forward?’ over a flickering cityscape. 0‑1s: cut to the song’s driving synth hook. On‑screen text: ‘ADHD I Can Do That (Travillen Disorder) - Martin Strayd’. Voiceover: NONE. Mid‑section: quick cuts of listeners dancing, text snippets ‘Hyper‑focus’, ‘Creative burst’. End card: ‘Stream now → tinyurl.com/martinstrayd’. Caption: “A soundtrack for the unstoppable you. #MartinStrayd #ADHDICanDoThat #StraydScene #DailySingle #DiscoverMusic”\",\n \"shorts\": \"Opening frame: a rapid montage of neon signs flashing ‘ADHD?’ then the beat drops. On‑screen text: ‘ADHD I Can Do That (Travillen Disorder) - Martin Strayd’. Voiceover: NONE. Visual: 0‑3s pulse‑beat visualizer syncing to the hook, 4‑7s quick cut of a hand tapping a desk rhythmically, 8‑10s text ‘Feel the rush, press play’. End card: ‘Full track → tinyurl.com/martinstrayd’. SHORTS TITLE: “Martin Strayd - ADHD I Can Do That (Travillen Disorder)”. PUBLISHABLE DESCRIPTION: “Experience the kinetic energy of Martin Strayd’s latest single. Stream the full track now! #MartinStrayd #ADHDICanDoThat #NewMusic #StraydScene #DailySingle”.\",\n \"ytTitle\": \"Martin Strayd - ADHD I Can Do That (Travillen Disorder) | Daily Single of the Day\",\n \"ytDesc\": \"Discover Martin Strayd’s newest single, “ADHD I Can Do That (Travillen Disorder)”, the featured Daily Single of the Day on The Daily Very Show with Veg Anna. This track showcases Strayd’s 40‑year legacy as an Australian singer‑songwriter, guitarist, and producer, now delivering a vibrant, genre‑blending anthem that captures the restless energy of a hyper‑focused mind.\\n\\nWhy this song matters: It’s already receiving airplay across 11 countries on six continents, with 12 radio spins confirming its global resonance. As part of the STRAYD scene, the single invites listeners into an ever‑growing independent catalogue that blends classic rock craftsmanship with modern electronic textures.\\n\\nListen now on the official STRAYD hub: https://radio.strayd.com/ or stream directly via the purchase link: https://tinyurl.com/martinstrayd. Share your thoughts and join the conversation using #MartinStrayd #ADHDICanDoThat #StraydScene.\\n\\nAbout Martin Strayd: With a career spanning mastering engineering, tour management for legends like Steve Jones and Doug Fieger, and decades living across Asia, Strayd brings a unique, worldly perspective to his music. This release continues his tradition of innovative, heartfelt songwriting.\\n\\nSupport the independent music community by purchasing the MP3 - free to share non‑commercially once bought. Commercial use requires prior approval.\\n\\n#NewMusic #IndieArtist #DailySingle #MusicDiscovery #StraydScene\"\n}"
+}
