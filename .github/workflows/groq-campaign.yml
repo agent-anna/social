@@ -1032,7 +1032,7 @@ jobs:
               "is_new_release_today": True,
               "platform_requirements": prompt_platform_brief
           }
-          usr_msg = "Return flat JSON, not a nested platforms object, with exactly these keys: " + json.dumps(response_required, ensure_ascii=False) + ". Apply the selected Bible passages and this selected song's evidence. Press is generated separately. JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
+          usr_msg = "Return flat JSON, not a nested platforms object, with exactly these keys: " + json.dumps(response_required, ensure_ascii=False) + ". Explicitly name the exact song title (" + json.dumps(title, ensure_ascii=False) + ") and artist (" + json.dumps(artist, ensure_ascii=False) + ") as a world release in every generated asset and DJ intro; never write generic placeholder phrasing such as 'Here is the complete song title'. Apply the selected Bible passages and this selected song's evidence. Press is generated separately. JSON only.\n" + json.dumps(campaign_brief, ensure_ascii=False)
 
           raw_txt = ""
           usage_data = {}
