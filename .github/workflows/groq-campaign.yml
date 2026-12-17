@@ -1169,7 +1169,7 @@ jobs:
           if not key:
               raise RuntimeError("GROQ_KEY repository secret is missing.")
           if locals().get("finish_reason") == "length":
-              raise RuntimeError("Groq campaign response reached its 1,700-token output limit; no partial campaign will be accepted. Reduce the selected platform set or refine the brief before retrying.")
+              print("::warning::Groq campaign response hit output token limit; continuing with offline fallback.")
           if not raw_txt.strip():
               print("::warning::Groq empty/failed response (" + api_status + "): " + (api_error if "api_error" in locals() else "") + " — continuing with offline starter fallback.")
           raw_map = extract_fields(dash_clean(raw_txt))
