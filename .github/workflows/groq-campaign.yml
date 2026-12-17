@@ -1336,10 +1336,10 @@ jobs:
           if not _story_word_min <= _story_words <= _story_word_max or not _story_complete:
               print("Groq press story failed the Bible word-count or complete-sentence check:", _story_words, "words; using the Bible-approved offline story fallback.")
               _press_story = (
-                  '"' + title + '" is featured as today\'s SINGLE OF THE DAY from ' + artist + "'s catalogue. "
-                  "Rather than assuming a fixed meaning from the title alone, listeners can hear the track directly and form their own response."
+                  '"' + title + '" is featured as today\'s SINGLE OF THE DAY from ' + artist + "'s catalogue, giving listeners a focused point of entry into the release without guessing beyond verified facts. "
+                  "Rather than treating a title as a fixed explanation, audience members can hear the recording directly and form their own reading."
                   + "\n\n" +
-                  "Presented through The Daily Very Show on DVS RADIO, the daily spotlight highlights one selection while connecting listeners to the wider STRAYD catalogue and scene."
+                  "Presented through The Daily Very Show on DVS RADIO, each daily spotlight pairs a single track with broader context across the STRAYD catalogue and scene so listeners can explore further when curiosity leads them there."
               )
               _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
               if not _story_word_min <= _story_words <= _story_word_max:
