@@ -688,7 +688,7 @@ async function runGroqCampaign(){
     }
   }
   if (!result) throw Error("Groq succeeded but no matching campaign JSON was found in campaign-output (" + lastStatus + ").");
-  dispatch=result.dispatch||{};
+  const dispatch=result.dispatch||{};
  if(String(result.run_id||"")!==String(run.id))throw Error("The saved campaign belongs to a different GitHub workflow run. It was rejected to prevent stale or overlapping results.");
  if(String(result.dispatch_seed||"")!==seed)throw Error("The saved campaign does not match this dispatch request. It was rejected to prevent stale or overlapping results.");
  if(!campaignSong||!selected||campaignSong.id!==expectedSongId||selected.id!==expectedSongId)throw Error("The selected song changed while Groq was working. The returned campaign was not applied; select the intended song and press NEXT again.");
