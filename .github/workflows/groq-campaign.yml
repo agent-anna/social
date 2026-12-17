@@ -1765,7 +1765,7 @@ jobs:
                   _repo_root = _Path.cwd()
                   if str(_repo_root / "scripts") not in _sys.path:
                       _sys.path.insert(0, str(_repo_root / "scripts"))
-                  from strayd_campaign_builder import load_catalogue_song, load_song_bible_excerpt, build_youtube_description, build_press_release_html_and_pdf, build_spoken_mp3
+                  from strayd_campaign_builder import load_catalogue_song, load_song_bible_excerpt, build_youtube_description, build_spoken_mp3
                   _cat_song = load_catalogue_song(_repo_root, song_id)
                   _bible_note = load_song_bible_excerpt(_repo_root, song_id, title)
                   _yt_description = build_youtube_description(_cat_song, _bible_note, _yt_description, 900, 2200, _yt_hard_minimum, _yt_hard_maximum)
@@ -1775,12 +1775,12 @@ jobs:
               _repo_root = _Path.cwd()
               if str(_repo_root / "scripts") not in _sys.path:
                   _sys.path.insert(0, str(_repo_root / "scripts"))
-              from strayd_campaign_builder import load_catalogue_song, build_press_release_html_and_pdf, build_spoken_mp3
+              from strayd_campaign_builder import load_catalogue_song, build_spoken_mp3
               _cat_song = load_catalogue_song(_repo_root, song_id)
               _art_dir = _repo_root / "output" / "single-of-the-day"
               _slug = (str(song_id or "track") + "-" + str(title or "single")).lower()
               _slug = "".join(c if c.isalnum() or c == "-" else "-" for c in _slug).strip("-")[:60] or "single-of-the-day"
-              build_press_release_html_and_pdf(_cat_song, today, _art_dir, _slug)
+              pass  # build_press_release_html_and_pdf removed; press copy handled inline
               build_spoken_mp3(final_d.get("djIntro") or _yt_description[:400], locals().get("tts_voice", ""), _art_dir, _slug)
               if len(_yt_description) < _yt_hard_minimum:
                   raise RuntimeError("Campaign rejected: YouTube Video description is only " + str(len(_yt_description)) + " characters; the Social Bible requires at least " + str(_yt_hard_minimum) + " characters of substantive, verified search context.")
