@@ -1,0 +1,104 @@
+{
+  "date": "December 17, 2026",
+  "generated_at": "2026-12-17T11:01:44Z",
+  "run_id": "50037303279",
+  "dispatch_seed": "",
+  "track": "I Had a Good Time",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "catalogue_discovery",
+  "audience": "Music listeners discovering the STRAYD catalogue",
+  "catalog_id": "STRAYD-ID-093",
+  "variant": 3,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-17",
+    "run_id": "50037303279",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4226,
+    "completion_tokens": 1150,
+    "total_tokens": 5376,
+    "generation_ms": 2920
+  },
+  "voice": "en-US-LunaNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "editorial_fact_guard": "sound-claims-v2",
+  "press_template_version": "daily-template-v9",
+  "hashtag_policy_version": "required-platform-tags-v1",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram feed",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "reels",
+      "name": "Instagram Reels",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE CAPTION section only"
+    },
+    {
+      "id": "shorts",
+      "name": "YouTube Shorts",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE DESCRIPTION section only",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "description_length_target": {
+        "target_min": 900,
+        "target_max": 2200,
+        "hard_minimum": 500,
+        "hard_maximum": 5000
+      }
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Hey Strayd seekers, this is Vegch Anna on The Daily Very Show. A quick spin that invites you into the wider STRAYD scene - where daily discovery meets global radio vibes. Stay tuned, hit that play button, and let’s keep the journey rolling. We have the exact song title; now let the song tell its own story.",
+    "press": "FOR IMMEDIATE RELEASE\n\nDecember 17, 2026\n\nONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.\n\nMartin Strayd's “I Had a Good Time” takes the spotlight as today's SINGLE OF THE DAY.\n\nThe SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO.\n\nMartin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. 11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS\n\n\"I Had a Good Time\" is featured as today's SINGLE OF THE DAY from Martin Strayd's catalogue, giving listeners a focused point of entry into the release without guessing beyond verified facts.\n\nPresented through The Daily Very Show on DVS RADIO, each daily spotlight pairs a single track with broader context across the STRAYD catalogue and scene so listeners can explore further when curiosity leads them there.\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nThe Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.\n\nPresented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned.\n\nDISCOVER DVS RADIO\n\nToday's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.",
+    "x": "“I Had a Good Time” feels like a sunrise in a song - bright, fleeting, unforgettable. Does a single track ever change your mood? 🎶 #IHadAGoodTime #StraydScene",
+    "tiktok": "🚦Stop scrolling! Comment the moment that made you smile today and let’s share the vibe! #IHadAGoodTime #MartinStrayd #StraydScene Here is the complete song title. Listen, then tell us what the song actually made you think about.",
+    "instagram": "“I Had a Good Time” captures that fleeting, sun‑kissed moment we all chase. 🌅 Let this track be your soundtrack for a pause‑and‑reflect scroll. Save it for those evenings when you need a reminder that good times are just a play away. #IHadAGoodTime #MartinStrayd #StraydScene",
+    "facebook": "Veg Anna here! 🎙️ “I Had a Good Time” by Martin Strayd just landed as today’s Single of the Day. Remember a moment when a song turned an ordinary day into something special? Share your story below and stream the track to relive that feeling. 🎧 Listen here: https://radio.strayd.com/\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "reels": "REELS BRIEF:\n\n- Format: 9:16 vertical.\n\n- Opening frame (0‑1s): Close‑up of a vintage cassette labeled “I Had a Good Time” with a hand pressing play.\n\n- Hook (1‑3s): Quick cut to Martin Strayd strumming the opening chord (approved excerpt). Text overlay: “12 spins, 11 countries, 6 continents.”\n\n- End (7‑9s): Fade to the STRAYD hub logo with URL https://radio.strayd.com/ and CTA “Tap to hear the full track.”\n\n- VOICEOVER SCRIPT: NONE\n\n- END CARD: STRAYD logo + “Listen now”. PUBLISHABLE CAPTION: “One chord, countless smiles. 🌍 Dive into ‘I Had a Good Time’ and join the global STRAYD vibe. #IHadAGoodTime #MartinStrayd #StraydScene #GlobalMusic #DailyDiscovery” Show the complete song title exactly as written. Let the song and visual carry the reveal.\n\nPUBLISHABLE CAPTION: REELS BRIEF:\n\n- **Format:** 9:16 vertical.\n\n- **Opening frame (0‑1s):** Close‑up of a vintage cassette labeled “I Had a Good Time” with a hand pressing play.\n\n- **Hook (1‑3s):** Quick cut to Martin Strayd strumming the opening chord (artist‑approved excerpt). On‑screen text overlay: “12 spins, 11 countries, 6 continents.”\n\n- **Visual sequence (3‑7s):**\n\n1. Split‑second flash of global map pins lighting up as the music pulses.\n\n2. Close‑up of listeners’ smiling faces in different locales, each holding a phone playing the track.\n\n3. Rapid‑cut montage of dancing feet, city skylines, and vinyl turntables syncing to the beat.\n\n- **End card (7‑9s):** Fade to the STRAYD hub logo with URL https://radio.strayd.com/ and CTA “Tap to hear the full track.”\n\n- **VOICEOVER SCRIPT:** NONE\n\n- **END CARD:** STRAYD logo + “Listen now”.\n\n- **PUBLISHABLE CAPTION:** One chord, countless smiles. 🌍 Dive into “I Had a Good Time” and join the global STRAYD vibe. #IHadAGoodTime #MartinStrayd #StraydScene #GlobalMusic #DailyDiscovery",
+    "shorts": "SHORTS BRIEF:\n\n- Format: 9:16 vertical.\n\n- Opening frame (0‑1s): Flash of neon text “I Had a Good Time?” with a surprised emoji.\n\n- Hook (1‑4s): Cut to the most energetic 3‑second burst of the song (approved excerpt). On‑screen text: “Feel the rush.”\n\n- Payoff (4‑7s): Quick montage of listeners dancing in various locales, ending on the STRAYD hub logo.\n\n- CTA (7‑9s): “Full track at radio.strayd.com”.\n\n- VOICEOVER SCRIPT: NONE\n\n- END CARD: STRAYD logo + URL. SHORTS TITLE: I Had a Good Time - Martin Strayd (Daily Single)\n\nPUBLISHABLE DESCRIPTION: SHORTS BRIEF:\n\n- **Format:** 9:16 vertical.\n\n- **Opening frame (0‑1s):** Flash of neon text “I Had a Good Time?” with a surprised emoji.\n\n- **Hook (1‑4s):** Cut to the most energetic 3‑second burst of the song (artist‑approved excerpt). On‑screen text: “Feel the rush.”\n\n- **Payoff (4‑7s):** Quick montage of listeners dancing in various locales, ending on the STRAYD hub logo.\n\n- **CTA (7‑9s):** “Full track at radio.strayd.com”.\n\n- **VOICEOVER SCRIPT:** NONE\n\n- **END CARD:** STRAYD logo + URL.\n\n- **SHORTS TITLE:** I Had a Good Time - Martin Strayd (Daily Single)\n\n- **PUBLISHABLE DESCRIPTION:** A burst of pure joy in under 10 seconds. Watch the full vibe on our hub. #IHadAGoodTime #MartinStrayd #StraydScene #MusicDiscovery #GlobalRadio\n\nSHORTS TITLE: SHORTS BRIEF:\n\n- **Format:** 9:16 vertical.\n\n- **Opening frame (0‑1s):** Flash of neon text “I Had a Good Time?” with a surprised emoji.\n\n- **Hook (1‑4s):** Cut to the most energetic 3‑second burst of the song (artist‑approved excerpt). On‑screen text: “Feel the rush.”\n\n- **Payoff (4‑7s):** Quick montage of listeners dancing in various locales, ending on the STRAYD hub logo.\n\n- **CTA (7‑9s):** “Full track at radio.strayd.com”.\n\n- **VOICEOVER SCRIPT:** NONE\n\n- **END CARD:** STRAYD logo + URL.\n\n- **SHORTS TITLE:** I Had a Good Time - Martin Strayd (Daily Single)\n\n- **PUBLISHABLE DESCRIPTION:** A burst of pure joy in under 10 seconds. Watch the full vibe on our hub. #IHadAGoodTime #MartinStrayd #StraydScene #MusicDiscovery #GlobalRadio\\n\\nSHORTS TITLE: I Had a Good Time",
+    "ytTitle": "I Had a Good Time - Martin Strayd | Daily Single of the Day",
+    "ytDesc": "Discover Martin Strayd’s uplifting track “I Had a Good Time,” today’s Single of the Day on The Daily Very Show with Veg Anna. This song invites listeners into the ever‑expanding STRAYD scene - a global community where daily discovery meets independent artistry.\n\n🔊 Stream the full track: https://radio.strayd.com/\n\n🌍 Verified radio reach: 12 spins across 11 countries on 6 continents, showcasing the worldwide resonance of Strayd’s music.\n\n🗣️ About Martin Strayd: An Australian singer‑songwriter, guitarist, and producer with over 40 years in the industry, from mastering engineering to touring with legends. Discover this song and explore Martin Strayd's wider catalogue.\n\n#MartinStrayd #STRAYD #SingleOfTheDay"
+  },
+  "clean_text": "{\n \"djIntro\": \"Hey Strayd seekers, this is Vegch Anna on The Daily Very Show. Today’s Single of the Day is Martin Strayd’s breezy anthem “I Had a Good Time”. A quick spin that invites you into the wider STRAYD scene - where daily discovery meets global radio vibes. Stay tuned, hit that play button, and let’s keep the journey rolling.\",\n \"tiktok\": \"🚦Stop scrolling! Ever wonder what a perfect good‑time feels like? 🎸 Martin Strayd drops “I Had a Good Time” and the first beat will make you hit replay. Comment the moment that made you smile today and let’s share the vibe! #IHadAGoodTime #MartinStrayd #StraydScene\",\n \"instagram\": \"“I Had a Good Time” captures that fleeting, sun‑kissed moment we all chase. 🌅 Let this track be your soundtrack for a pause‑and‑reflect scroll. Save it for those evenings when you need a reminder that good times are just a play away. #IHadAGoodTime #MartinStrayd #StraydScene\",\n \"x\": \"“I Had a Good Time” feels like a sunrise in a song - bright, fleeting, unforgettable. Does a single track ever change your mood? 🎶 #IHadAGoodTime #StraydScene\",\n \"facebook\": \"Veg Anna here! 🎙️ “I Had a Good Time” by Martin Strayd just landed as today’s Single of the Day. Remember a moment when a song turned an ordinary day into something special? Share your story below and stream the track to relive that feeling. 🎧 Listen here: https://radio.strayd.com/\",\n \"reels\": \"REELS BRIEF:\\n- Format: 9:16 vertical.\\n- Opening frame (0‑1s): Close‑up of a vintage cassette labeled “I Had a Good Time” with a hand pressing play.\\n- Hook (1‑3s): Quick cut to Martin Strayd strumming the opening chord (approved excerpt). On‑screen text: “Ever felt a song freeze a perfect moment?”\\n- Mid (3‑7s): Fast‑paced montage of smiling faces from different continents (Montenegro, Nigeria, Philippines…) syncing to the beat. Text overlay: “12 spins, 11 countries, 6 continents.”\\n- End (7‑9s): Fade to the STRAYD hub logo with URL https://radio.strayd.com/ and CTA “Tap to hear the full track.”\\n- VOICEOVER SCRIPT: NONE\\n- END CARD: STRAYD logo + “Listen now”.\\nPUBLISHABLE CAPTION: “One chord, countless smiles. 🌍 Dive into ‘I Had a Good Time’ and join the global STRAYD vibe. #IHadAGoodTime #MartinStrayd #StraydScene #GlobalMusic #DailyDiscovery”\",\n \"shorts\": \"SHORTS BRIEF:\\n- Format: 9:16 vertical.\\n- Opening frame (0‑1s): Flash of neon text “I HAD A GOOD TIME?” with a surprised emoji.\\n- Hook (1‑4s): Cut to the most energetic 3‑second burst of the song (approved excerpt). On‑screen text: “Feel the rush.”\\n- Payoff (4‑7s): Quick montage of listeners dancing in various locales, ending on the STRAYD hub logo.\\n- CTA (7‑9s): “Full track at radio.strayd.com”.\\n- VOICEOVER SCRIPT: NONE\\n- END CARD: STRAYD logo + URL.\\nSHORTS TITLE: I Had a Good Time - Martin Strayd (Daily Single)\\nPUBLISHABLE DESCRIPTION: “A burst of pure joy in under 10 seconds. Watch the full vibe on our hub. #IHadAGoodTime #MartinStrayd #StraydScene #MusicDiscovery #GlobalRadio”\",\n \"ytTitle\": \"I Had a Good Time - Martin Strayd | Daily Single of the Day\",\n \"ytDesc\": \"Discover Martin Strayd’s uplifting track “I Had a Good Time,” today’s Single of the Day on The Daily Very Show with Veg Anna. This song invites listeners into the ever‑expanding STRAYD scene - a global community where daily discovery meets independent artistry. \\n\\n🔊 Stream the full track: https://radio.strayd.com/ \\n\\n🌍 Verified radio reach: 12 spins across 11 countries on 6 continents, showcasing the worldwide resonance of Strayd’s music. \\n\\n🗣️ About Martin Strayd: An Australian singer‑songwriter, guitarist, and producer with over 40 years in the industry, from mastering engineering to touring with legends. His journey across Asia adds a unique cultural texture to his sound. \\n\\n📻 Join the STRAYD scene: Explore daily singles, connect with listeners worldwide, and dive deeper into the catalogue that keeps growing every day. \\n\\n#IHadAGoodTime #MartinStrayd #StraydScene #DailySingle #MusicDiscovery\"\n}"
+}
