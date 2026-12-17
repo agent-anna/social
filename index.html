@@ -939,9 +939,10 @@ async function previewCampaignText(rawText,label,voiceOverride){
  }
 }
 function campaignAudioIdentity(){
- if(!campaignSong||!selected||campaignSong.id!==selected.id)throw Error("The selected song changed. Return to CONFIGURE and press NEXT to lock the current song and voice again.");
- if(!campaignVoice)throw Error("The presenter voice is not locked. Choose the voice and press NEXT again.");
- return {song:campaignSong,voice:campaignVoice};
+ const voice=(voiceSelect?.value||campaignVoice||"en-AU-NatashaNeural").trim();
+ const song=(campaignSong&&selected&&campaignSong.id===selected.id)?campaignSong:(selected||{id:"STRAYD",title:"VOICE_CLIP"});
+ if(!voice)throw Error("Choose a voice from the presenter dropdown first.");
+ return {song,voice};
 }
 async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
