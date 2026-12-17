@@ -941,13 +941,7 @@ function campaignAudioIdentity(){
  if(!voice)throw Error("Choose a voice from the presenter dropdown first.");
  return {song,voice};
 }
-async function saveCampaignMp3(rawText,label){
- const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
- const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
- $("ttsDownloadStatus").textContent="Generating "+lock.song.title+" / "+label+" through the free server-side Edge TTS workflow…";
- const blob=await runTts({task:"generate_mp3",text,voice:lock.voice,filename,art_url:lock.song.art||"",song_title:lock.song.title||""});
- downloadBlob(blob,filename+".mp3");}catch(err){const el=document.getElementById("ttsDownloadStatus");if(el)el.textContent="MP3 DOWNLOAD ERROR: "+err.message;throw err;}if(false){
-}
+async function saveCampaignMp3(rawText,label){try{const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);$("ttsDownloadStatus").textContent="Generating "+lock.song.title+" / "+label+" through the free server-side Edge TTS workflow\u2026";const blob=await runTts({task:"generate_mp3",text,voice:lock.voice,filename,art_url:lock.song.art||"",song_title:lock.song.title||""});downloadBlob(blob,filename+".mp3");}catch(err){const el=document.getElementById("ttsDownloadStatus");if(el)el.textContent="MP3 DOWNLOAD ERROR: "+err.message;throw err;}}
 function audioFileSlug(value){return String(value||"").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,72)||"UNTITLED";}
 let preparedAudioUrl="";
 
