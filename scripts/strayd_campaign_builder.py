@@ -63,7 +63,7 @@ def load_song_bible_excerpt(repo_root: Path, song_id: str, title: str) -> str:
             return txt[start:end].strip()
     return ""
 
-def build_youtube_description(song: dict, bible_note: str, existing_desc: str = "", target_min: int = 4200, target_max: int = 4800, hard_min: int = 3800, hard_max: int = 5000) -> str:
+def build_youtube_description(song: dict, bible_note: str, existing_desc: str = "", target_min: int = 900, target_max: int = 2200, hard_min: int = 500, hard_max: int = 5000) -> str:
     title = to_ascii_hyphens(str(song.get("title") or song.get("id") or "Untitled Track")).strip()
     song_id = to_ascii_hyphens(str(song.get("id") or "CATALOG-ITEM")).strip()
     artist = "Martin Strayd"
@@ -72,144 +72,37 @@ def build_youtube_description(song: dict, bible_note: str, existing_desc: str = 
     links = song.get("links") if isinstance(song.get("links"), dict) else {}
     spotify_url = str(links.get("spotify") or song.get("spotifyUrl") or "").strip()
     apple_url = str(links.get("appleMusic") or song.get("appleMusicUrl") or "").strip()
-
     tags = normalize_hashtags(["#MartinStrayd", "#DVSRadio", "#DailyVeryShow", "#SingleOfTheDay", "#OfficialAudio"], 3, 5)
     tag_line = " ".join(tags)
-    floor_target = max(int(hard_min or 3800), int(target_min or 4200), 3900)
-    ceiling_limit = max(floor_target + 200, int(hard_max or 5000))
-
-    blocks = []
-    base_clean = strip_dates_from_social(to_ascii_hyphens(existing_desc or ""))
+    t_min = max(int(hard_min or 500), int(target_min or 900))
+    t_max = min(max(int(target_max or 2200), t_min + 300), int(hard_max or 5000))
+    parts = []
+    base_clean = strip_dates_from_social(to_ascii_hyphens(existing_desc or "")).strip()
     if base_clean:
-        blocks.append(base_clean)
-
-    blocks.append(
-        f"SINGLE OF THE DAY - {title} by {artist} ({song_id})\n"
-        f"Featured on DVS RADIO and The Daily Very Show with Veg Anna. This evergreen release note brings together "
-        f"verified catalogue details, listener context, and official discovery routes for {title} by {artist}."
-    )
-    blocks.append(
-        f"SONG & CATALOGUE CONTEXT\n"
-        f"Track Title: {title}\n"
-        f"Artist: {artist}\n"
-        f"Catalogue Reference: {song_id}\n"
-        + (f"Release Collection: {album}\n" if album else "")
-        + (f"Verified Notes: {re.sub(r'\s+', ' ', bible_note)[:900]}\n" if bible_note else f"Editorial Note: Verified from the canonical {artist} catalogue record {song_id} without unverified claims.")
-    )
-    blocks.append(
-        f"DVS RADIO & THE DAILY VERY SHOW WITH VEG ANNA\n"
-        f"DVS RADIO showcases {artist} across curated daily programming, spotlighting individual tracks so listeners, "
-        f"curators, music supervisors, and searchers can explore the catalogue song by song. Veg Anna introduces each "
-        f"featured track with clear context around mood, arrangement, songwriting focus, and how the song sits within "
-        f"the wider {artist} body of work."
-    )
-    link_lines = []
-    if yt_url:
-        link_lines.append(f"Official YouTube: {yt_url}")
-    if spotify_url:
-        link_lines.append(f"Spotify: {spotify_url}")
-    if apple_url:
-        link_lines.append(f"Apple Music: {apple_url}")
-    if not link_lines:
-        link_lines.append(f"Search Official Artist Catalogue: {artist} - {title}")
-    blocks.append("OFFICIAL LISTENING & DISCOVERY\n" + "\n".join(link_lines))
-
-    supplemental = [
-        f"WHY LISTENERS & CURATORS SEARCH FOR {title.upper()}\n"
-        f"Listeners discovering {artist} often look for original independent songwriting, distinct vocal and sonic "
-        f"character, and tracks that hold up on repeated playback. {title} is presented as a standalone catalogue entry "
-        f"so new listeners can start with one song and follow {artist} through related releases on DVS RADIO.",
-        f"HOW TO FOLLOW THE CATALOGUE\n"
-        f"Bookmark this description, subscribe for more {artist} releases, and tune in to DVS RADIO and The Daily Very Show "
-        f"with Veg Anna for ongoing SINGLE OF THE DAY spotlights across the {artist} catalogue.",
-        f"LISTENER & NONCOMMERCIAL SHARING NOTE\n"
-        f"Direct MP3 availability where offered by the artist supports keeping a personal copy and sharing purchased "
-        f"files for noncommercial listening, while official streaming and video links route listeners straight to verified pages.",
-    ]
-    for s in supplemental:
-        cur_len = len("\n\n".join(blocks)) + len(tag_line) + 2
-        if cur_len < floor_target or (cur_len + len(s) + 2 <= max(int(target_max or 4800), floor_target + 200)):
-            blocks.append(s)
-
-    pad_idx = 1
-    while len("\n\n".join(blocks)) + len(tag_line) + 2 < floor_target and len("\n\n".join(blocks)) + len(tag_line) + 320 < ceiling_limit:
-        blocks.append(
-            f"CATALOGUE ARCHIVE & DISCOVERY NOTE {pad_idx}\n"
-            f"Explore {title} ({song_id}) within the {artist} release archive on DVS RADIO and The Daily Very Show "
-            f"with Veg Anna. Every entry connects listeners and music searchers to verified track metadata, "
-            f"direct streaming destinations, and ongoing catalogue releases from {artist}."
-        )
-        pad_idx += 1
-
-    joined = "\n\n".join(blocks)
-    while len(joined) + len(tag_line) + 2 > ceiling_limit and len(blocks) > 2:
-        blocks.pop()
-        joined = "\n\n".join(blocks)
-
-    final_text = f"{joined}\n\n{tag_line}".strip()
-    final_text = strip_dates_from_social(to_ascii_hyphens(final_text))
-    if len(final_text) > ceiling_limit:
-        keep = max(100, ceiling_limit - len(tag_line) - 2)
-        final_text = f"{final_text[:keep].rstrip()}\n\n{tag_line}".strip()
-    return final_text
-def build_press_release_html_and_pdf(song: dict, campaign_date: str, out_dir: Path, slug: str):
-    out_dir.mkdir(parents=True, exist_ok=True)
-    title = to_ascii_hyphens(str(song.get("title") or song.get("id") or "Untitled Track")).strip()
-    song_id = to_ascii_hyphens(str(song.get("id") or "CATALOG-ITEM")).strip()
-    artwork = to_ascii_hyphens(str(song.get("artwork") or song.get("coverUrl") or "")).strip()
-    yt_url = to_ascii_hyphens(str(song.get("youtubeUrl") or song.get("url") or "")).strip()
-    artist = "Martin Strayd"
-    radio = "DVS RADIO"
-    dt_label = to_ascii_hyphens(campaign_date or datetime.date.today().isoformat()).strip()
-
-    body_paragraphs = [
-        f"{artist} is featured as SINGLE OF THE DAY on {radio} and The Daily Very Show with Veg Anna, highlighting {title} ({song_id}) from the official {artist} catalogue.",
-        f"Presented through {radio}, SINGLE OF THE DAY spotlights individual tracks for music media, playlist curators, radio programmers, and listeners seeking verified catalogue context and direct listening links.",
-        f"Track Spotlight: {title} by {artist} ({song_id})." + (f" Official YouTube: {yt_url}" if yt_url else " Available via official artist catalogue channels."),
-        f"About {artist} & {radio}: {artist} releases original music across an expanding catalogue supported by {radio} and The Daily Very Show hosted by Veg Anna.",
-    ]
-    plain_lines = ["FOR IMMEDIATE RELEASE", dt_label, f"SINGLE OF THE DAY: {title} - {artist}", ""] + body_paragraphs
-    plain_text = to_ascii_hyphens("\n\n".join(plain_lines))
-
-    html_path = out_dir / f"{slug}-press-release.html"
-    pdf_path = out_dir / f"{slug}-press-release.pdf"
-
-    art_block = f'<div class="art"><img src="{artwork}" alt="{title} artwork" /></div>' if artwork else ""
-    paras_html = "\n".join(f"<p>{p}</p>" for p in body_paragraphs)
-    html_doc = f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<title>SINGLE OF THE DAY - {title} - {artist}</title>
-<style>
-@page {{ size: A4; margin: 18mm; }}
-body {{ font-family: Georgia, "Times New Roman", serif; color: #111; background: #fff; max-width: 174mm; margin: 0 auto; line-height: 1.45; }}
-.kicker {{ font-family: Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }}
-.date {{ font-family: Arial, sans-serif; font-size: 12px; color: #444; margin-bottom: 14px; }}
-h1 {{ font-size: 22px; margin: 6px 0 12px; }}
-.meta {{ font-family: Arial, sans-serif; font-size: 12px; color: #333; margin-bottom: 14px; }}
-.art img {{ max-width: 64mm; height: auto; display: block; margin: 12px 0; }}
-p {{ margin: 0 0 11px; font-size: 13.5px; }}
-</style>
-</head>
-<body>
-<div class="kicker">FOR IMMEDIATE RELEASE</div>
-<div class="date">{dt_label}</div>
-<h1>SINGLE OF THE DAY: {title} - {artist}</h1>
-<div class="meta">Artist: {artist} | Broadcast Identity: {radio} | Presenter: Veg Anna | ID: {song_id}</div>
-{art_block}
-{paras_html}
-</body>
-</html>
-"""
-    html_path.write_text(html_doc, encoding="utf-8")
-
-    # Render clean A4 PDF via weasyprint if available, else minimal valid PDF 1.4 writer
-    if shutil.which("weasyprint"):
-        subprocess.run(["weasyprint", str(html_path), str(pdf_path)], check=False)
-    if not pdf_path.exists() or pdf_path.stat().st_size == 0:
-        write_minimal_a4_pdf(pdf_path, plain_lines)
-    return str(html_path), str(pdf_path)
+        parts.append(base_clean)
+    if len("\n\n".join(parts)) < t_min:
+        note_clean = re.sub(r"\s+", " ", to_ascii_hyphens(bible_note or "")).strip()
+        extra = [
+            f"SINGLE OF THE DAY - {title} by {artist} ({song_id}) on DVS RADIO with Veg Anna.",
+            f"Catalogue: {album} | ID: {song_id}" if album else f"Catalogue ID: {song_id}",
+            note_clean[:420] if note_clean else f"Featured daily single from {artist}'s catalogue across DVS RADIO and The Daily Very Show."
+        ]
+        for seg in extra:
+            if seg and seg not in "\n\n".join(parts):
+                cand = ("\n\n".join(parts + [seg]) + ("\n\n" + tag_line if tag_line else "")).strip()
+                if len(cand) <= t_max:
+                    parts.append(seg)
+    link_lines = [x for x in [f"YouTube: {yt_url}" if yt_url else "", f"Spotify: {spotify_url}" if spotify_url else "", f"Apple Music: {apple_url}" if apple_url else ""] if x]
+    if link_lines:
+        cand = ("\n\n".join(parts + ["\n".join(link_lines)]) + ("\n\n" + tag_line if tag_line else "")).strip()
+        if len(cand) <= int(hard_max or 5000):
+            parts.append("\n".join(link_lines))
+    out = "\n\n".join(parts).strip()
+    if tag_line and tag_line not in out:
+        out = (out + "\n\n" + tag_line).strip()
+    if len(out) > int(hard_max or 5000):
+        out = out[:int(hard_max or 5000)].rstrip()
+    return out
 
 def write_minimal_a4_pdf(pdf_path: Path, lines):
     def esc(s: str) -> str:
