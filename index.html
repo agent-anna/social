@@ -326,8 +326,8 @@ function renderAssets(values){
   const titleField=p.id==="youtube"
    ? "<div class='youtube-title-field'><label for='asset_youtubeTitle'>YOUTUBE VIDEO TITLE - "+(rule.titleLimit||100)+"-CHARACTER LIMIT</label><input type='text' id='asset_youtubeTitle' data-asset='youtubeTitle' maxlength='"+(rule.titleLimit||100)+"' value='"+safe(youtubeTitle)+"' aria-describedby='count_youtubeTitle'><div class='row'><span class='count' id='count_youtubeTitle'>"+youtubeTitle.length+" characters · max "+(rule.titleLimit||100)+"</span><button type='button' class='secondary' data-copy='youtubeTitle'>COPY TITLE</button></div></div>"
    : "";
-  const descriptionLabel=p.id==="youtube"?"YOUTUBE VIDEO DESCRIPTION - TARGET 4,200-4,800 CHARACTERS / HARD MIN 3,800 / MAX 5,000":p.id==="reels"?"REELS VIDEO EDIT BRIEF + PUBLISHABLE CAPTION":p.id==="shorts"?"SHORTS VIDEO EDIT BRIEF + SHORTS TITLE + PUBLISHABLE DESCRIPTION":"EDITABLE CAMPAIGN COPY";
-  const descriptionNote=p.id==="youtube"?"<p class='small'>The short offline starter is not the finished daily YouTube asset. Groq must use the selected song evidence and verified artist context to build the full searchable description; never pad or invent facts.</p>":"";
+  const ytTarget=rule.descriptionTarget||{min:900,max:2200,hardMin:500,hardMax:rule.limit||5000}; const descriptionLabel=p.id==="youtube"?"YOUTUBE VIDEO DESCRIPTION - TARGET "+ytTarget.min+"-"+ytTarget.max+" CHARACTERS / HARD MIN "+ytTarget.hardMin+" / MAX "+ytTarget.hardMax:p.id==="reels"?"REELS VIDEO EDIT BRIEF + PUBLISHABLE CAPTION":p.id==="shorts"?"SHORTS VIDEO EDIT BRIEF + SHORTS TITLE + PUBLISHABLE DESCRIPTION":"EDITABLE CAMPAIGN COPY";
+  const descriptionNote=p.id==="youtube"?"<p class='small'>Built from the selected song's Bible facts, artist context, and DVS RADIO rules (target "+ytTarget.min+"-"+ytTarget.max+" chars, hard min "+ytTarget.hardMin+", max "+ytTarget.hardMax+"); never pad with boilerplate or invent facts.</p>":"";
   const copyLabel=p.id==="youtube"?"COPY DESCRIPTION":"COPY";
   const copyOpenLabel=p.id==="youtube"?"COPY DESCRIPTION + OPEN":"COPY + OPEN";
   const isVideoBrief=p.id==="reels"||p.id==="shorts";
