@@ -948,7 +948,7 @@ async function saveCampaignMp3(rawText,label){
  const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
  const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
  $("ttsDownloadStatus").textContent="Generating "+lock.song.title+" / "+label+" through the free server-side Edge TTS workflow…";
- const blob=await runTts({task:"generate_mp3",text,voice:lock.voice,filename});
+ const blob=await runTts({task:"generate_mp3",text,voice:lock.voice,filename,art_url:lock.song.art||"",song_title:lock.song.title||""});
  downloadBlob(blob,filename+".mp3");
 }
 function audioFileSlug(value){return String(value||"").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,72)||"UNTITLED";}
@@ -1021,7 +1021,7 @@ $("pressMp3").addEventListener("click",async()=>{const b=$("pressMp3");b.disable
 
 $("stopPreview").addEventListener("click",()=>{previewRequestId++;$("audioPreview").pause();$("audioPreview").currentTime=0;if(activePreviewSocket&&activePreviewSocket.readyState<2){try{activePreviewSocket.close(1000,"Voice test stopped by user")}catch{}}activePreviewSocket=null;$("ttsStatus").textContent="Live voice preview stopped."});
 $("singleMp3").addEventListener("click",async()=>{const b=$("singleMp3");b.disabled=true;try{campaignAudioIdentity();const id=$("singleMp3Asset").value;if(!id)throw Error("Choose the exact voiceover asset you want to save.");const item=allAudioItems().find(x=>x.id===id);if(!item)throw Error("That asset is no longer enabled or has no text. Choose another asset.");await saveCampaignMp3(item.text,item.filename)}catch(e){$("ttsDownloadStatus").textContent="MP3 ERROR: "+e.message;$("ttsDownloadStatus").focus()}finally{b.disabled=false}});
-$("batchMp3").addEventListener("click",async()=>{const b=$("batchMp3");b.disabled=true;try{const lock=campaignAudioIdentity(),jobs=allAudioItems();if(!jobs.length)throw Error("There are no enabled campaign assets with text to generate.");const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_CAMPAIGN_AUDIO.zip";const blob=await runTts({task:"generate_batch",voice:lock.voice,batch_json:JSON.stringify(jobs)});downloadBlob(blob,filename)}catch(e){$("ttsDownloadStatus").textContent="BATCH MP3 ERROR: "+e.message;$("ttsDownloadStatus").focus()}finally{b.disabled=false}});
+$("batchMp3").addEventListener("click",async()=>{const b=$("batchMp3");b.disabled=true;try{const lock=campaignAudioIdentity(),jobs=allAudioItems();if(!jobs.length)throw Error("There are no enabled campaign assets with text to generate.");const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_CAMPAIGN_AUDIO.zip";const blob=await runTts({task:"generate_batch",voice:lock.voice,batch_json:JSON.stringify(jobs),art_url:lock.song.art||"",song_title:lock.song.title||""});downloadBlob(blob,filename)}catch(e){$("ttsDownloadStatus").textContent="BATCH MP3 ERROR: "+e.message;$("ttsDownloadStatus").focus()}finally{b.disabled=false}});
 $("generateAi").addEventListener("click",async()=>{const b=$("generateAi");b.disabled=true;try{await runGroqCampaign()}catch(e){finishProgress(false);$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your existing offline drafts have been kept."}finally{b.disabled=false}});
 $("voiceSearch").addEventListener("input",voiceSearchRender);
 $("voiceGender").addEventListener("change",voiceSearchRender);
