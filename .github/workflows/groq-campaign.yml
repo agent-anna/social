@@ -1546,18 +1546,21 @@ jobs:
                   print("Editorial fact guard removed unsupported sound/recording claims.")
               return result
 
+          import re
+          _dynamic_fallback = f"{artist} releases {title} worldwide — tune in for {topic}."
           _safe_editorial_replacements = {
-              "djIntro": "We have the exact song title; now let the song tell its own story.",
-              "tiktok": "Here is the complete song title. Listen, then tell us what the song actually made you think about.",
-              "instagram": "One complete song title, one listening moment, and room for your own interpretation.",
-              "x": "A song title can start a first impression. The song gets the final word.",
-              "facebook": "A song can mean something different to everyone who hears it. What did this one bring to mind?",
-              "reels": "Show the complete song title exactly as written. Let the song and visual carry the reveal.",
-              "shorts": "Discover the song by its exact title, then decide what stays with you.",
-              "ytDesc": "Discover this song and explore Martin Strayd's wider catalogue."
+              "djIntro": f"This is Veg Anna on The Daily Very Show with {artist} and the world release of {title} — {topic}.",
+              "tiktok": _dynamic_fallback,
+              "instagram": _dynamic_fallback,
+              "x": _dynamic_fallback,
+              "facebook": _dynamic_fallback,
+              "reels": _dynamic_fallback,
+              "shorts": _dynamic_fallback,
+              "ytDesc": f"{artist} - {title} (World Release). {topic}. Explore more from {artist}."
           }
           for _asset_id, _safe_line in _safe_editorial_replacements.items():
-              final_d[_asset_id] = sanitize_unverified_sound_claims(final_d.get(_asset_id), _safe_line)
+              _cleaned_val = re.sub(r"(?i)[^.!?]*\b(?:exact|complete)\s+song\s+title\b[^.!?]*[.!?]?|[^.!?]*\blet the song (?:tell its own story|and visual carry the reveal)\b[^.!?]*[.!?]?", "", str(final_d.get(_asset_id) or "")).strip()
+              final_d[_asset_id] = sanitize_unverified_sound_claims(_cleaned_val or _safe_line, _safe_line)
 
           # A successful Groq response must still include the Social Bible's required hashtags.
           _tag_specs_by_platform = {
