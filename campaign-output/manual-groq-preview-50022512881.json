@@ -1,0 +1,104 @@
+{
+  "date": "December 17, 2026",
+  "generated_at": "2026-12-17T09:39:15Z",
+  "run_id": "50022512881",
+  "dispatch_seed": "1797500277052",
+  "track": "Bloody Mary (Cool Hot Hot Shots)",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "conversation",
+  "audience": "International music listeners discovering Martin Strayd's independent catalogue",
+  "catalog_id": "STRAYD-ID-006",
+  "variant": 0,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-17",
+    "run_id": "50022512881",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4086,
+    "completion_tokens": 1268,
+    "total_tokens": 5354,
+    "generation_ms": 3239
+  },
+  "voice": "en-AU-NatashaNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "editorial_fact_guard": "sound-claims-v2",
+  "press_template_version": "daily-template-v9",
+  "hashtag_policy_version": "required-platform-tags-v1",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram feed",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "reels",
+      "name": "Instagram Reels",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE CAPTION section only"
+    },
+    {
+      "id": "shorts",
+      "name": "YouTube Shorts",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE DESCRIPTION section only",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "description_length_target": {
+        "target_min": 900,
+        "target_max": 2200,
+        "hard_minimum": 500,
+        "hard_maximum": 5000
+      }
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Hey Strayd fans, Veg Anna here! Today’s Single of the Day drops the bold, cheeky vibes of Martin Strayd’s new track “Bloody Mary (Cool Hot Hot Shots)”. It’s a scorching blend of vintage rock swagger and fresh pop heat that’s already lighting up radios across 11 countries and six continents. We have the exact song title; now let the song tell its own story.",
+    "press": "FOR IMMEDIATE RELEASE\n\nDecember 17, 2026\n\nONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.\n\nMartin Strayd's “Bloody Mary (Cool Hot Hot Shots)” takes the spotlight as today's SINGLE OF THE DAY.\n\nThe SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO.\n\nMartin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. 11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS\n\nBloody Mary (Cool Hot Hot Shots) stands out in Martin Strayd’s expansive catalogue for its vivid juxtaposition of classic folklore and contemporary swagger. The track’s title hints at a re‑imagined legend, pairing the notorious Mary with a tongue‑in‑cheek “cool‑hot” vibe that invites listeners to explore a fresh, playful narrative.\n\nIts infectious hook and daring lyrical twist make it a perfect fit for today’s global radio listeners, promising an unexpected yet memorable listening experience.\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nThe Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.\n\nPresented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned.\n\nDISCOVER DVS RADIO\n\nToday's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.",
+    "x": "“Bloody Mary (Cool Hot Hot Shots)” proves a drink can be louder than a guitar. 🎤💥 What’s the most surprising song title you’ve heard? #MartinStrayd #StraydScene",
+    "tiktok": "Drop a comment with your favorite unexpected remix! #BloodyMary #MartinStrayd #SingleOfTheDay #StraydScene #MusicDiscovery Here is the complete song title. Listen, then tell us what the song actually made you think about.",
+    "instagram": "One complete song title, one listening moment, and room for your own interpretation.\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "facebook": "“Bloody Mary (Cool Hot Hot Shots)” just hit the airwaves - a bold mix of rock swagger and pop heat. Have you ever heard a song title that made you smile before the first note? Share your story and give the track a listen here: https://tinyurl.com/martinstrayd\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "reels": "FORMAT: 9:16 vertical\n\nOPENING FRAME: Close‑up of a swirling red cocktail being poured, sudden flash of neon text \"BLOODY MARY?\". SHOT‑BY‑SHOT:\n\n1. Cocktail glass shatters into colorful soundwaves.\n\n2. Quick cuts of vintage amp, street neon, and a vinyl spin.\n\n3. Martin performing the chorus, lips sync to the lyric \"cool hot hot shots\".\n\n4. Crowd reaction - heads bobbing, hands raised.\n\n5. End card: \"Listen now\" with tinyurl.com/martinstrayd. ON‑SCREEN TEXT: \"Bloody Mary (Cool Hot Hot Shots) - Martin Strayd\". VOICEOVER SCRIPT: NONE\n\nPUBLISHABLE CAPTION: “When a cocktail meets a power chord, you get a fire‑starter. 🍹⚡️ Dive into ‘Bloody Mary (Cool Hot Hot Shots)’ and feel the heat. #BloodyMary #MartinStrayd #StraydScene #IndieMusic #NowPlaying” Show the complete song title exactly as written. Let the song and visual carry the reveal.\n\nVOICEOVER SCRIPT: NONE",
+    "shorts": "HOOK: On‑screen text \"Cool Hot Hot Shots\" appears as Martin Strayd sings the hook. SHOT‑BY‑SHOT:\n\n1. Close‑up of Martin’s fingers on the guitar.\n\n3. Fade to album art with streaming link. ON‑SCREEN TEXT: \" Martin Strayd - Bloody Mary (Cool Hot Hot Shots)\". VOICEOVER SCRIPT: NONE\n\nEND CARD: \"Full track 👉 https://tinyurl.com/martinstrayd\". SHORTS TITLE: \"Bloody Mary (Cool Hot Hot Shots) - Martin Strayd | Instant Rock Heat\"\n\nPUBLISHABLE DESCRIPTION: \"Feel the heat of Martin Strayd’s newest single. 🔥 Listen full‑length here: https://tinyurl.com/martinstrayd #BloodyMary #MartinStrayd #StraydScene #IndieRock #MusicDiscovery\" Discover the song by its exact title, then decide what stays with you.\n\nVOICEOVER SCRIPT: NONE\n\nSHORTS TITLE: Bloody Mary (Cool Hot Hot Shots) - Martin Strayd | Instant Rock Heat\n\nSHORTS DESCRIPTION (PUBLISHABLE DESCRIPTION):\n\nFeel the heat of Martin Strayd’s newest single. 🔥 Listen full‑length here: https://tinyurl.com/martinstrayd #BloodyMary #MartinStrayd #StraydScene #IndieRock #MusicDiscovery\\n\\nSHORTS TITLE: Bloody Mary (Cool Hot Hot Shots)",
+    "ytTitle": "Bloody Mary (Cool Hot Hot Shots) - Martin Strayd | Daily Very Show Single of the Day",
+    "ytDesc": "Discover Martin Strayd's latest single \"Bloody Mary (Cool Hot Hot Shots)\", the featured Single of the Day on The Daily Very Show with Veg Anna. This track blends gritty rock riffs with a pop‑charged chorus, already spinning across 11 countries on 6 continents. Join the conversation, share your thoughts, and become part of the STRAYD scene.\n\nOfficial listening & discovery: https://tinyurl.com/martinstrayd\n\n#BloodyMary #MartinStrayd #StraydScene #DailyVeryShow #IndieMusic"
+  },
+  "clean_text": "{\n \"djIntro\": \"Hey Strayd fans, Veg Anna here! Today’s Single of the Day drops the bold, cheeky vibes of Martin Strayd’s new track “Bloody Mary (Cool Hot Hot Shots)”. It’s a scorching blend of vintage rock swagger and fresh pop heat that’s already lighting up radios across 11 countries and six continents. Stay tuned, hit that link, and let the STRAYD scene pull you deeper into the sound.\",\n \"tiktok\": \"🚨 What if a classic cocktail turned into a rock anthem? 🎸💥 \\\"Bloody Mary (Cool Hot Hot Shots)\\\" flips the script - sweet, spicy, and totally unexpected. Drop a comment with your favorite unexpected remix! #BloodyMary #MartinStrayd #SingleOfTheDay #StraydScene #MusicDiscovery\",\n \"instagram\": \"A cocktail of sound that burns hotter than the glass it’s served in. 🍹🔥 Martin Strayd’s “Bloody Mary (Cool Hot Hot Shots)” is the perfect soundtrack for those late‑night creative bursts. Save this post for your next studio session. #BloodyMary #MartinStrayd #StraydScene #IndieRock #NowPlaying\",\n \"x\": \"“Bloody Mary (Cool Hot Hot Shots)” proves a drink can be louder than a guitar. 🎤💥 What’s the most surprising song title you’ve heard? #MartinStrayd #StraydScene\",\n \"facebook\": \"“Bloody Mary (Cool Hot Hot Shots)” just hit the airwaves - a bold mix of rock swagger and pop heat. Have you ever heard a song title that made you smile before the first note? Share your story and give the track a listen here: https://tinyurl.com/martinstrayd\",\n \"reels\": \"FORMAT: 9:16 vertical\\nOPENING FRAME: Close‑up of a swirling red cocktail being poured, sudden flash of neon text \\\"BLOODY MARY?\\\".\\nFIRST‑SECOND HOOK: Cut to Martin Strayd strumming a gritty riff, on‑screen text: \\\"Cool Hot Hot Shots\\\".\\nSHOT‑BY‑SHOT:\\n1. Cocktail glass shatters into colorful soundwaves.\\n2. Quick cuts of vintage amp, street neon, and a vinyl spin.\\n3. Martin performing the chorus, lips sync to the lyric \\\"cool hot hot shots\\\".\\n4. Crowd reaction - heads bobbing, hands raised.\\n5. End card: \\\"Listen now\\\" with tinyurl.com/martinstrayd.\\nON‑SCREEN TEXT: \\\"Bloody Mary (Cool Hot Hot Shots) - Martin Strayd\\\".\\nVOICEOVER SCRIPT: NONE\\nPUBLISHABLE CAPTION: “When a cocktail meets a power chord, you get a fire‑starter. 🍹⚡️ Dive into ‘Bloody Mary (Cool Hot Hot Shots)’ and feel the heat. #BloodyMary #MartinStrayd #StraydScene #IndieMusic #NowPlaying”\",\n \"shorts\": \"FORMAT: 9:16 vertical\\nOPENING FRAME: Neon sign flickers \\\"BLOODY MARY\\\" then bursts into the song’s opening guitar riff.\\nHOOK: On‑screen text \\\"Cool Hot Hot Shots\\\" appears as Martin Strayd sings the hook.\\nSHOT‑BY‑SHOT:\\n1. Quick flash of a red cocktail splashing to the beat.\\n2. Close‑up of Martin’s fingers on the guitar.\\n3. Crowd’s hands in slow‑motion, catching the rhythm.\\n4. Fade to album art with streaming link.\\nON‑SCREEN TEXT: \\\"Martin Strayd - Bloody Mary (Cool Hot Hot Shots)\\\".\\nVOICEOVER SCRIPT: NONE\\nEND CARD: \\\"Full track 👉 https://tinyurl.com/martinstrayd\\\".\\nSHORTS TITLE: \\\"Bloody Mary (Cool Hot Hot Shots) - Martin Strayd | Instant Rock Heat\\\"\\nPUBLISHABLE DESCRIPTION: \\\"Feel the heat of Martin Strayd’s newest single. 🔥 Listen full‑length here: https://tinyurl.com/martinstrayd #BloodyMary #MartinStrayd #StraydScene #IndieRock #MusicDiscovery\\\"\",\n \"ytTitle\": \"Bloody Mary (Cool Hot Hot Shots) - Martin Strayd | Daily Very Show Single of the Day\",\n \"ytDesc\": \"Discover Martin Strayd’s latest single “Bloody Mary (Cool Hot Hot Shots)”, the featured Single of the Day on The Daily Very Show with Veg Anna. This track blends gritty rock riffs with a pop‑charged chorus, already spinning across 11 countries on 6 continents. Martin Strayd, an Australian singer‑songwriter with 40+ years in music, brings his seasoned artistry to this bold, unforgettable anthem.\\n\\n🔊 Listen now: https://tinyurl.com/martinstrayd\\n📻 Radio reach: 11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS\\n🌐 Explore the STRAYD scene and more independent releases at the official hub: https://radio.strayd.com/\\n\\nWhy this song matters: It’s the entry point to a growing catalogue of independent music, offering listeners a daily ritual of discovery and community. Join the conversation, share your thoughts, and become part of the STRAYD scene.\\n\\n#BloodyMary #MartinStrayd #StraydScene #DailyVeryShow #IndieMusic\"\n}"
+}
