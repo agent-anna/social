@@ -204,10 +204,7 @@ function pressDestinations(rights,includeBundle=false){
  const links=section.split("\n").map(line=>line.match(/^\s*-\s*([^:]+):\s*(https?:\/\/\S+)\s*$/)).filter(Boolean);
  return links.filter(m=>includeBundle||!/^MP3 \+ cover art bundle$/i.test(m[1].trim())).map(m=>m[1]+": "+m[2]).join("\n");
 }
-function buildFallbackDjIntro(song){
- const title=song.title,artist=catalogueArtist();
- return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+". That's the complete song title, exactly as it appears in the catalogue. I won't tell you what it has to mean - the song gets to make its own case. Have a listen, decide what stays with you, and explore the wider STRAYD catalogue at "+radioUrl+". Buy the MP3, keep it, share your purchased copy for noncommercial purposes. I'm Veg Anna - stay with us for the next daily discovery.";
-}
+function buildFallbackDjIntro(song){const title=song.title,artist=catalogueArtist();return "Hello, I\x27m Veg Anna, and this is The Daily Very Show. Today\x27s STRAYD spotlight is \u201c"+title+"\u201d by "+artist+". "+String(song.hook||song.topic||"Presented on DVS Radio from the STRAYD catalogue.").trim()+" Explore more from "+artist+" at "+radioUrl+". I\x27m Veg Anna - stay with us for the next daily discovery.";}
 function fallbackHashtags(platformId,song){
  const platform=platforms.find(item=>item.id===platformId),rule=platform?platformRule(platform):{hashtags:0};
  const limit=Number(rule.hashtags||0);if(!limit)return"";
