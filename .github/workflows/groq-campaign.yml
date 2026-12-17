@@ -1320,13 +1320,13 @@ jobs:
                       print("Groq press request rate-limited; one automatic retry in", _retry_seconds, "seconds.")
                       time.sleep(_retry_seconds)
                       continue
-                  raise RuntimeError("Groq press-release generation failed: HTTP " + str(_press_error.code) + ": " + str(_press_detail)[:700])
+                  print("::warning::Groq press HTTP " + str(_press_error.code) + ": " + str(_press_detail)[:300]); _press_text = "{\"song_story\": \"\"}"
           if not _press_text.strip():
-              raise RuntimeError("Groq returned no press-release text in its dedicated press request.")
+              print("::warning::Groq returned empty press text; using offline story fallback."); _press_text = "{\"song_story\": \"\"}"
           try:
               _press_map = json.loads(_press_text)
           except Exception as _press_parse_error:
-              raise RuntimeError("Groq press-release response was not valid JSON: " + str(_press_parse_error)[:220])
+              print("::warning::Groq press JSON invalid; using offline story fallback."); _press_text = "{\"song_story\": \"\"}"
           _press_standfirst = dash_clean(press_anchor("Approved standfirst"))
           _press_story = normalize_title_spacing(ensure_two_paragraphs(_press_map.get("song_story")), title)
           _story_words = len(re.findall(r"\b[\w’'-]+\b", _press_story))
