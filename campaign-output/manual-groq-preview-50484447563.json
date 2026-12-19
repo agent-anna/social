@@ -1,0 +1,104 @@
+{
+  "date": "December 19, 2026",
+  "generated_at": "2026-12-19T11:58:54Z",
+  "run_id": "50484447563",
+  "dispatch_seed": "1797681453168",
+  "track": "Tuk Tuk Secret Spice (Muay Thailand)",
+  "artist": "Martin Strayd",
+  "topic": "",
+  "objective": "discovery",
+  "audience": "International music listeners discovering Martin Strayd's independent catalogue",
+  "catalog_id": "STRAYD-ID-063",
+  "variant": 3,
+  "api_status": "http_200",
+  "usage": {
+    "date": "2026-12-19",
+    "run_id": "50484447563",
+    "model": "openai/gpt-oss-120b",
+    "prompt_tokens": 4141,
+    "completion_tokens": 1163,
+    "total_tokens": 5304,
+    "generation_ms": 2319
+  },
+  "voice": "de-DE-TanjaNeural",
+  "campaign_stage": "social_editorial_ready_radio_dialogue_adaptation_pending",
+  "editorial_fact_guard": "sound-claims-v2",
+  "press_template_version": "daily-template-v9",
+  "hashtag_policy_version": "required-platform-tags-v1",
+  "platform_editorial_roles": [
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram feed",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "character_limit": 280,
+      "hashtag_limit": 2,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "character_limit": 63206,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy"
+    },
+    {
+      "id": "reels",
+      "name": "Instagram Reels",
+      "character_limit": 2200,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE CAPTION section only"
+    },
+    {
+      "id": "shorts",
+      "name": "YouTube Shorts",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "PUBLISHABLE DESCRIPTION section only",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube Video",
+      "character_limit": 5000,
+      "hashtag_limit": 5,
+      "character_limit_scope": "complete platform copy",
+      "title_required": true,
+      "title_character_limit": 100,
+      "title_hashtags_allowed": false,
+      "description_length_target": {
+        "target_min": 900,
+        "target_max": 2200,
+        "hard_minimum": 500,
+        "hard_maximum": 5000
+      }
+    }
+  ],
+  "dispatch": {
+    "djIntro": "Vegch Anna here on The Daily Very Show, and today's Single of the Day is Martin Strayd’s vibrant new world release, Tuk Tuk Secret Spice (Muay Thailand). Dive into the bustling streets of Bangkok, feel the spice, and stay tuned for more from the ever‑growing STRAYD scene.",
+    "press": "FOR IMMEDIATE RELEASE\n\nDecember 19, 2026\n\nONE ARTIST. 150+ SONGS. A NEW MUSIC DISCOVERY EVERY DAY.\n\nMartin Strayd's “Tuk Tuk Secret Spice (Muay Thailand)” takes the spotlight as today's SINGLE OF THE DAY.\n\nThe SINGLE OF THE DAY brings a selection from Martin Strayd's 150+ song catalogue into focus through The Daily Very Show on DVS RADIO.\n\nMartin Strayd is an Australian singer-songwriter, guitarist and producer with more than 40 years in music. His earlier work includes mastering engineering in the 1980s and 1990s, tour management, and guitar-technician work for Steve Jones of the Sex Pistols and Doug Fieger of The Knack. He has spent approximately 25 years living and working in Thailand and across Asia. 11 COUNTRIES · 6 CONTINENTS · 12 RADIO SPINS\n\n\"Tuk Tuk Secret Spice (Muay Thailand)\" is featured as today's SINGLE OF THE DAY from Martin Strayd's catalogue, giving listeners a focused point of entry into the release without guessing beyond verified facts.\n\nPresented through The Daily Very Show on DVS RADIO, each daily spotlight pairs a single track with broader context across the STRAYD catalogue and scene so listeners can explore further when curiosity leads them there.\n\nThe song is presented under its complete catalogue title, with its meaning left open to the listener.\n\nThe Daily Very Show with Veg Anna presents one selected catalogue title as the SINGLE OF THE DAY through DVS RADIO.\n\nPresented by Veg Anna on DVS RADIO. The Daily Very Show. Never say good-bye. . . Stay tuned.\n\nDISCOVER DVS RADIO\n\nToday's feature is an invitation to listen, decide what stays with you, and return for the next daily discovery.",
+    "x": "Martin Strayd’s Tuk Tuk Secret Spice (Muay Thailand) proves a single can be a whole journey. 🌏 What’s your favorite city soundtrack? #TukTukSecretSpice\n\n#MartinStrayd",
+    "tiktok": "Martin Strayd releases Tuk Tuk Secret Spice (Muay Thailand) worldwide — tune in for .\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "instagram": "Martin Strayd invites you to ride the rhythm of Tuk Tuk Secret Spice (Muay Thailand). Let the vibrant beats and daring guitar riff transport you to bustling Bangkok streets. Save this track for your next travel playlist and share the spice with friends.\n\n#MartinStrayd #TukTukSecretSpice #WorldMusic #IndieRelease #SaveTheSong",
+    "facebook": "Martin Strayd’s new single, Tuk Tuk Secret Spice (Muay Thailand), captures that exact moment. 🎶 Where does music take you on the road? Listen now and share your story. https://tinyurl.com/martinstrayd Martin Strayd releases Tuk Tuk Secret Spice (Muay Thailand) worldwide — tune in for .\n\n#MartinStrayd #STRAYD #SingleOfTheDay",
+    "reels": "SHOT‑BY‑SHOT:\n\n1. Wheel spin → text \"Tuk Tuk Secret Spice (Muay Thailand)\"\n\n2. Street market visuals, people dancing → on‑screen lyric snippet \"spice in the air\"\n\n3. End card: \"Listen now\" with tinyurl link. Martin Strayd releases Tuk Tuk Secret Spice (Muay Thailand) worldwide — tune in for .\n\n#MartinStrayd #STRAYD #SingleOfTheDay\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE CAPTION: Martin Strayd’s new single drops you into the heart of Bangkok’s streets. 🌧️🚦\n\nSave the vibe and share the spice!\n\n#MartinStrayd #TukTukSecretSpice #WorldMusic #IndieRelease #SaveTheSong",
+    "shorts": "FORMAT: 9:16 vertical\n\nOPENING FRAME: Flash of a tuk‑tuk’s headlight cutting through rain, text \"Secret Spice?\"\n\nHOOK: Burst of the song’s chorus (0:08‑0:15) with Martin Strayd’s guitar soaring. SHOT‑BY‑SHOT:\n\n1. Headlight flash → text overlay \"Tuk Tuk Secret Spice (Muay Thailand)\"\n\n2. Close‑up of Martin strumming, caption \"Feel the spice.\"\n\n4. End card with listening link. Martin Strayd releases Tuk Tuk Secret Spice (Muay Thailand) worldwide — tune in for .\n\n#MartinStrayd #STRAYD #SingleOfTheDay\n\nVOICEOVER SCRIPT: NONE\n\nPUBLISHABLE DESCRIPTION: Dive into the vibrant sounds of Bangkok with Martin Strayd’s latest single. Click the link to stream the full track and add it to your playlist.\n\n#MartinStrayd #TukTukSecretSpice #WorldMusic #IndieRelease #SaveTheSong\n\nSHORTS TITLE: Tuk Tuk Secret Spice - Martin Strayd (World Release)\\n\\nSHORTS TITLE: Tuk Tuk Secret Spice (Muay Thailand)",
+    "ytTitle": "Martin Strayd - Tuk Tuk Secret Spice (Muay Thailand) | Daily Single of the Day",
+    "ytDesc": "Discover Martin Strayd’s newest world‑beat single, Tuk Tuk Secret Spice (Muay Thailand). This track blends electrifying guitar riffs with the bustling energy of Bangkok’s streets, offering a fresh, spicy soundtrack for your day. Stream the full song now and explore more of Martin’s growing catalogue on DVS RADIO and The Daily Very Show with Veg Anna.\n\nListen here: https://tinyurl.com/martinstrayd\n\n#MartinStrayd #TukTukSecretSpice #WorldMusic #IndieRelease #DailySingle"
+  },
+  "clean_text": "{\n \"djIntro\": \"Vegch Anna here on The Daily Very Show, and today's Single of the Day is Martin Strayd’s vibrant new world release, Tuk Tuk Secret Spice (Muay Thailand). Dive into the bustling streets of Bangkok, feel the spice, and stay tuned for more from the ever‑growing STRAYD scene.\",\n \"tiktok\": \"🚦Did you ever hear a tuk‑tuk humming a secret spice melody? 🎶 Martin Strayd drops Tuk Tuk Secret Spice (Muay Thailand) and it’s a ride you can’t miss. 🌶️ Comment the city you’d take this beat through and hit replay! #TukTukSecretSpice #MartinStrayd #DailySingle\",\n \"instagram\": \"Tuk Tuk Secret Spice (Muay Thailand) - a sonic passport to Bangkok’s neon lanes. 🌆✨ Martin Strayd blends Thai rhythm with his signature guitar flair, inviting you to save this track for your next travel playlist. 🎧💾 #MartinStrayd #TukTukSecretSpice #STRAYDscene\",\n \"x\": \"Martin Strayd’s Tuk Tuk Secret Spice (Muay Thailand) proves a single can be a whole journey. 🌏 What’s your favorite city soundtrack? #TukTukSecretSpice\",\n \"facebook\": \"Veg Anna here - have you ever imagined the sound of a Bangkok tuk‑tuk turning into a song? Martin Strayd’s new single, Tuk Tuk Secret Spice (Muay Thailand), captures that exact moment. 🎶 Where does music take you on the road? Listen now and share your story. https://tinyurl.com/martinstrayd\",\n \"reels\": \"FORMAT: 9:16 vertical\\nOPENING FRAME: Close‑up of a spinning tuk‑tuk wheel with neon lights, text overlay \\\"What’s the secret spice?\\\"\\nFIRST SECOND HOOK: Quick cut to Martin Strayd playing a bright guitar riff (0:05‑0:12 of the track).\\nSHOT‑BY‑SHOT:\\n1. Wheel spin → text \\\"Tuk Tuk Secret Spice (Muay Thailand)\\\"\\n2. Street market visuals, people dancing → on‑screen lyric snippet \\\"spice in the air\\\"\\n3. Martin performing live on a Bangkok rooftop → VOICEOVER (optional) \\\"Feel the rhythm of the city.\\\"\\n4. End card: \\\"Listen now\\\" with tinyurl link.\\nON‑SCREEN TEXT: \\\"Discover the beat of Bangkok.\\\"\\nVOICEOVER SCRIPT: NONE\\nEND CARD: \\\"Martin Strayd - Tuk Tuk Secret Spice (Muay Thailand) - https://tinyurl.com/martinstrayd\\\"\\nPUBLISHABLE CAPTION: Tuk Tuk Secret Spice (Muay Thailand) drops you into Bangkok’s night market vibe. 🌙✨ Save this beat for your next adventure! #MartinStrayd #TukTukSecretSpice #STRAYDscene\",\n \"shorts\": \"FORMAT: 9:16 vertical\\nOPENING FRAME: Flash of a tuk‑tuk’s headlight cutting through rain, text \\\"Secret Spice?\\\"\\nHOOK: Burst of the song’s chorus (0:08‑0:15) with Martin Strayd’s guitar soaring.\\nSHOT‑BY‑SHOT:\\n1. Headlight flash → text overlay \\\"Tuk Tuk Secret Spice (Muay Thailand)\\\"\\n2. Quick montage of Bangkok street scenes, dancers moving to the beat.\\n3. Close‑up of Martin strumming, caption \\\"Feel the spice.\\\"\\n4. End card with listening link.\\nON‑SCREEN TEXT: \\\"Ride the rhythm.\\\"\\nVOICEOVER SCRIPT: NONE\\nEND CARD: \\\"Martin Strayd - Tuk Tuk Secret Spice (Muay Thailand) - https://tinyurl.com/martinstrayd\\\"\\nSHORTS TITLE: Martin Strayd - Tuk Tuk Secret Spice (Muay Thailand) | World Release\\nPUBLISHABLE DESCRIPTION: Experience the pulse of Bangkok with Martin Strayd’s Tuk Tuk Secret Spice (Muay Thailand). 🎶🌏 Stream the full track here: https://tinyurl.com/martinstrayd #MartinStrayd #TukTukSecretSpice #STRAYDscene\",\n \"ytTitle\": \"Martin Strayd - Tuk Tuk Secret Spice (Muay Thailand) | Daily Single of the Day\",\n \"ytDesc\": \"Discover Martin Strayd’s latest world release, Tuk Tuk Secret Spice (Muay Thailand), featured as today’s Single of the Day on The Daily Very Show with Veg Anna. This track blends authentic Thai street energy with Strayd’s signature guitar work, inviting listeners into the vibrant STRAYD scene.\\n\\n🔊 Listen now: https://tinyurl.com/martinstrayd\\n\\n🌍 Radio reach: 11 countries • 6 continents • 12 radio spins\\n📻 Official hub: https://radio.strayd.com/\\n\\nMartin Strayd is an Australian singer‑songwriter, guitarist, and producer with over 40 years in music, now rooted in Thailand’s dynamic soundscape. Join the daily discovery ritual and explore more tracks in the growing STRAYD catalogue.\\n\\n#MartinStrayd #TukTukSecretSpice #STRAYDscene #DailySingle #WorldMusic\"\n}"
+}
