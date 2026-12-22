@@ -1,26 +1,26 @@
 FOR IMMEDIATE RELEASE
-2026-12-21
-SINGLE OF THE DAY: One Two Threesome (Club Dominance MIX) BY MARTIN STRAYD
+2026-12-22
+SINGLE OF THE DAY: Paradise (Thailand) BY MARTIN STRAYD
 Presented on The Daily Very Show with Veg Anna (DVS RADIO)
-Catalogue ID: STRAYD-ID-047 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
+Catalogue ID: STRAYD-ID-048 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
 
-# One Two Threesome (Club Dominance MIX)
+# Paradise (Thailand)
 
-**Stable catalogue ID:** `STRAYD-ID-047`  
+**Stable catalogue ID:** `STRAYD-ID-048`  
 **Artist:** Martin Strayd  
 **Master record:** [catalog.json](../catalog.json)
 
 ---
 
-### SONG: STRAYD-ID-047 | One Two Threesome (Club Dominance MIX)
+### SONG: STRAYD-ID-048 | Paradise (Thailand)
 
 **Catalogue artwork and online destinations:**
-- Stable catalogue ID: `STRAYD-ID-047`
-- Exact catalogue title: One Two Threesome (Club Dominance MIX)
-- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - One Two Threesome (Club Dominance MIX).png
+- Stable catalogue ID: `STRAYD-ID-048`
+- Exact catalogue title: Paradise (Thailand)
+- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Paradise (Thailand).png
 - Artist catalogue portal: https://martinstrayd.github.io/artist/
 - Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
-- Apple Music: https://music.apple.com/us/album/one-two-threesome-club-dominance-mix/1877541893?i=1877541898&uo=4
+- Apple Music: https://music.apple.com/us/album/paradise-thailand/1863487265?i=1863487276&uo=4
 
 **Metadata status:** These are source links copied from the Social master catalogue. A URL is a reference, not proof of a claim. Confirm the destination and its relevance before using it as campaign evidence.
 
