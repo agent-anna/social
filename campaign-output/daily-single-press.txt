@@ -1,26 +1,26 @@
 FOR IMMEDIATE RELEASE
-2026-12-22
-SINGLE OF THE DAY: Paradise (Thailand) BY MARTIN STRAYD
+2026-12-23
+SINGLE OF THE DAY: Queen Meets King (Queen of Click Bait Free Drink) BY MARTIN STRAYD
 Presented on The Daily Very Show with Veg Anna (DVS RADIO)
-Catalogue ID: STRAYD-ID-048 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
+Catalogue ID: STRAYD-ID-049 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
 
-# Paradise (Thailand)
+# Queen Meets King (Queen of Click Bait Free Drink)
 
-**Stable catalogue ID:** `STRAYD-ID-048`  
+**Stable catalogue ID:** `STRAYD-ID-049`  
 **Artist:** Martin Strayd  
 **Master record:** [catalog.json](../catalog.json)
 
 ---
 
-### SONG: STRAYD-ID-048 | Paradise (Thailand)
+### SONG: STRAYD-ID-049 | Queen Meets King (Queen of Click Bait Free Drink)
 
 **Catalogue artwork and online destinations:**
-- Stable catalogue ID: `STRAYD-ID-048`
-- Exact catalogue title: Paradise (Thailand)
-- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Paradise (Thailand).png
+- Stable catalogue ID: `STRAYD-ID-049`
+- Exact catalogue title: Queen Meets King (Queen of Click Bait Free Drink)
+- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Queen Meets King (Queen of Click Bait Free Drink).png
 - Artist catalogue portal: https://martinstrayd.github.io/artist/
 - Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
-- Apple Music: https://music.apple.com/us/album/paradise-thailand/1863487265?i=1863487276&uo=4
+- Apple Music: https://music.apple.com/us/album/queen-meets-king-queen-of-click-bait-free-drink/1867423570?i=1867423587&uo=4
 
 **Metadata status:** These are source links copied from the Social master catalogue. A URL is a reference, not proof of a claim. Confirm the destination and its relevance before using it as campaign evidence.
 
