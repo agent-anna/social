@@ -1,26 +1,26 @@
 FOR IMMEDIATE RELEASE
-2026-12-25
-SINGLE OF THE DAY: Queen of Clickbait (I Made My First Million Dollars) BY MARTIN STRAYD
+2026-12-26
+SINGLE OF THE DAY: Really They Called Me Crazy BY MARTIN STRAYD
 Presented on The Daily Very Show with Veg Anna (DVS RADIO)
-Catalogue ID: STRAYD-ID-051 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
+Catalogue ID: STRAYD-ID-052 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
 
-# Queen of Clickbait (I Made My First Million Dollars)
+# Really They Called Me Crazy
 
-**Stable catalogue ID:** `STRAYD-ID-051`  
+**Stable catalogue ID:** `STRAYD-ID-052`  
 **Artist:** Martin Strayd  
 **Master record:** [catalog.json](../catalog.json)
 
 ---
 
-### SONG: STRAYD-ID-051 | Queen of Clickbait (I Made My First Million Dollars)
+### SONG: STRAYD-ID-052 | Really They Called Me Crazy
 
 **Catalogue artwork and online destinations:**
-- Stable catalogue ID: `STRAYD-ID-051`
-- Exact catalogue title: Queen of Clickbait (I Made My First Million Dollars)
-- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Queen of Clickbait (I Made My First Million Dollars).png
+- Stable catalogue ID: `STRAYD-ID-052`
+- Exact catalogue title: Really They Called Me Crazy
+- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Really They Called Me Crazy.png
 - Artist catalogue portal: https://martinstrayd.github.io/artist/
 - Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
-- Apple Music: https://music.apple.com/us/album/queen-of-clickbait-i-made-my-first-million-dollars/1867128889?i=1867129193&uo=4
+- Apple Music: https://music.apple.com/us/album/really-they-called-me-crazy/1848326168?i=1848326361&uo=4
 
 **Metadata status:** These are source links copied from the Social master catalogue. A URL is a reference, not proof of a claim. Confirm the destination and its relevance before using it as campaign evidence.
 
