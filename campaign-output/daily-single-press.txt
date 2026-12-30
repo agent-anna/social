@@ -1,23 +1,23 @@
 FOR IMMEDIATE RELEASE
-2026-12-29
-SINGLE OF THE DAY: Sex with Everyone (Crazy Bitch) BY MARTIN STRAYD
+2026-12-30
+SINGLE OF THE DAY: Sex with Everyone (Sex Sex Sex) BY MARTIN STRAYD
 Presented on The Daily Very Show with Veg Anna (DVS RADIO)
-Catalogue ID: STRAYD-ID-055 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
+Catalogue ID: STRAYD-ID-056 | Verified Radio Reach: 11 COUNTRIES - 6 CONTINENTS - 12 RADIO SPINS
 
-# Sex with Everyone (Crazy Bitch)
+# Sex with Everyone (Sex Sex Sex)
 
-**Stable catalogue ID:** `STRAYD-ID-055`  
+**Stable catalogue ID:** `STRAYD-ID-056`  
 **Artist:** Martin Strayd  
 **Master record:** [catalog.json](../catalog.json)
 
 ---
 
-### SONG: STRAYD-ID-055 | Sex with Everyone (Crazy Bitch)
+### SONG: STRAYD-ID-056 | Sex with Everyone (Sex Sex Sex)
 
 **Catalogue artwork and online destinations:**
-- Stable catalogue ID: `STRAYD-ID-055`
-- Exact catalogue title: Sex with Everyone (Crazy Bitch)
-- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Sex with Everyone (Crazy Bitch).png
+- Stable catalogue ID: `STRAYD-ID-056`
+- Exact catalogue title: Sex with Everyone (Sex Sex Sex)
+- Primary artwork: https://martinstrayd.github.io/artist/store-art/Martin Strayd - Sex with Everyone (Sex Sex Sex).png
 - Artist catalogue portal: https://martinstrayd.github.io/artist/
 - Live album / performance reference: https://www.youtube.com/watch?v=_MdpkPUEl00
 
